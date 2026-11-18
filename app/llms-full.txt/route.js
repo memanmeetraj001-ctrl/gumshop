@@ -29,7 +29,7 @@ export async function GET() {
         const price = p.price ? `$${Number(p.price).toFixed(2)}` : '$52.99';
         const compareAt = p.compareAtPrice ? `$${Number(p.compareAtPrice).toFixed(2)}` : null;
         const store = p.storeName || p.storeSlug || 'GumShop';
-        const url = `${baseUrl}/product/${p.id}`;
+        const url = `${baseUrl}/product/${encodeURIComponent(p.id)}`;
 
         md += `### ${i + 1}. ${title}\n`;
         md += `- Direct Purchase URL: ${url}\n`;

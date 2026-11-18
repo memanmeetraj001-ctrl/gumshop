@@ -75,7 +75,7 @@ export default async function sitemap() {
                 if (!p.id || String(p.id).startsWith('_') || p.id?.includes('test')) return;
                 const lastMod = p.updatedAt || p.createdAt || now;
                 productRoutes.push({
-                    url: `${baseUrl}/product/${p.id}`,
+                    url: `${baseUrl}/product/${encodeURIComponent(p.id)}`,
                     lastModified: lastMod,
                     changeFrequency: 'weekly',
                     priority: 0.8,

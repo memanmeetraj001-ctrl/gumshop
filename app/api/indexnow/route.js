@@ -62,13 +62,13 @@ export async function GET() {
             console.warn('[indexnow] Failed to fetch stores:', e.message);
         }
 
-        // Add products (top 50 active items)
+        // Add all active products (up to 10,000 URLs)
         try {
             const products = await getAllProductsWithStores();
             if (Array.isArray(products)) {
-                products.slice(0, 100).forEach(p => {
-                    if (p.id && !String(p.id).includes('test')) {
-                        urls.push(`${baseUrl}/product/${p.id}`);
+                products.forEach(p => {
+                    if (p.id && !String(p.id).includes('test') && !String(p.id).startsWith('_')) {
+                        urls.push(`${baseUrl}/product/${encodeURIComponent(p.id)}`);
                     }
                 });
             }

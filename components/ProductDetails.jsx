@@ -19,6 +19,7 @@ import {
 import toast from "react-hot-toast";
 import GumroadIframeModal from "./GumroadIframeModal";
 import LiveSalesToaster from "./LiveSalesToaster";
+import ProductShare from "./ProductShare";
 import { getSafeImageUrl, handleImageError } from "@/lib/imageUtils";
 import { trackEvent } from "./AnalyticsTracker";
 
@@ -992,6 +993,9 @@ const ProductDetails = ({ product, storeInfo }) => {
                             <span className="text-[10px] font-bold leading-tight">Buyer Protection</span>
                         </div>
                     </div>
+
+                    {/* Viral Social Share Bar */}
+                    <ProductShare product={product} />
 
                     {/* Product Description */}
                     <div className="pt-2 text-sm text-slate-600 leading-relaxed space-y-3">

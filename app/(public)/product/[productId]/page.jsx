@@ -106,6 +106,41 @@ export default async function ProductPage({ params }) {
                     '@type': 'Organization',
                     name: storeName,
                     url: `${baseUrl}/shop/${storeSlug}`
+                },
+                shippingDetails: {
+                    '@type': 'OfferShippingDetails',
+                    shippingRate: {
+                        '@type': 'MonetaryAmount',
+                        value: '4.99',
+                        currency: 'USD'
+                    },
+                    shippingDestination: {
+                        '@type': 'DefinedRegion',
+                        addressCountry: 'US'
+                    },
+                    deliveryTime: {
+                        '@type': 'ShippingDeliveryTime',
+                        handlingTime: {
+                            '@type': 'QuantitativeValue',
+                            minValue: 1,
+                            maxValue: 2,
+                            unitCode: 'd'
+                        },
+                        transitTime: {
+                            '@type': 'QuantitativeValue',
+                            minValue: 3,
+                            maxValue: 7,
+                            unitCode: 'd'
+                        }
+                    }
+                },
+                hasMerchantReturnPolicy: {
+                    '@type': 'MerchantReturnPolicy',
+                    applicableCountry: 'US',
+                    returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+                    merchantReturnDays: 30,
+                    returnMethod: 'https://schema.org/ReturnByMail',
+                    returnFees: 'https://schema.org/FreeReturn'
                 }
             },
             "aggregateRating": {
