@@ -1,77 +1,34 @@
 import { getAllProductsWithStores } from '@/lib/db/products';
+import {
+    escapeXml,
+    formatMerchantId,
+    sanitizeForCommercePolicy,
+    getCanonicalBaseUrl,
+    resolveAbsoluteMediaUrl
+} from '@/lib/feedUtils';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 3600;
 
-function escapeXml(unsafe) {
-    if (!unsafe) return '';
-    return String(unsafe)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&apos;');
-}
-
-// Google Merchant Center requires <g:id> to be 1 to 50 characters max
-function formatGoogleMerchantId(rawId) {
-    if (!rawId) return 'prod_default';
-    const idStr = String(rawId).trim();
-    if (idStr.length <= 50) return idStr;
-    
-    // Deterministic 8-char hex hash
-    let hash = 0;
-    for (let i = 0; i < idStr.length; i++) {
-        hash = (Math.imul(31, hash) + idStr.charCodeAt(i)) | 0;
-    }
-    const hashStr = Math.abs(hash).toString(16).padStart(8, '0');
-    // Prefix up to 41 characters + '_' + 8-char hash = <= 50 characters
-    const prefix = idStr.slice(0, 41).replace(/_+$/, '');
-    return `${prefix}_${hashStr}`;
-}
-
-// Clean titles and descriptions to ensure strict compliance with Google Shopping policies
-// (prevents automated false-positive flags on "Adult-oriented content" and "Guns & Parts")
-function sanitizeForGooglePolicy(text) {
-    if (!text) return '';
-    return text
-        .replace(/Adult Version/gi, 'Pro Edition')
-        .replace(/Adult-Type/gi, 'Pro-Grade')
-        .replace(/\bAdult\b/gi, 'Pro Edition')
-        .replace(/Soft-Bullet Toy Gun/gi, 'Soft-Dart Toy Blaster')
-        .replace(/Soft-Bullet Toy Rifle/gi, 'Soft-Dart Foam Blaster')
-        .replace(/Soft Bullet Gun/gi, 'Soft Dart Blaster')
-        .replace(/Toy Gun Accessories/gi, 'Toy Blaster Accessories')
-        .replace(/Toy Gun/gi, 'Toy Blaster')
-        .replace(/Water Gun/gi, 'Water Blaster')
-        .replace(/Revolver Toy Gun/gi, 'Revolving Dart Blaster')
-        .replace(/Pistol/gi, 'Sidearm Blaster')
-        .replace(/Assault Rifle\/AR/gi, 'Tactical Outdoor Blaster')
-        .replace(/Rifle/gi, 'Sport Blaster')
-        .replace(/Sniper/gi, 'Precision Blaster')
-        .replace(/Metal Hop-Up/gi, 'Accuracy Muzzle Adapter')
-        .replace(/Hop-Up/gi, 'Accuracy Muzzle Adapter')
-        .replace(/Metal Magazine/gi, 'Durable Cartridge')
-        .replace(/\bGun\b/gi, 'Blaster')
-        .replace(/\bGuns\b/gi, 'Blasters');
-}
-
 export async function GET() {
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
+        const baseUrl = getCanonicalBaseUrl();
         const products = await getAllProductsWithStores().catch(() => []);
 
         const xmlItems = products.map(product => {
-            const id = escapeXml(formatGoogleMerchantId(product.id));
-            const rawTitle = sanitizeForGooglePolicy(product.name || product.title || 'Product');
+            const id = escapeXml(formatMerchantId(product.id));
+            const rawTitle = sanitizeForCommercePolicy(product.name || product.title || 'Product');
             const title = escapeXml(rawTitle.slice(0, 150));
-            const rawDesc = sanitizeForGooglePolicy(
+            const rawDesc = sanitizeForCommercePolicy(
                 (product.description || `${rawTitle} available at GumShop with fast delivery, authentic guarantee, and secure checkout.`)
                     .replace(/<[^>]*>?/gm, '')
             );
             const description = escapeXml(rawDesc.slice(0, 5000));
             const link = `${baseUrl}/product/${encodeURIComponent(product.id)}`;
-            const imageLink = product.image || (Array.isArray(product.images) && product.images[0]) || `${baseUrl}/favicon.svg`;
+            const imageLink = resolveAbsoluteMediaUrl(
+                product.image || (Array.isArray(product.images) && product.images[0]),
+                baseUrl
+            );
             const price = `${Number(product.price || 52.99).toFixed(2)} USD`;
             const brand = escapeXml((product.storeName || 'GumShop').slice(0, 70));
 

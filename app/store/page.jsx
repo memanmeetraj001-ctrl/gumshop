@@ -360,7 +360,7 @@ export default function StoreAnalyticsDashboard() {
     if (loading) return <Loading />;
 
     const storeSlug = currentStore?.username || currentStore?.name?.toLowerCase().replace(/[^a-z0-9-]+/g, '-') || 'store';
-    const origin = mountedOrigin || 'https://www.gumshop.online';
+    const origin = mountedOrigin || 'https://gumshop.online';
     const bioUrl = `${origin}/creator/${storeSlug}`;
     const storeUrl = `${origin}/shop/${storeSlug}`;
 

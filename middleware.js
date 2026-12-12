@@ -11,6 +11,16 @@ import { NextResponse } from 'next/server';
 export function middleware(request) {
     const url = request.nextUrl.clone();
     const pathname = url.pathname;
+    const host = request.headers.get('host') || '';
+    const cleanHost = host.split(':')[0].toLowerCase();
+
+    // 0. Canonical apex domain enforcement: permanently redirect www -> apex
+    if (cleanHost === 'www.gumshop.online') {
+        url.host = 'gumshop.online';
+        url.protocol = 'https:';
+        url.port = '';
+        return NextResponse.redirect(url, 301);
+    }
 
     // 1. Skip Next.js internal assets, public files, and core APIs
     if (
@@ -24,9 +34,6 @@ export function middleware(request) {
     ) {
         return NextResponse.next();
     }
-
-    const host = request.headers.get('host') || '';
-    const cleanHost = host.split(':')[0].toLowerCase();
 
     // 2. Extract Subdomain
     const rootDomains = ['gumshop.online', 'gumroad.online', 'localhost'];

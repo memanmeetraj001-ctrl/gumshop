@@ -285,7 +285,7 @@ export async function POST(req) {
 
                 // Configure post-purchase redirect URL for after payment completes on Gumroad
                 const forwardedHost = req.headers.get('x-forwarded-host');
-                const hostHeader = forwardedHost || req.headers.get('host') || 'www.gumshop.online';
+                const hostHeader = forwardedHost || req.headers.get('host') || 'gumshop.online';
                 const forwardedProto = req.headers.get('x-forwarded-proto');
                 const protocol = forwardedProto || (hostHeader.includes('localhost') ? 'http' : 'https');
                 const thankYouRedirect = `${protocol}://${hostHeader}/thank-you?orderId=${encodeURIComponent(orderSessionId)}&store=${encodeURIComponent(storeId || 'store_default')}&total=${finalTotal.toFixed(2)}`;

@@ -64,7 +64,7 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                             </span>
                             {totalProducts > 0 && (
                                 <span className="text-xs text-slate-400 font-medium">
-                                    • {totalProducts} Products
+                                    • {totalProducts} {totalProducts === 1 ? 'Product' : 'Products'}
                                 </span>
                             )}
                         </div>

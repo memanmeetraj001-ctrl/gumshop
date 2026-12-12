@@ -1,59 +1,42 @@
 import { getAllProductsWithStores } from '@/lib/db/products';
+import {
+    escapeXml,
+    formatMerchantId,
+    sanitizeForCommercePolicy,
+    getCanonicalBaseUrl,
+    resolveAbsoluteMediaUrl
+} from '@/lib/feedUtils';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 3600;
 
-function escapeXml(unsafe) {
-    if (!unsafe) return '';
-    return String(unsafe)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&apos;');
-}
-
-function sanitizeForMeta(text) {
-    if (!text) return '';
-    return text
-        .replace(/Adult Version/gi, 'Pro Edition')
-        .replace(/Adult-Type/gi, 'Pro-Grade')
-        .replace(/\bAdult\b/gi, 'Pro Edition')
-        .replace(/Soft-Bullet Toy Gun/gi, 'Soft-Dart Toy Blaster')
-        .replace(/Soft-Bullet Toy Rifle/gi, 'Soft-Dart Foam Blaster')
-        .replace(/Soft Bullet Gun/gi, 'Soft Dart Blaster')
-        .replace(/Toy Gun/gi, 'Toy Blaster')
-        .replace(/Water Gun/gi, 'Water Blaster')
-        .replace(/Pistol/gi, 'Sidearm Blaster')
-        .replace(/Rifle/gi, 'Sport Blaster')
-        .replace(/Sniper/gi, 'Precision Blaster')
-        .replace(/\bGun\b/gi, 'Blaster')
-        .replace(/\bGuns\b/gi, 'Blasters');
-}
-
 export async function GET() {
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
+        const baseUrl = getCanonicalBaseUrl();
         const products = await getAllProductsWithStores().catch(() => []);
 
         const xmlItems = products.map(product => {
-            const rawId = String(product.id || 'prod_default');
-            const title = escapeXml(sanitizeForMeta(product.name || product.title || 'Product').slice(0, 150));
-            const rawDesc = sanitizeForMeta(
-                (product.description || `${title} available at GumShop with fast delivery and buyer protection.`)
+            const id = escapeXml(formatMerchantId(product.id));
+            const rawTitle = sanitizeForCommercePolicy(product.name || product.title || 'Product');
+            const title = escapeXml(rawTitle.slice(0, 150));
+            const rawDesc = sanitizeForCommercePolicy(
+                (product.description || `${rawTitle} available at GumShop with fast delivery and buyer protection.`)
                     .replace(/<[^>]*>?/gm, '')
             );
             const description = escapeXml(rawDesc.slice(0, 5000));
-            const link = `${baseUrl}/product/${encodeURIComponent(product.id)}?utm_source=meta&amp;utm_medium=catalog`;
-            const imageLink = product.image || (Array.isArray(product.images) && product.images[0]) || `${baseUrl}/favicon.svg`;
+            const link = `${baseUrl}/product/${encodeURIComponent(product.id)}?utm_source=meta&utm_medium=catalog`;
+            const imageLink = resolveAbsoluteMediaUrl(
+                product.image || (Array.isArray(product.images) && product.images[0]),
+                baseUrl
+            );
             const price = `${Number(product.price || 52.99).toFixed(2)} USD`;
             const brand = escapeXml((product.storeName || 'GumShop').slice(0, 70));
 
             return `    <item>
-      <g:id>${escapeXml(rawId)}</g:id>
+      <g:id>${id}</g:id>
       <g:title>${title}</g:title>
       <g:description>${description}</g:description>
-      <g:link>${link}</g:link>
+      <g:link>${escapeXml(link)}</g:link>
       <g:image_link>${escapeXml(imageLink)}</g:image_link>
       <g:brand>${brand}</g:brand>
       <g:condition>new</g:condition>

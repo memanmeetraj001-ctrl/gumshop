@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { getProductById } from '@/lib/db/products';
+import { resolveAbsoluteMediaUrl } from '@/lib/feedUtils';
 
 export const runtime = 'edge';
 
@@ -17,7 +18,8 @@ export async function GET(req) {
         const price = product?.price ? `$${Number(product.price).toFixed(2)}` : '$52.99';
         const compareAtPrice = product?.compareAtPrice ? `$${Number(product.compareAtPrice).toFixed(2)}` : null;
         const storeName = product?.storeName || 'GumShop Super Store';
-        const image = product?.image || (Array.isArray(product?.images) && product?.images[0]) || '';
+        const rawImg = product?.image || (Array.isArray(product?.images) && product?.images[0]) || '';
+        const image = rawImg ? resolveAbsoluteMediaUrl(rawImg) : '';
 
         return new ImageResponse(
             (

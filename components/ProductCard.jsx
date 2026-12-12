@@ -24,7 +24,15 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
     const isWishlisted = has(product.id);
     const optionInfo = useMemo(() => normalizeProductOptions(product), [product]);
     const hasMultipleOptions = optionInfo.hasOptions;
-    const mainImage = getSafeImageUrl(product.images?.[0] || product.image);
+    const imageCandidates = useMemo(() => {
+        const raw = [
+            ...(Array.isArray(product.images) ? product.images : []),
+            product.image
+        ].filter(Boolean);
+        return [...new Set(raw)].map(u => getSafeImageUrl(u));
+    }, [product.image, product.images]);
+    const [imgIndex, setImgIndex] = useState(0);
+    const mainImage = imageCandidates[imgIndex] || getSafeImageUrl('');
 
     const price = parseFloat(product.price !== undefined && product.price !== null && product.price !== '' ? product.price : 52.99);
     const compareAtPrice = parseFloat(product.compareAtPrice || (price === 52.99 ? 69.99 : Math.round(price * 1.35 * 100) / 100));
@@ -120,7 +128,13 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
                             fetchPriority={cardIndex < 4 ? "high" : "auto"}
                             decoding="async"
                             className="max-h-full max-w-full object-contain group-hover:scale-104 transition-transform duration-300"
-                            onError={(e) => handleImageError(e, 'product')}
+                            onError={(e) => {
+                                if (imgIndex + 1 < imageCandidates.length) {
+                                    setImgIndex(imgIndex + 1);
+                                } else {
+                                    handleImageError(e, 'product');
+                                }
+                            }}
                         />
                     </Link>
 
