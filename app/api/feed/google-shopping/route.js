@@ -1,11 +1,6 @@
 import { getAllProductsWithStores } from '@/lib/db/products';
-import {
-    escapeXml,
-    formatMerchantId,
-    sanitizeForCommercePolicy,
-    getCanonicalBaseUrl,
-    resolveAbsoluteMediaUrl
-} from '@/lib/feedUtils';
+import { escapeXml, getCanonicalBaseUrl, buildFeedProductFields } from '@/lib/feedUtils';
+import { getSeoCopyForProduct } from '@/lib/seoProductCopy';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 3600;
@@ -16,33 +11,19 @@ export async function GET() {
         const products = await getAllProductsWithStores().catch(() => []);
 
         const xmlItems = products.map(product => {
-            const id = escapeXml(formatMerchantId(product.id));
-            const rawTitle = sanitizeForCommercePolicy(product.name || product.title || 'Product');
-            const title = escapeXml(rawTitle.slice(0, 150));
-            const rawDesc = sanitizeForCommercePolicy(
-                (product.description || `${rawTitle} available at GumShop with fast delivery, authentic guarantee, and secure checkout.`)
-                    .replace(/<[^>]*>?/gm, '')
-            );
-            const description = escapeXml(rawDesc.slice(0, 5000));
-            const link = `${baseUrl}/product/${encodeURIComponent(product.id)}`;
-            const imageLink = resolveAbsoluteMediaUrl(
-                product.image || (Array.isArray(product.images) && product.images[0]),
-                baseUrl
-            );
-            const price = `${Number(product.price || 52.99).toFixed(2)} USD`;
-            const brand = escapeXml((product.storeName || 'GumShop').slice(0, 70));
+            const f = buildFeedProductFields(product, baseUrl, { getSeoCopyForProduct });
 
             return `    <item>
-      <g:id>${id}</g:id>
-      <g:title>${title}</g:title>
-      <g:description>${description}</g:description>
-      <g:link>${escapeXml(link)}</g:link>
-      <g:image_link>${escapeXml(imageLink)}</g:image_link>
+      <g:id>${f.id}</g:id>
+      <g:title>${f.title}</g:title>
+      <g:description>${f.description}</g:description>
+      <g:link>${f.link}</g:link>
+      <g:image_link>${f.imageLink}</g:image_link>
       <g:condition>new</g:condition>
       <g:availability>in_stock</g:availability>
-      <g:price>${price}</g:price>
-      <g:brand>${brand}</g:brand>
-      <g:google_product_category>Toys &amp; Games &gt; Toys &gt; Sports &amp; Outdoor Play Toys</g:google_product_category>
+      <g:price>${f.regularPrice}</g:price>${f.salePrice ? `\n      <g:sale_price>${f.salePrice}</g:sale_price>` : ''}
+      <g:brand>${f.brand}</g:brand>
+      <g:google_product_category>${f.googleCategory}</g:google_product_category>
       <g:identifier_exists>no</g:identifier_exists>
       <g:shipping>
         <g:country>US</g:country>

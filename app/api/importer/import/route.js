@@ -4,6 +4,8 @@ import { createStore, createProduct, createProductsBatch, recordImportHistory, g
 import { serverSaveStore, serverSaveProducts } from '@/lib/serverDb';
 import { normalizeProductPrice, applyPriceSlash } from '@/lib/importer/priceNormalizer.js';
 import { generateContextualBundles } from '@/lib/importer/productEnhancer.js';
+import { getSeoCopyForProduct } from '@/lib/seoProductCopy.js';
+import { submitToIndexNow } from '@/app/api/indexnow/route.js';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -211,15 +213,30 @@ export async function POST(req) {
                     }))
                     : []);
 
+            const seoCopy = getSeoCopyForProduct({
+                ...p,
+                id: prodId,
+                storeId,
+                storeSlug: cleanSlug,
+                storeName: storeRecord.name,
+                price,
+                compareAtPrice: finalCompareAt,
+                sizes: processedSizes,
+                variants: processedVariants
+            });
+            const existingBullets = Array.isArray(p.bulletPoints) && p.bulletPoints.length > 0
+                ? p.bulletPoints
+                : (Array.isArray(p.bullets) && p.bullets.length > 0 ? p.bullets : seoCopy.bulletPoints);
+
             return {
                 id: prodId,
                 storeId,
                 name: p.name || 'Featured Product',
                 slug: (p.slug || p.name || 'product').toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
-                description: p.description || storeRecord.description,
+                description: (p.description && p.description.trim().length >= 40) ? p.description : seoCopy.description,
                 bodyHtml: p.bodyHtml || '',
-                bullets: Array.isArray(p.bullets) ? p.bullets : (Array.isArray(p.bulletPoints) ? p.bulletPoints : []),
-                bulletPoints: Array.isArray(p.bulletPoints) ? p.bulletPoints : (Array.isArray(p.bullets) ? p.bullets : []),
+                bullets: existingBullets,
+                bulletPoints: existingBullets,
                 kicker: p.kicker || '',
                 subtitle: p.subtitle || '',
                 customBundles,
@@ -272,6 +289,16 @@ export async function POST(req) {
         } catch (dbErr) {
             console.warn('Persist warning:', dbErr.message);
         }
+
+        // Auto-push newly imported storefront and products to Bing / ChatGPT Search via IndexNow
+        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
+        const indexNowUrls = [
+            `${baseUrl}/shop`,
+            `${baseUrl}/shop/${encodeURIComponent(cleanSlug)}`,
+            `${baseUrl}/creator/${encodeURIComponent(cleanSlug)}`,
+            ...savedProducts.slice(0, 500).map(sp => `${baseUrl}/product/${encodeURIComponent(sp.id)}`)
+        ];
+        submitToIndexNow(indexNowUrls).catch(() => {});
 
         const res = NextResponse.json({
             success: true,

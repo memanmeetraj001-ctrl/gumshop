@@ -1,7 +1,8 @@
 import { getAllStores } from '@/lib/db/stores.js';
 import { getAllProductsWithStores } from '@/lib/db/products.js';
 
-export const revalidate = 3600; // Revalidate sitemap every hour
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export default async function sitemap() {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
@@ -20,6 +21,18 @@ export default async function sitemap() {
             lastModified: now,
             changeFrequency: 'daily',
             priority: 0.9,
+        },
+        {
+            url: `${baseUrl}/contact`,
+            lastModified: now,
+            changeFrequency: 'monthly',
+            priority: 0.5,
+        },
+        {
+            url: `${baseUrl}/track`,
+            lastModified: now,
+            changeFrequency: 'monthly',
+            priority: 0.5,
         },
         {
             url: `${baseUrl}/llms.txt`,

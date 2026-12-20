@@ -4,6 +4,8 @@ import { dbGetProducts, dbCreateProduct, dbUpdateProduct, dbUpsertProductsBulk, 
 import { clearDbCache } from '@/lib/db/client';
 import { getAllProductsWithStores } from '@/lib/db/products';
 import { requireAdmin } from '@/lib/serverAuth';
+import { ensureProductSeoCopy } from '@/lib/seoProductCopy';
+import { submitToIndexNow } from '@/app/api/indexnow/route';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -73,7 +75,12 @@ export async function POST(req) {
     if (!body || !storeIdVal || !title) {
       return NextResponse.json({ success: false, error: 'store_id and title (or name) are required' }, { status: 400, headers: NO_CACHE_HEADERS });
     }
-    const product = await dbCreateProduct({ ...body, store_id: storeIdVal, storeId: storeIdVal, title });
+    const enriched = await ensureProductSeoCopy({ ...body, store_id: storeIdVal, storeId: storeIdVal, title }, { useLlmIfAvailable: true });
+    const product = await dbCreateProduct(enriched);
+    if (product?.id) {
+      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
+      submitToIndexNow([`${baseUrl}/product/${encodeURIComponent(product.id)}`, `${baseUrl}/shop`]).catch(() => {});
+    }
     return NextResponse.json({ success: true, product }, { headers: NO_CACHE_HEADERS });
   } catch (err) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500, headers: NO_CACHE_HEADERS });

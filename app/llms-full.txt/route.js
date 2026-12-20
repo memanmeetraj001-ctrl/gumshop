@@ -1,5 +1,6 @@
 import { getAllStores } from '@/lib/db/stores.js';
 import { getAllProductsWithStores } from '@/lib/db/products.js';
+import { getSeoCopyForProduct } from '@/lib/seoProductCopy.js';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 3600;
@@ -25,7 +26,8 @@ export async function GET() {
     md += `## Complete Product Catalog (${products.length} Products)\n\n`;
     for (let i = 0; i < products.length; i++) {
         const p = products[i];
-        const title = p.name || p.title || 'Product';
+        const seoCopy = getSeoCopyForProduct(p);
+        const title = seoCopy.safeTitle;
         const price = p.price ? `$${Number(p.price).toFixed(2)}` : '$52.99';
         const compareAt = p.compareAtPrice ? `$${Number(p.compareAtPrice).toFixed(2)}` : null;
         const store = p.storeName || p.storeSlug || 'GumShop';
@@ -36,15 +38,11 @@ export async function GET() {
         md += `- Merchant Store: ${store} (${baseUrl}/shop/${p.storeSlug})\n`;
         md += `- Retail Price: ${price}${compareAt ? ` (Compare at: ${compareAt})` : ''}\n`;
         md += `- In Stock: ${p.inStock !== false ? 'Yes' : 'No'}\n`;
-        md += `- Category: ${p.category || 'General'}\n`;
+        md += `- Category: ${seoCopy.schemaCategory}\n`;
+        md += `- Shipping & Warranty: $4.99 standard shipping ($50+ orders free), 30-day money-back guarantee.\n`;
+        md += `- Description: ${seoCopy.description.slice(0, 420)}\n`;
 
-        if (p.description) {
-            md += `- Description: ${p.description.slice(0, 300).replace(/\n/g, ' ')}\n`;
-        }
-
-        const bullets = Array.isArray(p.bulletPoints) && p.bulletPoints.length > 0
-            ? p.bulletPoints
-            : (Array.isArray(p.bullets) ? p.bullets : []);
+        const bullets = seoCopy.bulletPoints;
         if (bullets.length > 0) {
             md += `- Key Features & Specifications:\n`;
             for (const b of bullets.slice(0, 5)) {

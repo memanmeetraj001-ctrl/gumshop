@@ -807,6 +807,35 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                         </>
                     )}
 
+                    {/* Crawlable Storefronts & Full Catalog Directory */}
+                    <div className="mt-12 pt-8 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 className="text-sm font-black text-slate-900">Browse All Verified Storefronts &amp; Full Catalog</h3>
+                            <p className="text-xs text-slate-500 mt-0.5">Direct crawl &amp; quick-jump access to every active shop and catalog page.</p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Link
+                                href="/shop"
+                                className="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-xs transition"
+                            >
+                                All Catalog (/shop)
+                            </Link>
+                            {(shopsList.length > 0 ? shopsList : [
+                                { slug: 'the-lkcj-gel-blaster-shop', name: 'The LKCJ Gel Blaster Shop' },
+                                { slug: 'squishy-wang-diy', name: 'Squishy Wang Diy' },
+                                { slug: 'hauntdrone', name: 'hauntdrone' }
+                            ]).map((st) => (
+                                <Link
+                                    key={st.slug}
+                                    href={`/shop/${encodeURIComponent(st.slug)}`}
+                                    className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-500 hover:text-brand-600 text-slate-700 font-bold text-xs transition"
+                                >
+                                    {st.name || st.slug}
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+
                 </div>
             </section>
 

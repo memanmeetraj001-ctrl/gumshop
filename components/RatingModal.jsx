@@ -38,13 +38,13 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
         };
 
         try {
-            await createRating(ratingData);
+            const saved = await createRating(ratingData);
             dispatch(addRating(ratingData));
-            toast.success('Thank you! Your verified rating was submitted! ⭐');
+            toast.success(`Review published! Use code ${saved?.discountCode || 'SAVE10'} for 10% off your next order!`);
             setRatingModal(null);
         } catch (err) {
             console.error('Rating submit error:', err);
-            toast.error('Failed to submit rating. Please try again.');
+            toast.error(err?.message || 'Failed to submit rating. Please try again.');
         } finally {
             setIsSubmitting(false);
         }

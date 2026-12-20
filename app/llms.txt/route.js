@@ -1,5 +1,6 @@
 import { getAllStores } from '@/lib/db/stores.js';
 import { getAllProductsWithStores } from '@/lib/db/products.js';
+import { getSeoCopyForProduct } from '@/lib/seoProductCopy.js';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 3600;
@@ -20,15 +21,42 @@ export async function GET() {
         md += `- [${name}](${baseUrl}/shop/${slug}): ${desc} (Stan Store: ${baseUrl}/creator/${slug})\n`;
     }
 
-    md += `\n## Featured Products\n\n`;
-    // List top 30 featured products for concise llms.txt (full catalog in llms-full.txt)
-    const featured = products.slice(0, 30);
+    md += `\n## Category Directory\n\n`;
+    const categoriesMap = new Map();
+    for (const p of products) {
+        const cat = p.category || 'Featured Collection';
+        categoriesMap.set(cat, (categoriesMap.get(cat) || 0) + 1);
+    }
+    for (const [cat, count] of categoriesMap.entries()) {
+        md += `- [${cat} (${count} items)](${baseUrl}/shop?category=${encodeURIComponent(cat)})\n`;
+    }
+
+    md += `\n## Featured Products Across All Stores\n\n`;
+    // Balanced round-robin selection across stores so every storefront is represented
+    const byStore = new Map();
+    for (const p of products) {
+        const sKey = p.storeSlug || p.storeName || 'gumshop';
+        if (!byStore.has(sKey)) byStore.set(sKey, []);
+        byStore.get(sKey).push(p);
+    }
+    const storeQueues = Array.from(byStore.values());
+    const featured = [];
+    for (let idx = 0; featured.length < 36; idx++) {
+        let addedAny = false;
+        for (const q of storeQueues) {
+            if (q[idx] && featured.length < 36) {
+                featured.push(q[idx]);
+                addedAny = true;
+            }
+        }
+        if (!addedAny) break;
+    }
+
     for (const p of featured) {
-        const title = p.name || p.title || 'Product';
+        const seoCopy = getSeoCopyForProduct(p);
         const price = p.price ? `$${Number(p.price).toFixed(2)}` : 'Check site';
         const store = p.storeName || p.storeSlug || 'GumShop';
-        const desc = p.description ? p.description.slice(0, 100).replace(/\n/g, ' ') : 'Verified viral product.';
-        md += `- [${title}](${baseUrl}/product/${p.id}): ${price} — Sold by ${store}. ${desc}\n`;
+        md += `- [${seoCopy.safeTitle}](${baseUrl}/product/${encodeURIComponent(p.id)}): ${price} — Sold by ${store}. ${seoCopy.shortMetaDescription}\n`;
     }
 
     md += `\n## Full Catalog & Machine Discovery\n\n`;

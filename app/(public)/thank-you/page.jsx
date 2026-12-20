@@ -19,9 +19,11 @@ import {
     RefreshCw,
     XCircle,
     Sparkles,
-    Share2
+    Share2,
+    Star
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import RatingModal from '@/components/RatingModal';
 
 function ThankYouContent() {
     const searchParams = useSearchParams();
@@ -46,6 +48,7 @@ function ThankYouContent() {
     const [isReverifying, setIsReverifying] = useState(false);
     const [copied, setCopied] = useState(false);
     const [origin, setOrigin] = useState('');
+    const [ratingModal, setRatingModal] = useState(null);
 
     useEffect(() => {
         if (typeof window !== 'undefined') {
@@ -283,6 +286,43 @@ function ThankYouContent() {
                                 </div>
                             </div>
 
+                            {/* Post-Purchase Verified Review Prompt */}
+                            <div className="p-4 sm:p-5 rounded-2xl bg-slate-950 text-white space-y-2.5">
+                                <div className="flex items-center justify-between gap-2">
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-black text-amber-400">
+                                        <Star size={14} className="fill-amber-400 text-amber-400" />
+                                        <span>Rate Your Order &amp; Unlock 10% Off (SAVE10)</span>
+                                    </span>
+                                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-slate-200">
+                                        Verified Buyer
+                                    </span>
+                                </div>
+                                <p className="text-xs text-slate-300 leading-relaxed">
+                                    Share honest feedback on your order to help other shoppers and unlock code <strong className="text-white">SAVE10</strong> on your next purchase.
+                                </p>
+                                <div className="flex flex-wrap gap-2 pt-1">
+                                    {Array.isArray(order.orderItems) && order.orderItems.some(i => i?.productId) ? (
+                                        order.orderItems.filter(i => i?.productId).slice(0, 2).map((item, idx) => (
+                                            <button
+                                                key={idx}
+                                                type="button"
+                                                onClick={() => setRatingModal({ orderId: order.id || order.orderId, productId: item.productId })}
+                                                className="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition cursor-pointer"
+                                            >
+                                                Rate {item.name ? item.name.slice(0, 26) : 'Product'}
+                                            </button>
+                                        ))
+                                    ) : (
+                                        <Link
+                                            href="/orders"
+                                            className="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition"
+                                        >
+                                            Leave a Verified Review
+                                        </Link>
+                                    )}
+                                </div>
+                            </div>
+
                             {/* Action Buttons */}
                             <div className="flex gap-2.5 pt-2">
                                 <button
@@ -391,6 +431,9 @@ function ThankYouContent() {
                 )}
 
             </div>
+            {ratingModal && (
+                <RatingModal ratingModal={ratingModal} setRatingModal={setRatingModal} />
+            )}
         </div>
     );
 }

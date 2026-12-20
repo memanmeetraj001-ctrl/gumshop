@@ -1,6 +1,7 @@
 'use client'
 import ProductDescription from "@/components/ProductDescription";
 import ProductDetails from "@/components/ProductDetails";
+import ProductCard from "@/components/ProductCard";
 import Loading from "@/components/Loading";
 import { useParams } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
@@ -9,7 +10,7 @@ import { fetchProducts } from "@/lib/features/product/productSlice";
 import Link from "next/link";
 import { ArrowLeft, PackageX, Edit3 } from "lucide-react";
 
-export default function ProductClient({ initialProduct, productId: propProductId }) {
+export default function ProductClient({ initialProduct, relatedProducts = [], productId: propProductId }) {
     const params = useParams();
     const productId = propProductId || params?.productId;
     const [product, setProduct] = useState(initialProduct || null);
@@ -179,6 +180,33 @@ export default function ProductClient({ initialProduct, productId: propProductId
                 <div className="mt-12">
                     <ProductDescription product={product} />
                 </div>
+
+                {/* Similar Items Category Cross-Linking */}
+                {Array.isArray(relatedProducts) && relatedProducts.length > 0 && (
+                    <section className="mt-16 pt-10 border-t border-slate-200/80">
+                        <div className="flex items-center justify-between mb-6">
+                            <div>
+                                <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                                    Similar Items in {product.category || storeName}
+                                </h2>
+                                <p className="text-xs text-slate-500 mt-0.5">
+                                    More curated picks from {storeName}
+                                </p>
+                            </div>
+                            <Link
+                                href={`/shop/${encodeURIComponent(storeSlug)}`}
+                                className="text-xs font-bold text-brand-600 hover:underline shrink-0"
+                            >
+                                View All →
+                            </Link>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                            {relatedProducts.slice(0, 8).map((item, idx) => (
+                                <ProductCard key={item.id || idx} product={item} cardIndex={idx + 4} />
+                            ))}
+                        </div>
+                    </section>
+                )}
             </div>
         </div>
     );

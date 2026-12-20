@@ -1,6 +1,7 @@
 import { safeJsonLd } from '@/lib/sanitize';
 import { cache } from 'react';
-import { getProductById } from '@/lib/db/products.js';
+import { getProductById, getProductsByStore } from '@/lib/db/products.js';
+import { getSeoCopyForProduct } from '@/lib/seoProductCopy.js';
 import ProductClient from './ProductClient';
 
 export const revalidate = 60;
@@ -21,10 +22,9 @@ export async function generateMetadata({ params }) {
         };
     }
 
-    const title = `${product.name} — Buy Online ($${Number(product.price || 52.99).toFixed(2)}) | ${product.storeName || 'GumShop'}`;
-    const cleanDesc = product.description 
-        ? `${product.description.slice(0, 150).replace(/\n/g, ' ')}... In-stock, authentic verified, and backed by 30-day buyer protection.`
-        : `Buy ${product.name} online at the best price. Free shipping over $50, fast delivery, and secure Gumroad checkout.`;
+    const seoCopy = getSeoCopyForProduct(product);
+    const title = `${seoCopy.safeTitle} — Buy Online ($${Number(product.price || 52.99).toFixed(2)}) | ${product.storeName || 'GumShop'}`;
+    const cleanDesc = seoCopy.shortMetaDescription;
 
     const imageUrl = product.image || (Array.isArray(product.images) && product.images[0]) || `${baseUrl}/favicon.svg`;
     const canonical = `${baseUrl}/product/${encodeURIComponent(productId)}`;
@@ -47,13 +47,13 @@ export async function generateMetadata({ params }) {
                     url: ogImageUrl,
                     width: 1200,
                     height: 630,
-                    alt: product.name
+                    alt: seoCopy.altText
                 },
                 {
                     url: imageUrl,
                     width: 800,
                     height: 800,
-                    alt: product.name
+                    alt: seoCopy.altText
                 }
             ],
             type: 'website'
@@ -74,8 +74,18 @@ export default async function ProductPage({ params }) {
 
     // Build rich Schema.org structured data (Product, Breadcrumbs, FAQs)
     let jsonLdSchemas = [];
+    let enrichedProduct = product;
+    let relatedProducts = [];
 
     if (product) {
+        const seoCopy = getSeoCopyForProduct(product);
+        enrichedProduct = {
+            ...product,
+            description: (product.description && product.description.trim().length >= 40) ? product.description : seoCopy.description,
+            bulletPoints: (Array.isArray(product.bulletPoints) && product.bulletPoints.length > 0) ? product.bulletPoints : seoCopy.bulletPoints,
+            bullets: (Array.isArray(product.bullets) && product.bullets.length > 0) ? product.bullets : seoCopy.bulletPoints
+        };
+
         const storeSlug = product.storeSlug || product.storeId || 'store';
         const storeName = product.storeName || 'GumShop';
         const price = Number(product.price || 52.99).toFixed(2);
@@ -83,13 +93,19 @@ export default async function ProductPage({ params }) {
             ? product.images
             : [product.image || `${baseUrl}/favicon.svg`];
 
+        const storeSiblings = await getProductsByStore(storeSlug).catch(() => []);
+        const sameCategory = storeSiblings.filter(p => p.id !== product.id && p.category && p.category === product.category);
+        const otherStoreItems = storeSiblings.filter(p => p.id !== product.id && (!p.category || p.category !== product.category));
+        relatedProducts = [...sameCategory, ...otherStoreItems].slice(0, 8);
+
         // 1. schema.org/Product
         const productSchema = {
             '@context': 'https://schema.org/',
             '@type': 'Product',
-            name: product.name,
+            name: seoCopy.safeTitle,
             image: images,
-            description: product.description || `Buy ${product.name} with instant tracking and secure Gumroad checkout.`,
+            description: seoCopy.description,
+            category: seoCopy.schemaCategory,
             sku: product.id,
             brand: {
                 '@type': 'Brand',
@@ -143,15 +159,18 @@ export default async function ProductPage({ params }) {
                     returnMethod: 'https://schema.org/ReturnByMail',
                     returnFees: 'https://schema.org/FreeReturn'
                 }
-            },
-            "aggregateRating": {
-                "@type": "AggregateRating",
-                "ratingValue": "4.9",
-                "reviewCount": Array.isArray(product.reviews) && product.reviews.length > 0 ? product.reviews.length : 38
             }
         };
 
+        // Emit AggregateRating & Review strictly when genuine verified reviews exist
         if (Array.isArray(product.reviews) && product.reviews.length > 0) {
+            const sumRatings = product.reviews.reduce((acc, r) => acc + (Number(r.rating) || 5), 0);
+            const avgRating = (sumRatings / product.reviews.length).toFixed(1);
+            productSchema.aggregateRating = {
+                "@type": "AggregateRating",
+                "ratingValue": avgRating,
+                "reviewCount": product.reviews.length
+            };
             productSchema.review = product.reviews.slice(0, 5).map(r => ({
                 "@type": "Review",
                 "reviewRating": {
@@ -236,7 +255,7 @@ export default async function ProductPage({ params }) {
                     dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
                 />
             ))}
-            <ProductClient initialProduct={product} productId={productId} />
+            <ProductClient initialProduct={enrichedProduct} relatedProducts={relatedProducts} productId={productId} />
         </>
     );
 }

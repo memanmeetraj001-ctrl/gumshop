@@ -2335,7 +2335,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                             >
                                                                 <img 
                                                                     src={getSafeImageUrl(item.image || (item.images && item.images[0]))} 
-                                                                    alt={item.name || 'Product'} 
+                                                                    alt={item.category ? `${item.name} — ${item.category} by ${creator.displayName || 'Creator'}` : (item.name || 'Product')} 
                                                                     loading="lazy"
                                                                     decoding="async"
                                                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -2347,12 +2347,11 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                 </span>
                                                             </div>
 
-                                                            {/* Product Title */}
-                                                            <h3 
-                                                                onClick={() => { setQuickViewProduct(item); setQuickViewActivePhoto(0); setQuickViewSelectedBundle(0); setQuickViewSelectedVariant(''); }}
-                                                                className="text-xs sm:text-sm font-bold text-brand-500 leading-snug line-clamp-2 mt-2 cursor-pointer hover:text-brand-700"
-                                                            >
-                                                                {item.name}
+                                                            {/* Product Title (Crawlable Detail Link) */}
+                                                            <h3 className="text-xs sm:text-sm font-bold text-brand-500 leading-snug line-clamp-2 mt-2 hover:text-brand-700">
+                                                                <Link href={`/product/${encodeURIComponent(item.id)}`} className="hover:underline">
+                                                                    {item.name}
+                                                                </Link>
                                                             </h3>
 
                                                             {/* Category Pill & Scarcity */}
@@ -2471,7 +2470,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                         >
                                                             <img 
                                                                 src={getSafeImageUrl(item.image || (item.images && item.images[0]))} 
-                                                                alt={item.name || 'Product'} 
+                                                                alt={item.category ? `${item.name} — ${item.category} by ${creator.displayName || 'Creator'}` : (item.name || 'Product')} 
                                                                 loading="lazy"
                                                                 decoding="async"
                                                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -2488,11 +2487,10 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                     {item.badge || (index === 0 ? '⚡ Only 3 Left at this price' : (index === 1 ? '🔥 Best Seller • High Demand' : '⚡ Almost Gone'))}
                                                                 </span>
                                                             </div>
-                                                            <h3 
-                                                                onClick={() => { setQuickViewProduct(item); setQuickViewActivePhoto(0); setQuickViewSelectedBundle(0); setQuickViewSelectedVariant(''); }}
-                                                                className="text-sm font-bold text-brand-500 leading-snug line-clamp-2 cursor-pointer hover:text-brand-700"
-                                                            >
-                                                                {item.name}
+                                                            <h3 className="text-sm font-bold text-brand-500 leading-snug line-clamp-2 hover:text-brand-700">
+                                                                <Link href={`/product/${encodeURIComponent(item.id)}`} className="hover:underline">
+                                                                    {item.name}
+                                                                </Link>
                                                             </h3>
 
                                                             {/* Category / Tag Pill & Claimed Meter */}

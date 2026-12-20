@@ -4,10 +4,18 @@ import Link from "next/link"
 import { useState } from "react"
 import { getSafeImageUrl, handleImageError } from "@/lib/imageUtils"
 import { sanitizeHtml } from "@/lib/sanitize"
+import { getSeoCopyForProduct } from "@/lib/seoProductCopy"
 
 const ProductDescription = ({ product }) => {
 
     const [selectedTab, setSelectedTab] = useState('Description')
+    const seoCopy = getSeoCopyForProduct(product);
+    const effectiveDescription = (product.description && product.description.trim().length >= 20)
+        ? product.description
+        : seoCopy.description;
+    const effectiveBullets = (Array.isArray(product.bullets) && product.bullets.length > 0)
+        ? product.bullets
+        : ((Array.isArray(product.bulletPoints) && product.bulletPoints.length > 0) ? product.bulletPoints : seoCopy.bulletPoints);
 
     return (
         <div className="my-18 text-sm text-slate-600">
@@ -30,9 +38,23 @@ const ProductDescription = ({ product }) => {
                             dangerouslySetInnerHTML={{ __html: sanitizeHtml(product.bodyHtml) }}
                         />
                     ) : (
-                        <p className="max-w-xl text-base leading-relaxed text-slate-700 whitespace-pre-line break-words">
-                            {product.description}
+                        <p className="max-w-2xl text-base leading-relaxed text-slate-700 whitespace-pre-line break-words">
+                            {effectiveDescription}
                         </p>
+                    )}
+
+                    {effectiveBullets.length > 0 && (
+                        <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-2.5 max-w-2xl">
+                            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Product Highlights &amp; Specifications</h3>
+                            <ul className="space-y-2">
+                                {effectiveBullets.map((item, idx) => (
+                                    <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-700">
+                                        <span className="size-1.5 rounded-full bg-brand-500 mt-1.5 shrink-0" />
+                                        <span>{item}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     )}
                 </div>
             )}
@@ -40,11 +62,11 @@ const ProductDescription = ({ product }) => {
             {/* Specifications Tab */}
             {selectedTab === "Specifications" && (
                 <div className="max-w-2xl space-y-4">
-                    {Array.isArray(product.bullets || product.bulletPoints) && (product.bullets || product.bulletPoints).length > 0 ? (
+                    {effectiveBullets.length > 0 ? (
                         <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 space-y-3">
                             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Core Highlights</h4>
                             <div className="grid grid-cols-1 gap-2.5">
-                                {(product.bullets || product.bulletPoints).map((item, idx) => (
+                                {effectiveBullets.map((item, idx) => (
                                     <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-700">
                                         <div className="size-1.5 rounded-full bg-brand-500 mt-1.5 shrink-0" />
                                         <span>{item}</span>

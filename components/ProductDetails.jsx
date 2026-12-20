@@ -476,7 +476,8 @@ const ProductDetails = ({ product, storeInfo }) => {
                     <div className="aspect-square bg-slate-100 rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm relative group">
                         <img 
                             src={getSafeImageUrl(mainImage)} 
-                            alt={product.name} 
+                            alt={product.category ? `${product.name} — ${product.category} by ${product.storeName || storeInfo?.name || 'GumShop'}` : product.name}
+                            fetchPriority="high"
                             decoding="async"
                             onError={(e) => handleImageError(e, 'product')}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
@@ -501,7 +502,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                                 >
                                     <img 
                                         src={getSafeImageUrl(img)} 
-                                        alt="" 
+                                        alt={`${product.name} view ${idx + 1}`} 
                                         loading="lazy"
                                         decoding="async"
                                         onError={(e) => handleImageError(e, 'product')}

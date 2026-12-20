@@ -45,9 +45,6 @@ export const metadata = {
             { url: '/apple-touch-icon.svg', sizes: '512x512', type: 'image/svg+xml' }
         ]
     },
-    alternates: {
-        canonical: 'https://gumshop.online',
-    },
     openGraph: {
         title: "GumShop.online — The Best E-Commerce Store for Best Deals & Viral Products",
         description: "The Best E-Commerce Store for Best Deals and Viral Products. 1-Click clone winning stores to Gumroad with verified wholesale rates and automated checkout.",
@@ -175,6 +172,7 @@ export default function RootLayout({ children }) {
                 <link rel="alternate icon" href="/favicon.ico" />
                 <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
                 <link rel="manifest" href="/manifest.json" />
+                <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://gumshop.online/llms.txt" />
                 <meta name="theme-color" content="#ce3a87" />
                 <meta name="google-site-verification" content="eeoD4y3J6f3mk3SUHhVu1SAyEh5n3B8GRVbxvJc0dWc" />
                 <meta name="apple-mobile-web-app-capable" content="yes" />

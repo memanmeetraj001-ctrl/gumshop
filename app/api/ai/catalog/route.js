@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getAllStores } from '@/lib/db/stores.js';
 import { getAllProductsWithStores } from '@/lib/db/products.js';
 import { getCanonicalBaseUrl, resolveAbsoluteMediaUrl } from '@/lib/feedUtils.js';
+import { getSeoCopyForProduct } from '@/lib/seoProductCopy.js';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 3600;
@@ -35,27 +36,41 @@ export async function GET() {
                 themeColor: s.themeColor
             })),
             totalProducts: (products || []).length,
-            products: (products || []).map(p => ({
-                id: p.id,
-                name: p.name || p.title,
-                price: Number(p.price || 52.99),
-                compareAtPrice: p.compareAtPrice ? Number(p.compareAtPrice) : null,
-                currency: 'USD',
-                category: p.category || 'General',
-                inStock: p.inStock !== false,
-                productUrl: `${baseUrl}/product/${p.id}`,
-                storeName: p.storeName || p.storeSlug,
-                storeSlug: p.storeSlug,
-                image: resolveAbsoluteMediaUrl(p.image || (Array.isArray(p.images) && p.images[0]), baseUrl),
-                features: Array.isArray(p.bulletPoints) ? p.bulletPoints : (Array.isArray(p.bullets) ? p.bullets : []),
-                bundles: Array.isArray(p.customBundles) ? p.customBundles.map(b => ({
-                    quantity: b.qty,
-                    totalPrice: Number(b.totalPrice),
-                    pricePerUnit: Number(b.pricePerUnit),
-                    label: b.label,
-                    badge: b.badge
-                })) : []
-            }))
+            products: (products || []).map(p => {
+                const seoCopy = getSeoCopyForProduct(p);
+                const realReviews = Array.isArray(p.reviews) && p.reviews.length > 0 ? p.reviews : [];
+                const avgRating = realReviews.length > 0
+                    ? Number((realReviews.reduce((s, r) => s + (Number(r.rating) || 5), 0) / realReviews.length).toFixed(1))
+                    : null;
+
+                return {
+                    id: p.id,
+                    sku: p.sku || p.id,
+                    name: seoCopy.safeTitle,
+                    description: seoCopy.description,
+                    price: Number(p.price || 52.99),
+                    compareAtPrice: p.compareAtPrice ? Number(p.compareAtPrice) : null,
+                    currency: 'USD',
+                    category: seoCopy.schemaCategory,
+                    brand: p.storeName || p.storeSlug || 'GumShop',
+                    inStock: p.inStock !== false,
+                    productUrl: `${baseUrl}/product/${encodeURIComponent(p.id)}`,
+                    storeName: p.storeName || p.storeSlug,
+                    storeSlug: p.storeSlug,
+                    image: resolveAbsoluteMediaUrl(p.image || (Array.isArray(p.images) && p.images[0]), baseUrl),
+                    features: seoCopy.bulletPoints,
+                    rating: avgRating ? { ratingValue: avgRating, reviewCount: realReviews.length } : null,
+                    shipping: { standardFee: 4.99, expressFee: 9.99, freeOver: 50 },
+                    returnPolicy: '30-day risk-free money-back guarantee',
+                    bundles: Array.isArray(p.customBundles) ? p.customBundles.map(b => ({
+                        quantity: b.qty,
+                        totalPrice: Number(b.totalPrice),
+                        pricePerUnit: Number(b.pricePerUnit),
+                        label: b.label,
+                        badge: b.badge
+                    })) : []
+                };
+            })
         };
 
         return NextResponse.json(catalog, {

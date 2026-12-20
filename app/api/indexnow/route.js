@@ -17,23 +17,34 @@ export async function submitToIndexNow(urls) {
         urlList: urls.slice(0, 10000) // IndexNow limit per request
     };
 
-    try {
-        const res = await fetch('https://api.indexnow.org/indexnow', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json; charset=utf-8' },
-            body: JSON.stringify(payload)
-        });
+    const endpoints = [
+        'https://api.indexnow.org/indexnow',
+        'https://www.bing.com/indexnow'
+    ];
 
-        // 200 or 202 is success in IndexNow protocol
-        const ok = res.status === 200 || res.status === 202;
-        return {
-            success: ok,
-            status: res.status,
-            submittedCount: payload.urlList.length
-        };
-    } catch (e) {
-        return { success: false, error: e.message };
+    let lastResult = { success: false, status: 500 };
+    for (const endpoint of endpoints) {
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json; charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+
+            // 200 or 202 is success in IndexNow protocol
+            const ok = res.status === 200 || res.status === 202;
+            lastResult = {
+                success: ok,
+                status: res.status,
+                endpoint,
+                submittedCount: payload.urlList.length
+            };
+            if (ok) return lastResult;
+        } catch (e) {
+            lastResult = { success: false, endpoint, error: e.message };
+        }
     }
+    return lastResult;
 }
 
 // GET: Gathers active URLs and submits them to IndexNow

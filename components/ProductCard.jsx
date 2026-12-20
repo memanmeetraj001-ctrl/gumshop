@@ -125,7 +125,7 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
                     <Link href={`/product/${product.id}`} className="w-full h-full flex items-center justify-center">
                         <img 
                             src={mainImage}
-                            alt={product.name || 'Product'}
+                            alt={product.category ? `${product.name} — ${product.category} by ${product.storeName || store?.name || 'GumShop'}` : (product.name || 'Product')}
                             loading={cardIndex < 4 ? "eager" : "lazy"}
                             fetchPriority={cardIndex < 4 ? "high" : "auto"}
                             decoding="async"

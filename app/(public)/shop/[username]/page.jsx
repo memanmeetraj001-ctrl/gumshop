@@ -15,8 +15,10 @@ const getCachedProducts = cache(async (slug) => {
     return await getProductsByStore(slug);
 });
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
     const { username } = await params;
+    const sp = await searchParams;
+    const page = Math.max(1, parseInt(sp?.page || '1', 10) || 1);
     const store = await getCachedStore(username);
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
 
@@ -27,13 +29,16 @@ export async function generateMetadata({ params }) {
         };
     }
 
-    const title = `${store.name} — Official Storefront | GumShop`;
+    const pageSuffix = page > 1 ? ` — Page ${page}` : '';
+    const title = `${store.name}${pageSuffix} — Official Storefront | GumShop`;
     const description = store.description 
         ? `${store.description.slice(0, 150)}... Browse verified products with fast delivery, buyer protection, and direct Gumroad checkout.`
         : `Shop official products from ${store.name}. Verified authentic quality and secure checkout.`;
 
     const imageUrl = store.logo_url || store.avatar || `${baseUrl}/favicon.svg`;
-    const canonical = `${baseUrl}/shop/${encodeURIComponent(username)}`;
+    const canonical = page > 1
+        ? `${baseUrl}/shop/${encodeURIComponent(username)}?page=${page}`
+        : `${baseUrl}/shop/${encodeURIComponent(username)}`;
 
     return {
         title,
@@ -65,8 +70,11 @@ export async function generateMetadata({ params }) {
     };
 }
 
-export default async function StoreShopPage({ params }) {
+export default async function StoreShopPage({ params, searchParams }) {
     const { username } = await params;
+    const sp = await searchParams;
+    const currentPage = Math.max(1, parseInt(sp?.page || '1', 10) || 1);
+    const initialCategory = sp?.category || 'All';
     const [store, products] = await Promise.all([
         getCachedStore(username),
         getCachedProducts(username)
@@ -148,7 +156,13 @@ export default async function StoreShopPage({ params }) {
                     dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
                 />
             ))}
-            <ShopClient initialStore={leanStore} initialProducts={products} username={username} />
+            <ShopClient
+                initialStore={leanStore}
+                initialProducts={products}
+                username={username}
+                currentPage={currentPage}
+                initialCategory={initialCategory}
+            />
         </>
     );
 }

@@ -28,7 +28,7 @@ import {
     getStoreAndCatalogSync
 } from "@/lib/storePresets";
 
-export default function ShopClient({ initialStore, initialProducts, username: propUsername }) {
+export default function ShopClient({ initialStore, initialProducts, username: propUsername, currentPage = 1, initialCategory = 'All' }) {
     const clientParams = useParams();
     const rawUsername = propUsername || clientParams?.username || '';
     const username = rawUsername;
@@ -39,8 +39,8 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
     const [products, setProducts] = useState(initialProducts || initialData.products || []);
     const [storeInfo, setStoreInfo] = useState(initialStore || initialData.store || null);
     const [loading, setLoading] = useState(!initialStore && !initialData.store);
-    const [activeCategory, setActiveCategory] = useState('All');
-    const [visibleCount, setVisibleCount] = useState(24);
+    const [activeCategory, setActiveCategory] = useState(initialCategory || 'All');
+    const PAGE_SIZE = 48;
     const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
 
     // High-Converting Sticky Flash Sale Announcement Bar State
@@ -190,7 +190,10 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
         : activeCategory === 'Featured'
             ? products.filter(p => p.is_featured)
             : products.filter(p => p.category === activeCategory);
-    const displayedProducts = filteredProducts.slice(0, visibleCount);
+    const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
+    const safePage = Math.min(Math.max(1, Number(currentPage) || 1), totalPages);
+    const startIdx = (safePage - 1) * PAGE_SIZE;
+    const displayedProducts = filteredProducts.slice(startIdx, startIdx + PAGE_SIZE);
 
     return (
         <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -249,7 +252,6 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
                                     key={cat}
                                     onClick={() => {
                                         setActiveCategory(cat);
-                                        setVisibleCount(24);
                                     }}
                                     className={`px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer ${
                                         activeCategory === cat
@@ -285,16 +287,29 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
                                 ))}
                             </div>
 
-                            {visibleCount < filteredProducts.length && (
-                                <div className="mt-12 text-center">
-                                    <button
-                                        type="button"
-                                        onClick={() => setVisibleCount(prev => Math.min(prev + 24, filteredProducts.length))}
-                                        className="px-8 py-3.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 font-extrabold text-xs shadow-xs hover:border-slate-300 transition cursor-pointer"
-                                    >
-                                        Load More Products ({filteredProducts.length - visibleCount} remaining) ↓
-                                    </button>
-                                </div>
+                            {totalPages > 1 && (
+                                <nav aria-label="Store catalog pages" className="mt-12 flex flex-wrap items-center justify-center gap-2">
+                                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => {
+                                        const catParam = activeCategory && activeCategory !== 'All' ? `&category=${encodeURIComponent(activeCategory)}` : '';
+                                        const href = pageNum === 1
+                                            ? `/shop/${encodeURIComponent(rawUsername)}${catParam ? `?${catParam.slice(1)}` : ''}#catalog`
+                                            : `/shop/${encodeURIComponent(rawUsername)}?page=${pageNum}${catParam}#catalog`;
+                                        return (
+                                            <Link
+                                                key={pageNum}
+                                                href={href}
+                                                aria-current={pageNum === safePage ? 'page' : undefined}
+                                                className={`min-w-9 h-9 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center transition ${
+                                                    pageNum === safePage
+                                                        ? 'bg-brand-500 text-white shadow-sm'
+                                                        : 'bg-white border border-slate-200 text-slate-700 hover:border-brand-500 hover:text-brand-600'
+                                                }`}
+                                            >
+                                                {pageNum}
+                                            </Link>
+                                        );
+                                    })}
+                                </nav>
                             )}
                         </>
                     )}

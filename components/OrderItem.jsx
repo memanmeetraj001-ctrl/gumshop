@@ -49,7 +49,15 @@ const OrderItem = ({ order }) => {
                                         <div className="mt-1">
                                             {ratings.find(rating => order.id === rating.orderId && prodId === rating.productId)
                                                 ? <Rating value={ratings.find(rating => order.id === rating.orderId && prodId === rating.productId).rating} />
-                                                : <button onClick={() => setRatingModal({ orderId: order.id, productId: prodId })} className={`text-brand-500 hover:text-brand-600 text-xs font-semibold transition ${order.status !== "DELIVERED" && 'hidden'}`}>Rate Product</button>
+                                                : (order.isPaid !== false && order.paymentStatus !== 'CHECKOUT_STARTED') && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setRatingModal({ orderId: order.id, productId: prodId, productName: prodName })}
+                                                        className="text-brand-600 hover:text-brand-700 text-xs font-bold transition cursor-pointer"
+                                                    >
+                                                        Rate &amp; Get 10% Off (SAVE10)
+                                                    </button>
+                                                )
                                             }
                                         </div>
                                     </div>
