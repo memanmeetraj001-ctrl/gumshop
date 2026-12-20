@@ -413,54 +413,43 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                             <Sparkles size={14} className="text-brand-500" />
                             <span>
                                 {homepageMode === 'all' 
-                                    ? 'Curated Marketplace · All Stores & Creators' 
+                                    ? 'Official Super Store · All Shops & Creators' 
                                     : homepageMode === 'custom'
-                                    ? 'Featured Showcase · Multi-Store Collection'
-                                    : 'Curated Catalog · Independent Merchant'}
+                                    ? 'Official Super Store · Featured Collection'
+                                    : 'Official Super Store · Trending Deals & Gear'}
                             </span>
                         </div>
 
                         {/* Bold Main Headline */}
                         <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-950 leading-tight sm:leading-none">
-                            {homepageMode === 'all' ? (
-                                <>
-                                    Curated Marketplace & <br />
-                                    <span className="text-brand-500">
-                                        All Shops Deals.
-                                    </span>
-                                </>
-                            ) : homepageMode === 'custom' ? (
-                                <>
-                                    Featured Creator Stores & <br />
-                                    <span className="text-brand-500">
-                                        Combined Showcase.
-                                    </span>
-                                </>
-                            ) : activeStore?.name ? (
-                                <>
-                                    {activeStore.name} <br />
-                                    <span className="text-brand-500">
-                                        Official Storefront.
-                                    </span>
-                                </>
-                            ) : (
-                                <>
-                                    Curated Products & <br />
-                                    <span className="text-brand-500">
-                                        Everyday Essentials.
-                                    </span>
-                                </>
-                            )}
+                            GumShop <br />
+                            <span className="text-brand-500">
+                                Super Store.
+                            </span>
                         </h1>
 
                         {/* Subheadline */}
                         <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed font-normal max-w-2xl mx-auto">
-                            {homepageMode === 'all'
-                                ? 'Browse verified top-selling products across our creator fleet with instant dynamic checkout.'
-                                : homepageMode === 'custom'
-                                ? 'Explore hand-picked creator collections in one unified storefront with direct merchant checkout.'
-                                : storeDescription}
+                            Discover curated viral gear, blasters, tech gadgets, and lifestyle essentials at direct merchant prices. Enjoy tracked worldwide shipping, 30-day buyer protection, and instant encrypted checkout powered by Gumroad.
                         </p>
+
+                        {/* Live Store Highlights Pills */}
+                        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-xs font-bold">
+                            {products.length > 0 && (
+                                <span className="px-3 py-1 rounded-full bg-white border border-brand-200 text-brand-600 shadow-xs">
+                                    {products.length}+ Curated Products
+                                </span>
+                            )}
+                            <span className="px-3 py-1 rounded-full bg-yellow-100 border border-yellow-300 text-slate-900 shadow-xs">
+                                Code SAVE20 · 20% Off
+                            </span>
+                            <span className="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shadow-xs">
+                                Fast Tracked Worldwide Delivery
+                            </span>
+                            <span className="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shadow-xs">
+                                30-Day Money-Back Guarantee
+                            </span>
+                        </div>
 
                         {/* Hero CTAs */}
                         <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
@@ -727,24 +716,24 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                             {groupedStores.map(storeGroup => (
                                 <div key={storeGroup.slug} className="space-y-6">
                                     {/* Store Showcase Header Banner */}
-                                    <div className="bg-gradient-to-r from-brand-50 via-white to-yellow-50 text-slate-900 p-5 sm:p-6 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 border border-brand-200">
+                                    <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-white p-5 sm:p-6 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 border border-slate-800">
                                         <div className="flex items-center gap-3.5">
-                                            <div className="size-12 rounded-2xl bg-brand-500 text-white font-black text-lg flex items-center justify-center shrink-0 shadow-xs">
+                                            <div className="size-12 rounded-2xl bg-brand-500/20 border border-brand-500/40 text-brand-400 font-black text-lg flex items-center justify-center shrink-0">
                                                 {storeGroup.name.charAt(0).toUpperCase()}
                                             </div>
                                             <div>
                                                 <div className="flex items-center gap-2 flex-wrap">
-                                                    <h3 className="text-lg sm:text-xl font-black text-slate-950 tracking-tight">
+                                                    <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
                                                         {storeGroup.name}
                                                     </h3>
-                                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 border border-brand-200">
+                                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30">
                                                         <CheckCircle2 size={11} /> Verified Creator
                                                     </span>
-                                                    <span className="text-[11px] font-mono text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200">
+                                                    <span className="text-[11px] font-mono text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700">
                                                         {storeGroup.products.length} {storeGroup.products.length === 1 ? 'item' : 'items'}
                                                     </span>
                                                 </div>
-                                                <p className="text-xs text-slate-600 mt-1">
+                                                <p className="text-xs text-slate-300 mt-1">
                                                     Direct creator storefront with instant Gumroad checkout.
                                                 </p>
                                             </div>
@@ -752,13 +741,13 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                         <div className="flex items-center gap-2 flex-wrap shrink-0">
                                             <Link
                                                 href={`/creator/${storeGroup.slug}`}
-                                                className="px-3.5 py-2 rounded-xl bg-white hover:bg-brand-50 text-slate-800 hover:text-brand-600 font-bold text-xs border border-slate-200 transition flex items-center gap-1.5"
+                                                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-bold text-xs border border-slate-700 transition flex items-center gap-1.5"
                                             >
                                                 <span>📱 Stan Store</span>
                                             </Link>
                                             <Link
                                                 href={`/shop/${storeGroup.slug}`}
-                                                className="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5"
+                                                className="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5"
                                             >
                                                 <span>🏪 Shop Catalog</span>
                                                 <ArrowRight size={13} />

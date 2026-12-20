@@ -22,7 +22,7 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
     return (
         <div className="w-full">
             {/* Store Hero Banner Section */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-brand-50 via-white to-yellow-50 text-slate-900 py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-brand-200">
+            <div className="relative overflow-hidden bg-slate-900 text-white py-12 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
                 {/* Background ambient lighting */}
                 <div 
                     className="absolute -top-32 left-1/2 -translate-x-1/2 w-full max-w-3xl h-64 opacity-15 blur-3xl rounded-full pointer-events-none"
@@ -39,7 +39,7 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                                 <img 
                                     src={logoSrc} 
                                     alt={storeName} 
-                                    className="size-24 sm:size-32 rounded-2xl sm:rounded-3xl object-cover border-2 border-brand-300 shadow-xl bg-white" 
+                                    className="size-24 sm:size-32 rounded-2xl sm:rounded-3xl object-cover border-2 border-slate-700/80 shadow-xl" 
                                     onError={(e) => {
                                         e.target.onerror = null;
                                         e.target.src = `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(storeName || 'Store')}`;
@@ -47,7 +47,7 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                                 />
                             ) : (
                                 <div 
-                                    className="size-24 sm:size-32 rounded-2xl sm:rounded-3xl font-bold text-3xl sm:text-4xl flex items-center justify-center shadow-xl text-white border-2 border-brand-300"
+                                    className="size-24 sm:size-32 rounded-2xl sm:rounded-3xl font-bold text-3xl sm:text-4xl flex items-center justify-center shadow-xl text-white border-2 border-slate-700/80"
                                     style={{ backgroundColor: themeColor }}
                                 >
                                     {storeName.charAt(0)}
@@ -59,22 +59,22 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                     {/* Store Headline & Details */}
                     <div className="flex-1 space-y-3">
                         <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                            <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-0.5 rounded-full bg-brand-100 text-brand-700 border border-brand-300">
-                                <CheckCircle2 size={12} className="text-brand-500" />
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                                <CheckCircle2 size={12} className="text-brand-400" />
                                 <span>Verified Merchant</span>
                             </span>
                             {totalProducts > 0 && (
-                                <span className="text-xs text-slate-600 font-medium">
+                                <span className="text-xs text-slate-400 font-medium">
                                     • {totalProducts} {totalProducts === 1 ? 'Product' : 'Products'}
                                 </span>
                             )}
                         </div>
 
-                        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-950 leading-tight">
+                        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
                             {storeName}
                         </h1>
 
-                        <p className="text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
+                        <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
                             {storeBio}
                         </p>
 
@@ -82,7 +82,7 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                         <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
                             <a
                                 href="#catalog"
-                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs sm:text-sm shadow-sm shadow-brand-500/20 active:scale-98 transition cursor-pointer"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-white font-semibold text-xs sm:text-sm shadow-sm active:scale-98 transition cursor-pointer"
                             >
                                 <span>Browse Catalog</span>
                                 <ArrowDown size={14} />
@@ -90,9 +90,9 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
 
                             <Link
                                 href={`/shop/${store?.username || 'store'}/track`}
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-brand-50 text-slate-800 border border-brand-200 font-medium text-xs sm:text-sm transition cursor-pointer shadow-xs"
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-medium text-xs sm:text-sm transition cursor-pointer"
                             >
-                                <Truck size={14} className="text-brand-500" />
+                                <Truck size={14} className="text-slate-400" />
                                 <span>Track Order</span>
                             </Link>
                         </div>
@@ -105,9 +105,9 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                                         href={getSafeHttpUrl(store.socials.instagram.startsWith('http') ? store.socials.instagram : `https://instagram.com/${store.socials.instagram.replace('@', '')}`)}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-brand-50 border border-slate-200 text-xs font-medium text-slate-700 transition"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-300 transition"
                                     >
-                                        <Instagram size={12} className="text-brand-500" />
+                                        <Instagram size={12} className="text-brand-400" />
                                         <span>Instagram</span>
                                     </a>
                                 )}
@@ -116,9 +116,9 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                                         href={getSafeHttpUrl(store.socials.tiktok.startsWith('http') ? store.socials.tiktok : `https://tiktok.com/@${store.socials.tiktok.replace('@', '')}`)}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-brand-50 border border-slate-200 text-xs font-medium text-slate-700 transition"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-300 transition"
                                     >
-                                        <Zap size={12} className="text-brand-500 fill-brand-500" />
+                                        <Zap size={12} className="text-brand-400 fill-brand-400" />
                                         <span>TikTok</span>
                                     </a>
                                 )}
@@ -127,9 +127,9 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                                         href={getSafeHttpUrl(store.socials.youtube)}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-brand-50 border border-slate-200 text-xs font-medium text-slate-700 transition"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-300 transition"
                                     >
-                                        <Youtube size={12} className="text-red-500" />
+                                        <Youtube size={12} className="text-red-400" />
                                         <span>YouTube</span>
                                     </a>
                                 )}
@@ -138,9 +138,9 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                                         href={`https://x.com/${store.socials.twitter.replace('@', '')}`}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-brand-50 border border-slate-200 text-xs font-medium text-slate-700 transition"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-300 transition"
                                     >
-                                        <Twitter size={12} className="text-sky-500" />
+                                        <Twitter size={12} className="text-cyan-400" />
                                         <span>Twitter/X</span>
                                     </a>
                                 )}
@@ -152,17 +152,17 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                 </div>
 
                 {/* Trust Proof Badges */}
-                <div className="mt-8 pt-5 border-t border-brand-200/70 max-w-5xl mx-auto grid grid-cols-3 gap-2 text-center text-[11px] sm:text-xs text-slate-600 font-medium">
+                <div className="mt-8 pt-5 border-t border-slate-800 max-w-5xl mx-auto grid grid-cols-3 gap-2 text-center text-[11px] sm:text-xs text-slate-400">
                     <span className="flex items-center justify-center gap-1.5">
-                        <ShieldCheck size={14} className="text-brand-500 shrink-0" />
+                        <ShieldCheck size={14} className="text-brand-400 shrink-0" />
                         <span>Encrypted Checkout</span>
                     </span>
                     <span className="flex items-center justify-center gap-1.5">
-                        <Truck size={14} className="text-brand-500 shrink-0" />
+                        <Truck size={14} className="text-brand-400 shrink-0" />
                         <span>Direct Fulfillment</span>
                     </span>
                     <span className="flex items-center justify-center gap-1.5">
-                        <Sparkles size={14} className="text-brand-500 shrink-0" />
+                        <Sparkles size={14} className="text-brand-400 shrink-0" />
                         <span>30-Day Guarantee</span>
                     </span>
                 </div>
