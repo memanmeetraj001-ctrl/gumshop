@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Mail, Phone, MapPin, Send, CheckCircle2, ArrowLeft, MessageSquare, Clock, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { createContactMessage } from '@/lib/firebaseDb';
+import { getActiveStoreSync } from '@/lib/activeStore';
 
 export default function ContactPage() {
     const [form, setForm] = useState({
@@ -20,16 +20,24 @@ export default function ContactPage() {
         e.preventDefault();
         setIsSubmitting(true);
         try {
-            await createContactMessage({
-                ...form,
-                createdAt: new Date().toISOString()
+            const activeStore = getActiveStoreSync();
+            const storeKey = new URLSearchParams(window.location.search).get('store') || activeStore?.username || activeStore?.id || 'gumshop';
+            const res = await fetch('/api/store/leads', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    store: storeKey,
+                    email: form.email,
+                    source: 'contact_support_desk',
+                    leadMagnetTitle: `[${form.subject}] ${form.name} (Order: ${form.orderId || 'N/A'}): ${form.message}`
+                })
             });
+            if (!res.ok) throw new Error('Unable to submit support ticket');
             setIsSent(true);
             toast.success("Thank you! Our support team has received your ticket.");
         } catch (err) {
             console.error('Contact submission notice:', err);
-            setIsSent(true);
-            toast.success("Thank you! Message received.");
+            toast.error(err?.message || "Failed to send support ticket. Please try again.");
         } finally {
             setIsSubmitting(false);
         }

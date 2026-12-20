@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getServerOrdersByStore, saveServerOrder, deleteServerOrder, deleteUnpaidServerOrders } from '@/lib/db/orders';
+import { getServerOrdersByStore, getAllOrders, getServerOrder, updateOrder, saveServerOrder, deleteServerOrder, deleteUnpaidServerOrders } from '@/lib/db/orders';
+import { validateAdminRequest, requireAdmin } from '@/lib/serverAuth';
 import { clearDbCache } from '@/lib/db/client';
 
 export const dynamic = 'force-dynamic';
@@ -16,9 +17,38 @@ export async function GET(req) {
     try {
         const url = new URL(req.url);
         const storeKey = url.searchParams.get('storeId') || url.searchParams.get('store') || url.searchParams.get('slug') || '';
-        
+        const orderId = url.searchParams.get('id') || url.searchParams.get('orderId') || url.searchParams.get('tracking') || '';
+        const isAuth = await validateAdminRequest(req);
+
         clearDbCache();
-        const orders = await getServerOrdersByStore(storeKey);
+        if (orderId && !isAuth) {
+            const order = await getServerOrder(orderId, storeKey);
+            if (!order) {
+                return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404, headers: NO_CACHE_HEADERS });
+            }
+            const publicOrder = {
+                id: order.id || order.orderId,
+                orderId: order.orderId || order.id,
+                trackingNumber: order.trackingNumber || null,
+                carrier: order.carrier || null,
+                status: order.status || 'pending',
+                isPaid: Boolean(order.isPaid),
+                paymentStatus: order.paymentStatus || (order.isPaid ? 'PAID' : 'PENDING'),
+                total: Number(order.total || 0),
+                currency: order.currency || 'USD',
+                items: order.items || order.orderItems || [],
+                orderItems: order.orderItems || [],
+                storeId: order.storeId || '',
+                createdAt: order.createdAt || null
+            };
+            return NextResponse.json({ success: true, order: publicOrder }, { headers: NO_CACHE_HEADERS });
+        }
+
+        if (!isAuth) {
+            return NextResponse.json({ success: false, error: 'Unauthorized. Admin authentication required.' }, { status: 401, headers: NO_CACHE_HEADERS });
+        }
+
+        const orders = storeKey ? await getServerOrdersByStore(storeKey) : await getAllOrders();
         
         return NextResponse.json({
             success: true,
@@ -33,6 +63,7 @@ export async function GET(req) {
 
 export async function POST(req) {
     try {
+        const isAuth = await validateAdminRequest(req);
         const body = await req.json().catch(() => ({}));
         const order = body.order || body;
         const orderId = order.id || order.orderId || order.orderSessionId || `ord_${Date.now()}`;
@@ -41,8 +72,17 @@ export async function POST(req) {
             return NextResponse.json({ success: false, error: 'Invalid order data' }, { status: 400 });
         }
 
-        const normalizedOrder = {
+        // Unauthenticated visitors may only record unpaid leads / checkout-started intents
+        const isLead = order.status === 'lead' && Number(order.total || 0) === 0;
+        const safeOrder = isAuth ? order : {
             ...order,
+            isPaid: false,
+            paymentStatus: isLead ? 'LEAD' : 'CHECKOUT_STARTED',
+            status: isLead ? 'lead' : 'pending'
+        };
+
+        const normalizedOrder = {
+            ...safeOrder,
             id: orderId,
             updatedAt: new Date().toISOString()
         };
@@ -59,8 +99,29 @@ export async function POST(req) {
     }
 }
 
+export async function PATCH(req) {
+    try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
+        const body = await req.json().catch(() => ({}));
+        const id = body?.id || body?.orderId;
+        if (!id) {
+            return NextResponse.json({ success: false, error: 'Order id is required' }, { status: 400, headers: NO_CACHE_HEADERS });
+        }
+        const updates = body.updates || { ...body };
+        delete updates.id;
+        const updated = await updateOrder(id, updates);
+        return NextResponse.json({ success: true, order: updated }, { headers: NO_CACHE_HEADERS });
+    } catch (err) {
+        console.error('Error updating store order:', err);
+        return NextResponse.json({ success: false, error: err.message }, { status: 500, headers: NO_CACHE_HEADERS });
+    }
+}
+
 export async function DELETE(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const url = new URL(req.url);
         const id = url.searchParams.get('id') || '';
         const store = url.searchParams.get('store') || url.searchParams.get('storeId') || '';

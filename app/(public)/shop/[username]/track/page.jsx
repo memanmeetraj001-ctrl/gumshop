@@ -27,7 +27,7 @@ export default function PackageTrackingPage() {
 
         try {
             const searchId = orderId.trim();
-            const found = await getOrder(searchId);
+            const found = await getOrder(searchId, username || '');
 
             if (found) {
                 setOrderData(found);
@@ -145,7 +145,7 @@ export default function PackageTrackingPage() {
                                 </div>
                                 <div className="text-right">
                                     <span className="text-sm font-extrabold text-slate-900">
-                                        ${(orderData.total || 29.99).toFixed(2)}
+                                        ${Number(orderData.total ?? 0).toFixed(2)}
                                     </span>
                                 </div>
                             </div>
@@ -189,7 +189,7 @@ export default function PackageTrackingPage() {
                                         <p className="font-mono text-emerald-700 font-semibold">{orderData.trackingNumber}</p>
                                     </div>
                                     <a
-                                        href={`https://parcelsapp.com/en/tracking/${orderData.trackingNumber}`}
+                                        href={`https://parcelsapp.com/en/tracking/${encodeURIComponent(orderData.trackingNumber)}`}
                                         target="_blank"
                                         rel="noreferrer"
                                         className="text-emerald-700 hover:text-emerald-900 font-bold underline flex items-center gap-1"

@@ -211,6 +211,7 @@ export default function StoreManageProducts() {
                 ...product,
                 id: cloneId,
                 name: `${product.name} (Copy)`,
+                store_id: storeId,
                 storeId,
                 createdAt: new Date().toISOString()
             };

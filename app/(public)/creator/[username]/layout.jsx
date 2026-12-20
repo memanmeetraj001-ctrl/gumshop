@@ -1,3 +1,4 @@
+import { safeJsonLd } from '@/lib/sanitize';
 import { cache } from 'react';
 import { getStoreBySlug } from '@/lib/db/stores.js';
 
@@ -111,7 +112,7 @@ export default async function CreatorLayout({ children, params }) {
                 <script
                     key={index}
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                    dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
                 />
             ))}
             {children}

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { getServerGumroadToken, setServerGumroadToken } from '@/lib/serverVault';
-import { validateAdminRequest } from '@/lib/serverAuth';
+import { validateAdminRequest, requireAdmin } from '@/lib/serverAuth';
 
 // Server-side in-memory cache for fast zero-latency access across API routes
 globalThis.__gumshop_server_configs = globalThis.__gumshop_server_configs || new Map();
@@ -49,20 +49,21 @@ export async function GET(req) {
             const vaultedToken = await getServerGumroadToken(cleanId);
             const effectiveToken = vaultedToken || tokenCookie?.value || storeMemConfig.gumroadToken || parsedConfig.gumroadToken || '';
             const isAuth = await validateAdminRequest(req);
-            const safeToken = isAuth ? effectiveToken : (effectiveToken ? '••••••••' : '');
+            const { gumroadToken: _mTok, gumroad_token: _mTok2, ...safeMem } = storeMemConfig;
+            const { gumroadToken: _pTok, gumroad_token: _pTok2, ...safeParsed } = parsedConfig;
 
             return NextResponse.json({
                 success: true,
                 config: {
                     storeId: storeId || cleanId,
-                    storeName: storeMemConfig.storeName || parsedConfig.storeName || '',
-                    gumroadProductUrl: storeMemConfig.gumroadProductUrl || parsedConfig.gumroadProductUrl || '',
-                    customDomain: storeMemConfig.customDomain || parsedConfig.customDomain || '',
-                    tracking: storeMemConfig.tracking || parsedConfig.tracking || {},
-                    ...storeMemConfig,
-                    ...parsedConfig,
+                    storeName: safeMem.storeName || safeParsed.storeName || '',
+                    gumroadProductUrl: safeMem.gumroadProductUrl || safeParsed.gumroadProductUrl || '',
+                    customDomain: safeMem.customDomain || safeParsed.customDomain || '',
+                    tracking: safeMem.tracking || safeParsed.tracking || {},
+                    ...safeMem,
+                    ...safeParsed,
                     gumroadConnected: Boolean(effectiveToken),
-                    gumroadToken: safeToken
+                    gumroadToken: ''
                 }
             });
         }
@@ -80,15 +81,16 @@ export async function GET(req) {
 
         const effectiveToken = tokenCookie?.value || parsedConfig.gumroadToken || serverStoreConfig.gumroadToken || '';
         const isAuth = await validateAdminRequest(req);
-        const safeToken = isAuth ? effectiveToken : (effectiveToken ? '••••••••' : '');
+        const { gumroadToken: _sTok, ...safeServer } = serverStoreConfig;
+        const { gumroadToken: _pTok, ...safeParsed } = parsedConfig;
 
         return NextResponse.json({
             success: true,
             config: {
-                ...serverStoreConfig,
-                ...parsedConfig,
+                ...safeServer,
+                ...safeParsed,
                 gumroadConnected: Boolean(effectiveToken),
-                gumroadToken: safeToken
+                gumroadToken: ''
             }
         });
     } catch (error) {
@@ -98,6 +100,8 @@ export async function GET(req) {
 
 export async function POST(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const body = await req.json().catch(() => ({}));
         const { gumroadToken, gumroadProductUrl, storeId, storeName, customDomain, tracking, singleProductStore } = body;
         const cleanId = normalizeStoreKey(storeId);
@@ -137,7 +141,9 @@ export async function POST(req) {
                 });
             }
 
-            cookieStore.set(`${CONFIG_COOKIE_NAME}_${cleanId}`, encodeURIComponent(JSON.stringify(storePayload)), {
+            const { gumroadToken: _omitTok, ...publicStorePayload } = storePayload;
+            publicStorePayload.gumroadConnected = Boolean(storePayload.gumroadToken);
+            cookieStore.set(`${CONFIG_COOKIE_NAME}_${cleanId}`, encodeURIComponent(JSON.stringify(publicStorePayload)), {
                 httpOnly: false,
                 secure: process.env.NODE_ENV === 'production',
                 sameSite: 'lax',
@@ -148,7 +154,7 @@ export async function POST(req) {
             return NextResponse.json({
                 success: true,
                 message: `Store configuration and token permanently synchronized for ${storeId || cleanId}!`,
-                config: storePayload
+                config: publicStorePayload
             });
         }
 
@@ -179,7 +185,9 @@ export async function POST(req) {
             tracking: tracking || serverStoreConfig.tracking || {}
         };
 
-        cookieStore.set(CONFIG_COOKIE_NAME, encodeURIComponent(JSON.stringify(payloadToSave)), {
+        const { gumroadToken: _omitGlobalTok, ...publicGlobalPayload } = payloadToSave;
+        publicGlobalPayload.gumroadConnected = Boolean(payloadToSave.gumroadToken);
+        cookieStore.set(CONFIG_COOKIE_NAME, encodeURIComponent(JSON.stringify(publicGlobalPayload)), {
             httpOnly: false,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
@@ -190,7 +198,7 @@ export async function POST(req) {
         return NextResponse.json({
             success: true,
             message: 'Store configuration and token permanently synchronized!',
-            config: payloadToSave
+            config: publicGlobalPayload
         });
     } catch (error) {
         console.error('Store config sync error:', error);

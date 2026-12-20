@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/serverAuth';
 import { getAllStores } from '@/lib/db/stores.js';
 import { getAllProductsWithStores } from '@/lib/db/products.js';
 
@@ -36,8 +37,10 @@ export async function submitToIndexNow(urls) {
 }
 
 // GET: Gathers active URLs and submits them to IndexNow
-export async function GET() {
+export async function GET(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const baseUrl = `https://${HOST}`;
         const urls = [
             baseUrl,
@@ -90,6 +93,8 @@ export async function GET() {
 // POST: Custom URL submission
 export async function POST(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const body = await req.json().catch(() => ({}));
         const urls = body.urls || [];
         if (!Array.isArray(urls) || urls.length === 0) {

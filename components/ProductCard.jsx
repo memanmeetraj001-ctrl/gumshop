@@ -17,21 +17,23 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
     const { toggle, has } = useWishlist();
     const [showQuickView, setShowQuickView] = useState(false);
     const [checkoutModal, setCheckoutModal] = useState({ isOpen: false, gumroadUrl: '', orderSessionId: '' });
+    const [imgIndex, setImgIndex] = useState(0);
 
-    if (!product) return null;
-
-    const currency = '$';
-    const isWishlisted = has(product.id);
-    const optionInfo = useMemo(() => normalizeProductOptions(product), [product]);
-    const hasMultipleOptions = optionInfo.hasOptions;
+    const optionInfo = useMemo(() => product ? normalizeProductOptions(product) : { hasOptions: false }, [product]);
     const imageCandidates = useMemo(() => {
+        if (!product) return [];
         const raw = [
             ...(Array.isArray(product.images) ? product.images : []),
             product.image
         ].filter(Boolean);
         return [...new Set(raw)].map(u => getSafeImageUrl(u));
-    }, [product.image, product.images]);
-    const [imgIndex, setImgIndex] = useState(0);
+    }, [product?.image, product?.images]);
+
+    if (!product) return null;
+
+    const currency = '$';
+    const isWishlisted = has(product.id);
+    const hasMultipleOptions = optionInfo.hasOptions;
     const mainImage = imageCandidates[imgIndex] || getSafeImageUrl('');
 
     const price = parseFloat(product.price !== undefined && product.price !== null && product.price !== '' ? product.price : 52.99);

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerGumroadToken } from '@/lib/serverVault';
 import { saveServerOrder } from '@/lib/db/orders';
+import { requireAdmin } from '@/lib/serverAuth';
 
 /**
  * ⚡ GumShop.online Instant Gumroad Sales Sync & Verification API
@@ -8,6 +9,8 @@ import { saveServerOrder } from '@/lib/db/orders';
  */
 export async function POST(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const body = await req.json().catch(() => ({}));
         const { storeId = '', storeSlug = '', action = 'sync' } = body;
         const targetStoreKey = (storeSlug || storeId || '').toLowerCase().replace(/^store_/, '').trim();
@@ -176,6 +179,8 @@ export async function POST(req) {
                 total: pricePaid,
                 currency: (sale.currency || 'USD').toUpperCase(),
                 status: sale.refunded ? 'Refunded' : (sale.disputed ? 'Disputed' : 'Completed'),
+                isPaid: !sale.refunded && !sale.disputed,
+                paymentStatus: sale.refunded ? 'REFUNDED' : (sale.disputed ? 'DISPUTED' : 'PAID'),
                 fulfillmentStatus: 'unfulfilled',
                 paymentMethod: 'Gumroad Pay',
                 createdAt: sale.created_at || new Date().toISOString(),
@@ -194,7 +199,7 @@ export async function POST(req) {
             const orderId = order.id || order.order_number;
             if (orderId) {
                 try {
-                    saveServerOrder(orderId, {
+                    await saveServerOrder(orderId, {
                         id: orderId,
                         ...order,
                         source: 'gumroad_sync',

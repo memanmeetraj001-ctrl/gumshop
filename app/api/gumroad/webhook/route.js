@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { PaymentStatus, OrderStatus, FulfillmentStatus, ShipmentStatus } from '@/lib/paymentStatus';
 import { isSaleProcessed, markSaleProcessed, saveServerOrder, getServerOrder } from '@/lib/db/orders';
+import { getServerGumroadToken } from '@/lib/serverVault';
+import { timingSafeCompare } from '@/lib/serverAuth';
 
 /**
  * Dispatches optional real-time sale alerts to Discord or Telegram (Zero Dependencies)
@@ -13,15 +15,17 @@ async function dispatchSaleAlert(order) {
     // 1. Discord Webhook
     if (discordWebhook && discordWebhook.startsWith('http')) {
         try {
-            const firstItem = order.items?.[0]?.name || order.items?.[0]?.title || 'Product';
+            const itemsList = Array.isArray(order.items) ? order.items : [];
+            const firstItem = itemsList[0]?.name || itemsList[0]?.title || (typeof order.items === 'string' ? order.items : 'Product');
+            const totalNum = Number(order.total || 0);
             const embed = {
                 title: '🎉 New Sale Confirmed!',
                 color: 0x10B981, // Emerald green
                 fields: [
                     { name: 'Store', value: order.storeId || 'Default', inline: true },
-                    { name: 'Total', value: `$${order.total?.toFixed(2)} ${order.currency || 'USD'}`, inline: true },
+                    { name: 'Total', value: `${totalNum.toFixed(2)} ${order.currency || 'USD'}`, inline: true },
                     { name: 'Buyer', value: order.customerEmail || 'Guest', inline: true },
-                    { name: 'Items', value: `${firstItem} (Qty: ${order.items?.length || 1})`, inline: false }
+                    { name: 'Items', value: `${firstItem} (Qty: ${itemsList.length || 1})`, inline: false }
                 ],
                 timestamp: new Date().toISOString()
             };
@@ -36,7 +40,10 @@ async function dispatchSaleAlert(order) {
     // 2. Telegram Alert
     if (tgToken && tgChatId) {
         try {
-            const msg = `🎉 *NEW SALE!*\n\n🏬 *Store*: ${order.storeId}\n💰 *Total*: $${order.total?.toFixed(2)} ${order.currency || 'USD'}\n📦 *Item*: ${order.items?.[0]?.name || 'Item'}\n👤 *Buyer*: ${order.customerEmail}`;
+            const itemsList = Array.isArray(order.items) ? order.items : [];
+            const itemName = itemsList[0]?.name || itemsList[0]?.title || (typeof order.items === 'string' ? order.items : 'Item');
+            const totalNum = Number(order.total || 0);
+            const msg = `🎉 *NEW SALE!*\n\n🏬 *Store*: ${order.storeId}\n💰 *Total*: ${totalNum.toFixed(2)} ${order.currency || 'USD'}\n📦 *Item*: ${itemName}\n👤 *Buyer*: ${order.customerEmail}`;
             await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -68,30 +75,73 @@ export async function POST(req) {
             }
         }
 
-        // Optional Secret verification
-        const configuredSecret = process.env.GUMROAD_WEBHOOK_SECRET;
-        if (configuredSecret) {
-            const incomingSecret = req.headers.get('x-gumroad-secret') || payload.webhook_secret;
-            if (incomingSecret !== configuredSecret) {
-                console.warn('[Webhook] Rejected unauthorized webhook payload missing matching secret');
-                return NextResponse.json({ error: 'Unauthorized webhook caller' }, { status: 401 });
-            }
-        }
-
         const saleId = payload.sale_id || payload.id;
-        const orderId = payload.custom_fields?.order_id || payload.order_id || payload.url_params?.orderId || saleId;
+        const orderId =
+            payload.custom_fields?.order_id ||
+            payload['custom_fields[order_id]'] ||
+            payload.order_id ||
+            payload.url_params?.orderId ||
+            payload.url_params?.order_id ||
+            payload['url_params[orderId]'] ||
+            payload['url_params[order_id]'] ||
+            saleId;
 
         if (!saleId && !orderId) {
             return NextResponse.json({ error: 'Missing sale_id or order_id in webhook payload' }, { status: 400 });
         }
 
+        let storeId =
+            payload.custom_fields?.store_id ||
+            payload['custom_fields[store_id]'] ||
+            payload.url_params?.store ||
+            payload.url_params?.storeId ||
+            payload['url_params[store]'] ||
+            payload['url_params[storeId]'] ||
+            payload['url_params[store_id]'];
+        if (!storeId || storeId === 'undefined') {
+            storeId = 'store_default';
+        }
+
+        let effectiveStoreId = String(storeId);
+        if ((!effectiveStoreId || effectiveStoreId === 'store_default') && orderId) {
+            try {
+                const existing = await getServerOrder(orderId);
+                if (existing?.storeId && existing.storeId !== 'store_default') {
+                    effectiveStoreId = existing.storeId;
+                }
+            } catch {}
+        }
+
+        // Verify caller: require either matching GUMROAD_WEBHOOK_SECRET OR live Gumroad API confirmation of sale_id
+        const configuredSecret = process.env.GUMROAD_WEBHOOK_SECRET;
+        let verifiedViaSecret = false;
+        if (configuredSecret) {
+            const incomingSecret = req.headers.get('x-gumroad-secret') || payload.webhook_secret || '';
+            if (!timingSafeCompare(String(incomingSecret), String(configuredSecret))) {
+                console.warn('[Webhook] Rejected unauthorized webhook payload missing matching secret');
+                return NextResponse.json({ error: 'Unauthorized webhook caller' }, { status: 401 });
+            }
+            verifiedViaSecret = true;
+        }
+
+        if (!verifiedViaSecret) {
+            const token = (await getServerGumroadToken(effectiveStoreId)) || await getServerGumroadToken();
+            if (!token || !saleId) {
+                return NextResponse.json({ error: 'Unauthorized webhook caller (missing secret or Gumroad sale verification)' }, { status: 401 });
+            }
+            const verifyRes = await fetch(`https://api.gumroad.com/v2/sales/${encodeURIComponent(saleId)}?access_token=${encodeURIComponent(token)}`, {
+                headers: { 'Accept': 'application/json' },
+                signal: AbortSignal.timeout(6000)
+            }).catch(() => null);
+            const verifyJson = verifyRes && verifyRes.ok ? await verifyRes.json().catch(() => null) : null;
+            if (!verifyJson?.success || !verifyJson?.sale || verifyJson.sale.refunded || verifyJson.sale.disputed) {
+                return NextResponse.json({ error: 'Unauthorized or invalid Gumroad sale reference' }, { status: 401 });
+            }
+        }
+
         // 1. Idempotency Check: Prevent duplicate processing of the same sale
         if (saleId && await isSaleProcessed(saleId)) {
             return NextResponse.json({ message: 'Sale already processed', saleId }, { status: 200 });
-        }
-
-        if (saleId) {
-            await markSaleProcessed(saleId, orderId);
         }
 
         // Extract customer and payment details
@@ -111,33 +161,18 @@ export async function POST(req) {
         }
 
         let items = [];
-        if (payload.custom_fields?.items) {
+        const rawItems = payload.custom_fields?.items || payload['custom_fields[items]'] || payload['url_params[items]'];
+        if (rawItems) {
             try {
-                items = typeof payload.custom_fields.items === 'string'
-                    ? JSON.parse(payload.custom_fields.items)
-                    : payload.custom_fields.items;
+                items = typeof rawItems === 'string' ? JSON.parse(rawItems) : rawItems;
             } catch (e) {}
-        } else {
+        }
+        if (!Array.isArray(items) || items.length === 0) {
             items = [{
                 name: payload.product_name || 'Product',
                 quantity: parseInt(payload.quantity || 1),
                 price: pricePaid
             }];
-        }
-
-        let storeId = payload.custom_fields?.store_id || payload.url_params?.store || payload.url_params?.storeId;
-        if (!storeId || storeId === 'undefined') {
-            storeId = 'store_default';
-        }
-
-        let effectiveStoreId = String(storeId);
-        if ((!effectiveStoreId || effectiveStoreId === 'store_default') && orderId) {
-            try {
-                const existing = await getServerOrder(orderId);
-                if (existing?.storeId && existing.storeId !== 'store_default') {
-                    effectiveStoreId = existing.storeId;
-                }
-            } catch {}
         }
 
         // 2. Verified Paid Order Data
@@ -171,6 +206,10 @@ export async function POST(req) {
 
         // 3. Persist verified order to authoritative Supabase
         await saveServerOrder(orderId, orderData);
+
+        if (saleId) {
+            await markSaleProcessed(saleId, orderId);
+        }
 
         // 4. Dispatch real-time sale alert
         dispatchSaleAlert(orderData).catch(() => {});

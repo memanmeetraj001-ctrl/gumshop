@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin, stripSensitiveStoreFields, validateAdminRequest } from '@/lib/serverAuth';
 import { cookies } from 'next/headers';
 import { designateHomepageStore, resolveHomepageStore } from '@/lib/serverDb';
 
@@ -16,7 +17,7 @@ const NO_CACHE_HEADERS = {
     'Expires': '0'
 };
 
-export async function GET() {
+export async function GET(req) {
     try {
         let cookieSlug = '';
         let cookieMode = 'single';
@@ -35,7 +36,11 @@ export async function GET() {
             }
         } catch {}
 
+        const isAuth = await validateAdminRequest(req);
         const result = await resolveHomepageStore(cookieSlug);
+        if (!isAuth && result?.homepageStore) {
+            result.homepageStore = stripSensitiveStoreFields(result.homepageStore);
+        }
         let products = [];
         if (cookieMode === 'all') {
             const { getAllProductsWithStores } = await import('@/lib/db/products');
@@ -62,6 +67,8 @@ export async function GET() {
 
 export async function POST(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const body = await req.json().catch(() => ({}));
         const rawSlug = body.storeSlug ?? body.username ?? body.storeId ?? body.id ?? '';
         const incomingStores = Array.isArray(body.selectedStores) 

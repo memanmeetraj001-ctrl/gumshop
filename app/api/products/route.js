@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { dbGetProducts, dbCreateProduct, dbUpdateProduct, dbUpsertProductsBulk, dbDeleteProduct } from '@/lib/supabase';
 import { clearDbCache } from '@/lib/db/client';
 import { getAllProductsWithStores } from '@/lib/db/products';
+import { requireAdmin } from '@/lib/serverAuth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -33,7 +34,7 @@ export async function GET(req) {
 
     if (idParam) {
       const { getProductById } = await import('@/lib/db/products');
-      const singleProduct = await getProductById(idParam);
+      const singleProduct = await getProductById(idParam, { bypassCache: isFresh });
       if (singleProduct) {
         return NextResponse.json({ success: true, product: singleProduct, products: [singleProduct] }, { headers: responseHeaders });
       }
@@ -64,12 +65,15 @@ export async function GET(req) {
 
 export async function POST(req) {
   try {
+    const unauth = await requireAdmin(req);
+    if (unauth) return unauth;
     const body = await req.json().catch(() => ({}));
     const title = body?.title || body?.name;
-    if (!body || !body.store_id || !title) {
+    const storeIdVal = body?.store_id || body?.storeId;
+    if (!body || !storeIdVal || !title) {
       return NextResponse.json({ success: false, error: 'store_id and title (or name) are required' }, { status: 400, headers: NO_CACHE_HEADERS });
     }
-    const product = await dbCreateProduct({ ...body, title });
+    const product = await dbCreateProduct({ ...body, store_id: storeIdVal, storeId: storeIdVal, title });
     return NextResponse.json({ success: true, product }, { headers: NO_CACHE_HEADERS });
   } catch (err) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500, headers: NO_CACHE_HEADERS });
@@ -78,6 +82,8 @@ export async function POST(req) {
 
 export async function PATCH(req) {
   try {
+    const unauth = await requireAdmin(req);
+    if (unauth) return unauth;
     const body = await req.json().catch(() => ({}));
     if (!body) {
       return NextResponse.json({ success: false, error: 'Payload required' }, { status: 400, headers: NO_CACHE_HEADERS });
@@ -142,6 +148,8 @@ export async function PATCH(req) {
 
 export async function DELETE(req) {
   try {
+    const unauth = await requireAdmin(req);
+    if (unauth) return unauth;
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
     if (!id) {

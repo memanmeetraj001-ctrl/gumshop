@@ -50,6 +50,7 @@ import {
     getStoreAndCatalogSync 
 } from '@/lib/storePresets';
 import { getSafeImageUrl, handleImageError } from '@/lib/imageUtils';
+import { safeJsonLd, getSafeHttpUrl, isValidMetaPixelId, isValidTiktokPixelId } from '@/lib/sanitize';
 import LiveSalesToaster from '@/components/LiveSalesToaster';
 import toast from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
@@ -436,8 +437,9 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
         return () => clearInterval(timer);
     }, []);
 
-    // Same-Day Dispatch Shipping Cutoff Calculator (5:00 PM local cutoff)
-    const shippingCutoff = useMemo(() => {
+    // Same-Day Dispatch Shipping Cutoff Calculator (client-only after hydration)
+    const [shippingCutoff, setShippingCutoff] = useState('5:00 PM');
+    useEffect(() => {
         const now = new Date();
         const cutoffHour = 17;
         const currentHour = now.getHours();
@@ -446,9 +448,10 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
             const diffMinutes = (cutoffHour * 60) - (currentHour * 60 + currentMinute);
             const h = Math.floor(diffMinutes / 60);
             const m = diffMinutes % 60;
-            return `${h > 0 ? `${h}h ` : ''}${m}m`;
+            setShippingCutoff(`${h > 0 ? `${h}h ` : ''}${m}m`);
+        } else {
+            setShippingCutoff('Tomorrow 9am');
         }
-        return 'Tomorrow 9am';
     }, []);
 
     // Deterministic Live Social Demand Proof (Believable & Consistent Across Page Reloads)
@@ -625,17 +628,26 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
     const [isCouponInputOpen, setIsCouponInputOpen] = useState(false);
     const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
 
-    // Sync active coupon from sessionStorage on initial load
+    // Sync active coupon dynamically from sessionStorage on initial load
     useEffect(() => {
         if (typeof window !== 'undefined') {
             const stored = sessionStorage.getItem('active_coupon');
             if (stored && !stanAppliedCoupon) {
-                setStanAppliedCoupon({
-                    code: stored.toUpperCase(),
-                    type: 'percentage',
-                    discount: 10,
-                    label: '10% OFF'
-                });
+                const code = stored.trim().toUpperCase();
+                import('@/lib/firebaseDb').then(({ getCoupon }) =>
+                    getCoupon(code, creator?.username || rawUsername || '')
+                ).then(c => {
+                    if (!c || c.isActive === false || (c.expiresAt && new Date(c.expiresAt) < new Date())) return;
+                    const isShipping = c.type === 'shipping';
+                    const isFixed = c.type === 'fixed' || c.discountType === 'fixed';
+                    const discVal = Number(c.discount || 0);
+                    setStanAppliedCoupon({
+                        code,
+                        type: c.type || 'percentage',
+                        discount: discVal,
+                        label: isShipping ? 'FREE SHIPPING' : (isFixed ? `${discVal} OFF` : `${discVal}% OFF`)
+                    });
+                }).catch(() => {});
             }
         }
     }, []);
@@ -1318,7 +1330,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
+                    __html: safeJsonLd({
                         "@context": "https://schema.org",
                         "@type": "ProfilePage",
                         "mainEntity": {
@@ -1334,7 +1346,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
             />
 
             {/* Meta Pixel Tracking Script */}
-            {creator?.tracking?.metaPixelId && (
+            {isValidMetaPixelId(creator?.tracking?.metaPixelId) && (
                 <script
                     id="meta-pixel"
                     dangerouslySetInnerHTML={{
@@ -1347,7 +1359,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                         t.src=v;s=b.getElementsByTagName(e)[0];
                         s.parentNode.insertBefore(t,s)}(window, document,'script',
                         'https://connect.facebook.net/en_US/fbevents.js');
-                        fbq('init', '${creator.tracking.metaPixelId}');
+                        fbq('init', '${String(creator.tracking.metaPixelId).trim()}');
                         fbq('track', 'PageView');
                         `
                     }}
@@ -1355,14 +1367,14 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
             )}
 
             {/* TikTok Pixel Tracking Script */}
-            {creator?.tracking?.tiktokPixelId && (
+            {isValidTiktokPixelId(creator?.tracking?.tiktokPixelId) && (
                 <script
                     id="tiktok-pixel"
                     dangerouslySetInnerHTML={{
                         __html: `
                         !function (w, d, t) {
                             w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
-                            ttq.load('${creator.tracking.tiktokPixelId}');
+                            ttq.load('${String(creator.tracking.tiktokPixelId).trim()}');
                             ttq.page();
                         }(window, document, 'ttq');
                         `
@@ -1567,7 +1579,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                 <div className="flex items-center justify-center gap-3 mt-3 text-slate-600">
                                     {creator.socials?.instagram && (
                                         <a 
-                                            href={creator.socials.instagram} 
+                                            href={getSafeHttpUrl(creator.socials.instagram)} 
                                             target="_blank" 
                                             rel="noopener noreferrer"
                                             className="size-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-800 transition hover:scale-110"
@@ -1581,7 +1593,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
 
                                     {creator.socials?.twitter && (
                                         <a 
-                                            href={creator.socials.twitter} 
+                                            href={getSafeHttpUrl(creator.socials.twitter)} 
                                             target="_blank" 
                                             rel="noopener noreferrer"
                                             className="size-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-800 transition hover:scale-110"
@@ -1595,7 +1607,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
 
                                     {creator.socials?.youtube && (
                                         <a 
-                                            href={creator.socials.youtube} 
+                                            href={getSafeHttpUrl(creator.socials.youtube)} 
                                             target="_blank" 
                                             rel="noopener noreferrer"
                                             className="size-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-800 transition hover:scale-110"
@@ -1609,7 +1621,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
 
                                     {creator.socials?.github && (
                                         <a 
-                                            href={creator.socials.github} 
+                                            href={getSafeHttpUrl(creator.socials.github)} 
                                             target="_blank" 
                                             rel="noopener noreferrer"
                                             className="size-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-800 transition hover:scale-110"
@@ -1663,7 +1675,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                         {creator.customLinks.map((link, idx) => (
                                             <a
                                                 key={link.id || idx}
-                                                href={link.url}
+                                                href={getSafeHttpUrl(link.url)}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="relative block w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all font-bold text-xs sm:text-sm text-slate-800 text-center active:scale-[0.99]"
@@ -2640,7 +2652,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                     <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-2.5 transition-all duration-300 relative">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-0.5 text-amber-400">
-                                                {[...Array(effectiveReviews[activeReviewIndex]?.rating || 5)].map((_, i) => (
+                                                {[...Array(Math.max(1, Math.min(5, Math.round(Number(effectiveReviews[activeReviewIndex]?.rating) || 5))))].map((_, i) => (
                                                     <Star key={i} size={11} className="fill-amber-400" />
                                                 ))}
                                             </div>

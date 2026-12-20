@@ -1,6 +1,7 @@
 'use client'
 import React from 'react';
 import Link from 'next/link';
+import { getSafeHttpUrl } from '@/lib/sanitize';
 import { 
     Sparkles, 
     Instagram, 
@@ -101,7 +102,7 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                             <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-2">
                                 {store.socials.instagram && (
                                     <a
-                                        href={store.socials.instagram.startsWith('http') ? store.socials.instagram : `https://instagram.com/${store.socials.instagram.replace('@', '')}`}
+                                        href={getSafeHttpUrl(store.socials.instagram.startsWith('http') ? store.socials.instagram : `https://instagram.com/${store.socials.instagram.replace('@', '')}`)}
                                         target="_blank"
                                         rel="noreferrer"
                                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-300 transition"
@@ -112,7 +113,7 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                                 )}
                                 {store.socials.tiktok && (
                                     <a
-                                        href={store.socials.tiktok.startsWith('http') ? store.socials.tiktok : `https://tiktok.com/@${store.socials.tiktok.replace('@', '')}`}
+                                        href={getSafeHttpUrl(store.socials.tiktok.startsWith('http') ? store.socials.tiktok : `https://tiktok.com/@${store.socials.tiktok.replace('@', '')}`)}
                                         target="_blank"
                                         rel="noreferrer"
                                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-300 transition"
@@ -123,7 +124,7 @@ export default function StoreHeroBanner({ store, totalProducts = 0 }) {
                                 )}
                                 {store.socials.youtube && (
                                     <a
-                                        href={store.socials.youtube}
+                                        href={getSafeHttpUrl(store.socials.youtube)}
                                         target="_blank"
                                         rel="noreferrer"
                                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-medium text-slate-300 transition"

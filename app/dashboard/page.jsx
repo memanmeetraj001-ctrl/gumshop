@@ -49,19 +49,7 @@ import toast from 'react-hot-toast';
 import { isProductDeleted, isStoreDeleted, markStoreDeleted, deleteStore } from '@/lib/firebaseDb';
 import { setActiveStoreSlug, getActiveStoreSync, getAllLocalStores, getHomepageStoreSlug, setHomepageStoreSlug, getHomepageMode, setHomepageMode, getHomepageSelectedStores, setHomepageSelectedStores } from '@/lib/activeStore';
 
-const ADMIN_SESSION_TOKEN = 'gumshop_superadmin_session_meetminal_verified_2026';
-
-const checkHasLocalSession = () => {
-    if (typeof window === 'undefined') return false;
-    try {
-        const local = localStorage.getItem('gumshop_admin_token');
-        const sess = sessionStorage.getItem('gumshop_admin_token');
-        const token = local || sess;
-        if (token && (token.startsWith('gumshop_') || token === 'authenticated' || token.includes('superadmin') || token.includes('meetminal'))) return true;
-        if (document.cookie && (document.cookie.includes('gumshop_admin_session') || document.cookie.includes('gumshop_admin_authenticated=true'))) return true;
-    } catch {}
-    return false;
-};
+// Auth state is strictly verified server-side via httpOnly cookie at /api/admin/auth
 
 const getInitialDashboardStores = () => {
     if (typeof window !== 'undefined') {
@@ -421,79 +409,35 @@ export default function MasterDashboardPage() {
 
     useEffect(() => {
         let isMounted = true;
-        const hasLocal = checkHasLocalSession();
-
-        // If client holds valid session token, immediately hydrate stores & metrics
-        if (hasLocal) {
-            setIsAuthenticated(true);
-            setAuthChecking(false);
-            loadShops();
-            loadImportHistory();
-            loadOrders();
-            const hpSlug = getHomepageStoreSlug();
-            if (hpSlug && isMounted) setHomepageStoreSlugState(hpSlug);
-        } else {
-            setIsAuthenticated(false);
-            setAuthChecking(false);
-        }
 
         const checkMasterAuth = async () => {
             try {
-                const storedToken = typeof window !== 'undefined' 
-                    ? (localStorage.getItem('gumshop_admin_token') || sessionStorage.getItem('gumshop_admin_token')) 
-                    : null;
-                const headers = {};
-                if (storedToken) {
-                    headers['Authorization'] = `Bearer ${storedToken}`;
-                }
-
-                const url = storedToken
-                    ? `/api/admin/auth?token=${encodeURIComponent(storedToken)}&t=${Date.now()}`
-                    : `/api/admin/auth?t=${Date.now()}`;
-
-                const res = await fetch(url, {
+                const res = await fetch(`/api/admin/auth?t=${Date.now()}`, {
                     cache: 'no-store',
-                    credentials: 'include',
-                    headers
+                    credentials: 'include'
                 });
                 const data = await res.json().catch(() => ({}));
-
                 if (!isMounted) return;
 
                 if (data.authenticated) {
-                    const token = data.token || ADMIN_SESSION_TOKEN;
-                    if (typeof window !== 'undefined') {
-                        localStorage.setItem('gumshop_admin_token', token);
-                        sessionStorage.setItem('gumshop_admin_token', token);
-                        document.cookie = `gumshop_admin_session=${token}; path=/; max-age=31536000; SameSite=Lax`;
-                        document.cookie = `gumshop_admin_authenticated=true; path=/; max-age=31536000; SameSite=Lax`;
-                    }
                     setIsAuthenticated(true);
                     setAuthChecking(false);
-                    if (!hasLocal) {
-                        loadShops();
-                        loadImportHistory();
-                        loadOrders();
-                    }
-                    fetch('/api/gumroad/status')
+                    loadShops();
+                    loadImportHistory();
+                    loadOrders();
+                    fetch('/api/gumroad/status', { credentials: 'include' })
                         .then(r => r.json())
                         .then(d => { if (isMounted) setGumroadConnected(Boolean(d?.connected)); })
                         .catch(() => { if (isMounted) setGumroadConnected(false); });
                     const hpSlug = getHomepageStoreSlug();
                     if (hpSlug && isMounted) setHomepageStoreSlugState(hpSlug);
                 } else {
-                    // Only drop authentication if client does not have a verified local session
-                    if (!checkHasLocalSession()) {
-                        setIsAuthenticated(false);
-                    }
+                    setIsAuthenticated(false);
                     setAuthChecking(false);
                 }
-            } catch (err) {
-                console.warn("Master auth background verification (preserving local session):", err);
+            } catch {
                 if (isMounted) {
-                    if (!checkHasLocalSession()) {
-                        setIsAuthenticated(false);
-                    }
+                    setIsAuthenticated(false);
                     setAuthChecking(false);
                 }
             }
@@ -502,13 +446,7 @@ export default function MasterDashboardPage() {
         checkMasterAuth();
 
         const handlePageShow = () => {
-            if (checkHasLocalSession()) {
-                setIsAuthenticated(true);
-                setAuthChecking(false);
-                loadShops();
-                loadImportHistory();
-                loadOrders();
-            }
+            checkMasterAuth();
         };
 
         const handleStoreChange = () => {
@@ -609,13 +547,6 @@ export default function MasterDashboardPage() {
             const data = await res.json().catch(() => ({}));
             if (data.success) {
                 toast.dismiss();
-                const token = data.token || ADMIN_SESSION_TOKEN;
-                if (typeof window !== 'undefined') {
-                    localStorage.setItem('gumshop_admin_token', token);
-                    sessionStorage.setItem('gumshop_admin_token', token);
-                    document.cookie = `gumshop_admin_session=${token}; path=/; max-age=31536000; SameSite=Lax`;
-                    document.cookie = `gumshop_admin_authenticated=true; path=/; max-age=31536000; SameSite=Lax`;
-                }
                 toast.success('Welcome back to Store HQ! 🚀');
                 setIsAuthenticated(true);
                 loadShops();
@@ -832,9 +763,20 @@ export default function MasterDashboardPage() {
                     Object.entries(parsed.storage).forEach(([k, v]) => {
                         localStorage.setItem(k, v);
                     });
+                    if (Array.isArray(parsed.stores)) {
+                        for (const st of parsed.stores) {
+                            if (!st || !st.id) continue;
+                            await fetch('/api/store/data', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                credentials: 'include',
+                                body: JSON.stringify({ store: st, products: Array.isArray(st.products) ? st.products : undefined })
+                            });
+                        }
+                    }
                     localStorage.removeItem('gumshop_stores_cleared');
                     localStorage.removeItem('gumshop_empty_dashboard_ack');
-                    toast.success('Backup restored successfully! 🎉');
+                    toast.success('Backup restored and synchronized to server! 🎉');
                     await loadShops();
                 } else {
                     toast.error('Invalid backup file format');
@@ -856,16 +798,9 @@ export default function MasterDashboardPage() {
 
             // 2. Mark stores cleared locally
             if (typeof window !== 'undefined') {
-                const adminToken = localStorage.getItem('gumshop_admin_token') || sessionStorage.getItem('gumshop_admin_token');
-                localStorage.clear();
-                sessionStorage.clear();
-
-                if (adminToken) {
-                    localStorage.setItem('gumshop_admin_token', adminToken);
-                    sessionStorage.setItem('gumshop_admin_token', adminToken);
-                    document.cookie = `gumshop_admin_session=${adminToken}; path=/; max-age=5184000; SameSite=Lax`;
-                    document.cookie = `gumshop_admin_authenticated=true; path=/; max-age=5184000; SameSite=Lax`;
-                }
+                Object.keys(localStorage).forEach((k) => {
+                    if (k !== 'gumshop_auth_user') localStorage.removeItem(k);
+                });
 
                 localStorage.setItem('gumshop_stores_cleared', 'true');
                 localStorage.setItem('gumshop_empty_dashboard_ack', 'true');

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerGumroadToken } from '@/lib/serverVault';
 import { getProduct } from '@/lib/firebaseDb';
 import { saveServerOrder } from '@/lib/db/orders';
+import { getCouponByCode } from '@/lib/db/coupons';
 import { PaymentStatus, OrderStatus, FulfillmentStatus, ShipmentStatus } from '@/lib/paymentStatus';
 
 /**
@@ -96,11 +97,8 @@ export async function POST(req) {
                         }
 
                         const isMultiPack = parseInt(item.quantity || 1) >= 2;
-                        // Volume tier breaks allow authentic bundle discounts down to 55% off
-                        const minAcceptableTierPrice = Math.round(variantBasePrice * (isMultiPack ? 0.45 : 0.55) * 100) / 100;
-                        
-                        // Respect valid client price if matching configured bundle, variant delta, or valid volume tier break
-                        if (isConfiguredBundle || (clientPrice >= minAcceptableTierPrice && clientPrice <= variantBasePrice * 1.5)) {
+                        const minPackUnitPrice = Math.round(variantBasePrice * 0.70 * 100) / 100;
+                        if (isConfiguredBundle || (isMultiPack && clientPrice >= minPackUnitPrice && clientPrice <= variantBasePrice * 1.5)) {
                             authoritativePrice = clientPrice;
                         } else {
                             authoritativePrice = variantBasePrice;
@@ -135,10 +133,24 @@ export async function POST(req) {
             ? Math.max(0, validatedItems.find(i => i.productId === 'addon_priority_rush_insurance' || i.id === 'addon_priority_rush_insurance')?.price || parsedRushFee || 4.99)
             : parsedRushFee;
 
-        const validShippingFee = Math.max(0, parseFloat(shippingFee || 0));
-        const rawDiscount = Math.max(0, parseFloat(discountAmount || 0));
-        // Client-side discount protection: discount cannot exceed 50% of subtotal without valid server coupon
-        const validDiscount = couponCode ? Math.min(rawDiscount, subtotal) : Math.min(rawDiscount, subtotal * 0.50);
+        const targetStoreKey = storeSlug || storeId || '';
+        let validShippingFee = Math.max(0, parseFloat(shippingFee || 0));
+        let validDiscount = 0;
+
+        if (couponCode && String(couponCode).trim()) {
+            const dbCoupon = await getCouponByCode(String(couponCode).trim(), targetStoreKey).catch(() => null);
+            const isExpired = dbCoupon?.expiresAt && new Date(dbCoupon.expiresAt) < new Date();
+            if (dbCoupon && dbCoupon.isActive !== false && !isExpired) {
+                const discVal = parseFloat(dbCoupon.discountValue || dbCoupon.discount || 0);
+                if (dbCoupon.type === 'shipping') {
+                    validShippingFee = 0;
+                } else if (dbCoupon.type === 'fixed' || dbCoupon.discountType === 'fixed') {
+                    validDiscount = Math.min(Math.max(0, discVal), subtotal);
+                } else if (discVal > 0 && discVal <= 100) {
+                    validDiscount = Math.round(subtotal * (discVal / 100) * 100) / 100;
+                }
+            }
+        }
 
         const calculatedTotal = subtotal + validShippingFee + effectiveRushFee - validDiscount;
         const finalTotal = Math.max(1.00, Math.round(calculatedTotal * 100) / 100);
@@ -154,26 +166,25 @@ export async function POST(req) {
 
         const orderSessionId = `ord_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
-        // 2. Resolve Real Gumroad Product Permalink
+        // 2. Resolve Real Gumroad Product Permalink strictly from server-side product/store records
         let resolvedProductUrl = null;
 
-        if (gumroadProductUrl && typeof gumroadProductUrl === 'string') {
-            const clean = gumroadProductUrl.trim();
-            if (clean && !clean.includes('gumroad.com/l/gumshop-order') && !clean.endsWith('/gumshop-order')) {
-                resolvedProductUrl = clean.startsWith('http') ? clean : `https://${clean}`;
-            }
+        const itemWithLink = validatedItems.find(i => i.gumroadUrl && !String(i.gumroadUrl).includes('gumroad.com/l/gumshop-order'));
+        if (itemWithLink?.gumroadUrl) {
+            resolvedProductUrl = itemWithLink.gumroadUrl.startsWith('http') ? itemWithLink.gumroadUrl : `https://${itemWithLink.gumroadUrl}`;
         }
 
-        // Check if item has individual product Gumroad URL
-        if (!resolvedProductUrl) {
-            const itemWithLink = validatedItems.find(i => i.gumroadUrl);
-            if (itemWithLink?.gumroadUrl) {
-                resolvedProductUrl = itemWithLink.gumroadUrl.startsWith('http') ? itemWithLink.gumroadUrl : `https://${itemWithLink.gumroadUrl}`;
-            }
+        if (!resolvedProductUrl && targetStoreKey) {
+            try {
+                const { serverGetStore } = await import('@/lib/serverDb');
+                const dbStore = await serverGetStore(targetStoreKey);
+                const sUrl = (dbStore?.gumroadProductUrl || dbStore?.gumroadUrl || '').trim();
+                if (sUrl && !sUrl.includes('gumroad.com/l/gumshop-order') && !sUrl.includes('gumroad.com/l/gumshop-checkout')) {
+                    resolvedProductUrl = sUrl.startsWith('http') ? sUrl : `https://${sUrl}`;
+                }
+            } catch {}
         }
 
-        // Try auto-discovering from this specific store's server-vaulted Gumroad token
-        const targetStoreKey = storeSlug || storeId || '';
         const serverToken = targetStoreKey ? await getServerGumroadToken(targetStoreKey) : '';
         if (!resolvedProductUrl && serverToken) {
             try {
@@ -228,9 +239,9 @@ export async function POST(req) {
                 storeName,
                 total: finalTotal,
                 subtotal: Math.round(subtotal * 100) / 100,
-                shippingFee: Math.round(parseFloat(shippingFee || 0) * 100) / 100,
+                shippingFee: Math.round(validShippingFee * 100) / 100,
                 rushFee: Math.round(totalRushFee * 100) / 100,
-                discountAmount: Math.round(parseFloat(discountAmount || 0) * 100) / 100,
+                discountAmount: Math.round(validDiscount * 100) / 100,
                 currency: 'USD',
                 status: 'unpaid',
                 paymentStatus: PaymentStatus.CHECKOUT_STARTED,
@@ -283,12 +294,10 @@ export async function POST(req) {
                     urlObj.searchParams.set('shipping_address', `${customer.address}, ${customer.city || ''} ${customer.postalCode || ''}, ${customer.country || ''}`);
                 }
 
-                // Configure post-purchase redirect URL for after payment completes on Gumroad
-                const forwardedHost = req.headers.get('x-forwarded-host');
-                const hostHeader = forwardedHost || req.headers.get('host') || 'gumshop.online';
-                const forwardedProto = req.headers.get('x-forwarded-proto');
-                const protocol = forwardedProto || (hostHeader.includes('localhost') ? 'http' : 'https');
-                const thankYouRedirect = `${protocol}://${hostHeader}/thank-you?orderId=${encodeURIComponent(orderSessionId)}&store=${encodeURIComponent(storeId || 'store_default')}&total=${finalTotal.toFixed(2)}`;
+                // Configure post-purchase redirect URL anchored to canonical origin
+                const reqHost = req.headers.get('host') || '';
+                const baseOrigin = reqHost.startsWith('localhost:') ? `http://${reqHost}` : (process.env.NEXT_PUBLIC_SITE_URL || 'https://gumshop.online').replace(/\/+$/, '');
+                const thankYouRedirect = `${baseOrigin}/thank-you?orderId=${encodeURIComponent(orderSessionId)}&store=${encodeURIComponent(storeId || 'store_default')}&total=${finalTotal.toFixed(2)}`;
                 urlObj.searchParams.set('redirect_url', thankYouRedirect);
 
                 return NextResponse.json({
@@ -301,9 +310,9 @@ export async function POST(req) {
                     checkoutUrl: urlObj.href,
                     pricing: {
                         subtotal: Math.round(subtotal * 100) / 100,
-                        shippingFee: Math.round(parseFloat(shippingFee || 0) * 100) / 100,
+                        shippingFee: Math.round(validShippingFee * 100) / 100,
                         rushFee: Math.round(totalRushFee * 100) / 100,
-                        discountAmount: Math.round(parseFloat(discountAmount || 0) * 100) / 100,
+                        discountAmount: Math.round(validDiscount * 100) / 100,
                         finalTotal: finalTotal,
                         currency: 'USD'
                     },

@@ -59,7 +59,7 @@ export default function Cart() {
                 };
             }
 
-            const itemPrice = parseFloat(product.price || 52.99);
+            const itemPrice = product.price !== undefined && product.price !== null && product.price !== '' ? (parseFloat(product.price) || 0) : 52.99;
             resolved.push({
                 ...product,
                 id: key,

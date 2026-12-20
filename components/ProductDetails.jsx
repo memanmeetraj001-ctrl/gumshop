@@ -359,12 +359,31 @@ const ProductDetails = ({ product, storeInfo }) => {
         setIsCheckingOut(true);
         let activeCoupon = '';
         let discountAmount = 0;
+        const stdFee = typeof storeInfo?.shipping?.standardFee === 'number' ? storeInfo.shipping.standardFee : 4.99;
+        const freeThreshold = typeof storeInfo?.shipping?.freeShippingThreshold === 'number' ? storeInfo.shipping.freeShippingThreshold : 50;
+        let calcShippingFee = (currentTier.qty >= 3 || currentTier.totalPrice >= freeThreshold) ? 0 : stdFee;
+        const storeSlugForCoupon = storeInfo?.username || (product?.storeId ? String(product.storeId).replace(/^store_/, '') : '');
+
         if (typeof window !== 'undefined') {
             const storedCoupon = sessionStorage.getItem('active_coupon');
             if (storedCoupon) {
                 activeCoupon = storedCoupon.trim().toUpperCase();
-                const pct = (activeCoupon === 'SAVE25' || activeCoupon === 'FLASH25') ? 25 : (activeCoupon === 'SAVE20' ? 20 : (activeCoupon === 'SAVE10' ? 10 : 20));
-                discountAmount = Math.round((currentTier.totalPrice * (pct / 100)) * 100) / 100;
+                try {
+                    const { getCoupon } = await import('@/lib/firebaseDb');
+                    const c = await getCoupon(activeCoupon, storeSlugForCoupon);
+                    if (c && c.isActive !== false && (!c.expiresAt || new Date(c.expiresAt) > new Date()) && (!c.minSpend || currentTier.totalPrice >= Number(c.minSpend))) {
+                        if (c.type === 'shipping') {
+                            calcShippingFee = 0;
+                        } else if (c.type === 'fixed' || c.discountType === 'fixed') {
+                            discountAmount = Math.min(currentTier.totalPrice, Number(c.discount || 0));
+                        } else {
+                            const pct = Number(c.discount) || 0;
+                            discountAmount = Math.round((currentTier.totalPrice * (pct / 100)) * 100) / 100;
+                        }
+                    } else {
+                        activeCoupon = '';
+                    }
+                } catch {}
             }
         }
 
@@ -398,7 +417,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                     ],
                     couponCode: activeCoupon,
                     discountAmount: discountAmount,
-                    shippingFee: currentTier.qty >= 3 ? 0 : (storeInfo?.shipping?.standardFee || 4.99),
+                    shippingFee: calcShippingFee,
                     rushFee: hasShippingProtection ? 4.99 : 0,
                     gumroadProductUrl: product?.gumroadUrl || storeInfo?.gumroadProductUrl || (typeof window !== 'undefined' ? ((storeInfo?.username ? localStorage.getItem(`gumroad_url_${storeInfo.username}`) : '') || localStorage.getItem('gumshop_gumroad_url') || localStorage.getItem('gumroad_product_url') || '') : '')
                 })
@@ -412,7 +431,9 @@ const ProductDetails = ({ product, storeInfo }) => {
                 isOpen: true,
                 gumroadUrl: data.checkoutUrl || fallbackGumroadUrl || '',
                 orderSessionId: data.orderSessionId || `ord_${Date.now()}`,
-                discountAmount
+                discountAmount,
+                shippingFee: data.pricing?.shippingFee ?? calcShippingFee,
+                total: data.total
             });
         } catch (err) {
             console.error('Checkout error:', err);
@@ -1101,8 +1122,8 @@ const ProductDetails = ({ product, storeInfo }) => {
                     quantity: currentTier.qty,
                     image: (product.images && product.images[0]) || product.image
                 }]}
-                total={currentTier.totalPrice + protectionFee + (currentTier.qty >= 3 ? 0 : (storeInfo?.shipping?.standardFee || 4.99))}
-                shippingFee={currentTier.qty >= 3 ? 0 : (storeInfo?.shipping?.standardFee || 4.99)}
+                total={checkoutModal.total ?? Math.max(1, Math.round((currentTier.totalPrice + protectionFee + (checkoutModal.shippingFee ?? (currentTier.qty >= 3 || currentTier.totalPrice >= (typeof storeInfo?.shipping?.freeShippingThreshold === 'number' ? storeInfo.shipping.freeShippingThreshold : 50) ? 0 : (typeof storeInfo?.shipping?.standardFee === 'number' ? storeInfo.shipping.standardFee : 4.99))) - (checkoutModal.discountAmount || 0)) * 100) / 100)}
+                shippingFee={checkoutModal.shippingFee ?? (currentTier.qty >= 3 || currentTier.totalPrice >= (typeof storeInfo?.shipping?.freeShippingThreshold === 'number' ? storeInfo.shipping.freeShippingThreshold : 50) ? 0 : (typeof storeInfo?.shipping?.standardFee === 'number' ? storeInfo.shipping.standardFee : 4.99))}
                 rushFee={protectionFee}
                 gumroadUrl={checkoutModal.gumroadUrl}
                 orderSessionId={checkoutModal.orderSessionId}

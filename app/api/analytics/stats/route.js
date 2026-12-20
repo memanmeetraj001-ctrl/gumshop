@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/serverAuth';
 import { getAnalyticsStats } from '@/lib/db/analytics';
 
 export const dynamic = 'force-dynamic';
@@ -6,6 +7,8 @@ export const runtime = 'nodejs';
 
 export async function GET(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const { searchParams } = new URL(req.url);
         const timeframe = searchParams.get('timeframe') || 'today';
         const store = searchParams.get('store') || '';

@@ -45,10 +45,30 @@ const OrderSummary = ({ totalPrice, items }) => {
         }
     }, [addressList, selectedAddress]);
 
+    useEffect(() => {
+        if (typeof window === 'undefined' || coupon) return;
+        const stored = sessionStorage.getItem('active_coupon');
+        if (!stored) return;
+        const cleanCode = stored.trim().toUpperCase();
+        setCouponCodeInput(cleanCode);
+        const activeStore = getActiveStoreSync();
+        const storeSlug = activeStore?.username || items[0]?.storeSlug || '';
+        getCoupon(cleanCode, storeSlug).then(couponData => {
+            if (couponData && couponData.isActive !== false && (!couponData.expiresAt || new Date(couponData.expiresAt) > new Date())) {
+                if (!couponData.minSpend || totalPrice >= Number(couponData.minSpend)) {
+                    setCoupon(couponData);
+                if (typeof window !== 'undefined') sessionStorage.setItem('active_coupon', couponData.code);
+                }
+            }
+        }).catch(() => {});
+    }, [totalPrice]);
+
     const handleCouponCode = async (event) => {
         event.preventDefault();
         try {
-            const couponData = await getCoupon(couponCodeInput.trim().toUpperCase());
+            const activeStore = getActiveStoreSync();
+            const storeSlug = activeStore?.username || items[0]?.storeSlug || '';
+            const couponData = await getCoupon(couponCodeInput.trim().toUpperCase(), storeSlug);
             if (couponData && (!couponData.expiresAt || new Date(couponData.expiresAt) > new Date())) {
                 // 1. Min Spend verification
                 if (couponData.minSpend && totalPrice < Number(couponData.minSpend)) {
@@ -143,8 +163,7 @@ const OrderSummary = ({ totalPrice, items }) => {
             const storeSlug = activeStore?.username || (typeof window !== 'undefined' ? (window.location.pathname.match(/\/shop\/([^\/]+)/)?.[1] || '') : '');
             const storeScopedUrl = (typeof window !== 'undefined' && storeSlug) ? (localStorage.getItem(`gumroad_url_${storeSlug}`) || localStorage.getItem(`gumroad_product_url_${storeSlug}`)) : '';
             const persistentUrl = activeStore?.gumroadProductUrl || storeScopedUrl || (typeof window !== 'undefined' ? (localStorage.getItem('gumshop_gumroad_url') || localStorage.getItem('gumroad_product_url') || '') : '');
-            const storeScopedToken = (typeof window !== 'undefined' && storeSlug) ? localStorage.getItem(`gumroad_token_${storeSlug}`) : '';
-            const persistentToken = activeStore?.gumroadToken || storeScopedToken || (typeof window !== 'undefined' ? (localStorage.getItem('gumshop_gumroad_token') || localStorage.getItem('gumroad_access_token') || '') : '');
+
 
             const checkoutItems = items.map(item => ({
                 productId: item.id,
@@ -168,8 +187,6 @@ const OrderSummary = ({ totalPrice, items }) => {
                 body: JSON.stringify({
                     storeId: activeStore?.id || items[0]?.storeId || 'store_default',
                     storeName: activeStore?.name || 'GumShop Order',
-                    gumroadProductUrl: activeStore?.gumroadProductUrl || persistentUrl || '',
-                    accessToken: activeStore?.gumroadToken || persistentToken || '',
                     items: checkoutItems,
                     discountAmount: discountAmount,
                     couponCode: coupon ? coupon.code : '',

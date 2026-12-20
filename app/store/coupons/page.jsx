@@ -129,7 +129,7 @@ export default function StoreCoupons() {
                 minSpend: Number(newCoupon.minSpend) || 0,
                 usageLimit: Number(newCoupon.usageLimit) || 0,
                 productId: newCoupon.productId === 'ALL' ? null : newCoupon.productId,
-                expiresAt: new Date(newCoupon.expiresAt).toISOString(),
+                expiresAt: (() => { const d = new Date(newCoupon.expiresAt); return (isNaN(d.getTime()) ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) : d).toISOString(); })(),
                 forNewUser: false,
                 forMember: false,
                 isPublic: true,

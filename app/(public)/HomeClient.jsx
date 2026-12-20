@@ -50,53 +50,9 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
     const dispatch = useDispatch();
     const reduxProducts = useSelector(state => state.product.list);
 
-    const initialResolvedMode = initialMode || (typeof window !== 'undefined' ? getHomepageMode() : 'single');
-    const [homepageMode, setHomepageModeState] = useState(initialResolvedMode);
-
-    const [activeStore, setActiveStore] = useState(() => {
-        if (initialStore) return initialStore;
-        if (typeof window !== 'undefined') {
-            const mode = getHomepageMode();
-            if (mode === 'all') {
-                return {
-                    name: 'All Shops Marketplace',
-                    username: 'marketplace',
-                    isMarketplace: true,
-                    description: 'Browse verified top-selling products across our creator fleet.'
-                };
-            }
-            if (mode === 'custom') {
-                return {
-                    name: 'Combined Stores Showcase',
-                    username: 'showcase',
-                    isMarketplace: true,
-                    description: 'Explore featured products across our selected creator stores with direct merchant checkout.'
-                };
-            }
-            return getHomepageStoreSync() || getActiveStoreSync() || PRIMARY_FALLBACK_STORE;
-        }
-        return PRIMARY_FALLBACK_STORE;
-    });
-
-    const [products, setProducts] = useState(() => {
-        if (Array.isArray(initialProducts) && initialProducts.length > 0) return initialProducts;
-        if (typeof window !== 'undefined') {
-            const mode = getHomepageMode();
-            try {
-                const cached = localStorage.getItem(`gumshop_homepage_prods_${mode}`);
-                if (cached) {
-                    const parsed = JSON.parse(cached);
-                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-                }
-            } catch {}
-
-            const s = getHomepageStoreSync() || getActiveStoreSync();
-            if (Array.isArray(s?.products) && s.products.length > 0) {
-                return s.products;
-            }
-        }
-        return Array.isArray(initialProducts) ? initialProducts : [];
-    });
+    const [homepageMode, setHomepageModeState] = useState(initialMode || 'single');
+    const [activeStore, setActiveStore] = useState(initialStore || PRIMARY_FALLBACK_STORE);
+    const [products, setProducts] = useState(Array.isArray(initialProducts) ? initialProducts : []);
 
     const [loading, setLoading] = useState(false);
     const [viewMode, setViewMode] = useState('by-store'); // 'by-store' | 'combined'
@@ -758,7 +714,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                     </Link>
                                 ) : (
                                     <button
-                                        onClick={() => { setSelectedCategory('All'); setSearchTerm(''); setInStockOnly(false); }}
+                                        onClick={() => { setSelectedStore('All'); setSelectedCategory('All'); setSearchTerm(''); setInStockOnly(false); }}
                                         className="px-6 py-2.5 rounded-full bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition"
                                     >
                                         Reset All Filters

@@ -3,7 +3,8 @@ import { getServerGumroadToken } from '@/lib/serverVault';
 import { PaymentStatus, OrderStatus, FulfillmentStatus, ShipmentStatus } from '@/lib/paymentStatus';
 import { getServerOrder, saveServerOrder } from '@/lib/db/orders';
 
-import { incrementCouponUsage } from '@/lib/firebaseDb';
+import { incrementCouponUsage } from '@/lib/db/coupons';
+import { requireAdmin } from '@/lib/serverAuth';
 
 /**
  * GET /api/gumroad/verify-order
@@ -105,7 +106,7 @@ export async function GET(req) {
                         await saveServerOrder(orderId, verifiedOrder);
 
                         if (existingOrder?.couponCode || verifiedOrder?.couponCode) {
-                            incrementCouponUsage(existingOrder?.couponCode || verifiedOrder?.couponCode).catch(() => {});
+                            incrementCouponUsage(existingOrder?.couponCode || verifiedOrder?.couponCode, verifiedOrder.storeId).catch(() => {});
                         }
 
                         return NextResponse.json({
@@ -160,6 +161,8 @@ export async function GET(req) {
  */
 export async function POST(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const body = await req.json().catch(() => ({}));
         const rawOrderId = body.orderId || body.orderSessionId || body.order_id || body.sale_id || body.id || '';
         const storeId = body.storeId || body.store || body.storeSlug || '';

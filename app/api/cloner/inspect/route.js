@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/serverAuth';
 import { inspectStoreUrl } from '@/lib/cloner';
 import { validateScraperUrl } from '@/lib/security';
 
 export async function POST(req) {
   try {
+    const unauth = await requireAdmin(req);
+    if (unauth) return unauth;
     const body = await req.json().catch(() => ({}));
     const url = body?.url;
     if (!url) {

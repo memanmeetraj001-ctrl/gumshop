@@ -1,3 +1,4 @@
+import { safeJsonLd } from '@/lib/sanitize';
 import { cache } from 'react';
 import { getProductById } from '@/lib/db/products.js';
 import ProductClient from './ProductClient';
@@ -232,7 +233,7 @@ export default async function ProductPage({ params }) {
                 <script
                     key={index}
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                    dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
                 />
             ))}
             <ProductClient initialProduct={product} productId={productId} />

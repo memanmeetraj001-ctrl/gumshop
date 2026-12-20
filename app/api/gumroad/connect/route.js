@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { setServerGumroadToken, clearServerGumroadToken } from '@/lib/serverVault';
-import { checkRateLimit } from '@/lib/serverAuth';
+import { checkRateLimit, requireAdmin, getTrustedClientIp } from '@/lib/serverAuth';
 
 /**
  * POST /api/gumroad/connect
@@ -9,9 +9,9 @@ import { checkRateLimit } from '@/lib/serverAuth';
  */
 export async function POST(req) {
     try {
-        const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 
-                         req.headers.get('x-real-ip') || 
-                         'global_connect';
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
+        const clientIp = getTrustedClientIp(req, 'global_connect');
 
         const rateLimit = checkRateLimit(`gumroad_connect_${clientIp}`, 10, 60000);
         if (!rateLimit.allowed) {

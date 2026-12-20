@@ -77,18 +77,11 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
     }, [mobileMenuOpen, storesMenuOpen]);
 
     useEffect(() => {
-        // Check if master admin is authenticated
-        const storedToken = typeof window !== 'undefined' 
-            ? (localStorage.getItem('gumshop_admin_token') || sessionStorage.getItem('gumshop_admin_token')) 
-            : null;
-        if (storedToken && (storedToken.startsWith('gumshop_') || storedToken === 'authenticated' || storedToken.includes('superadmin') || storedToken.includes('meetminal'))) {
-            setIsOwner(true);
-        }
-        if (storedToken) {
-            const headers = { 'Authorization': `Bearer ${storedToken}` };
-            fetch('/api/admin/auth', { headers, credentials: 'include' })
+        // Verify admin auth via httpOnly session cookie (only check if status hint exists to avoid unnecessary fetches)
+        if (typeof document !== 'undefined' && document.cookie.includes('gumshop_admin_authenticated=true')) {
+            fetch('/api/admin/auth', { credentials: 'include', cache: 'no-store' })
                 .then(r => r.json())
-                .then(d => { if (d.authenticated) setIsOwner(true); })
+                .then(d => { setIsOwner(Boolean(d?.authenticated)); })
                 .catch(() => {});
         }
 

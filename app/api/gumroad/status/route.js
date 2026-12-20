@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerGumroadToken } from '@/lib/serverVault';
+import { requireAdmin } from '@/lib/serverAuth';
 
 /**
  * GET /api/gumroad/status
@@ -7,14 +8,14 @@ import { getServerGumroadToken } from '@/lib/serverVault';
  */
 export async function GET(req) {
     try {
-        const authHeader = req.headers.get('authorization') || '';
-        const clientToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
 
-        // Server-side vaulted token has priority
-        const storeKey = req.nextUrl?.searchParams?.get('storeId') || req.nextUrl?.searchParams?.get('store') || new URL(req.url).searchParams.get('storeId') || new URL(req.url).searchParams.get('store') || '';
-        const serverToken = storeKey 
-            ? (await getServerGumroadToken(storeKey)) || clientToken
-            : (await getServerGumroadToken()) || clientToken;
+        const url = new URL(req.url);
+        const storeKey = url.searchParams.get('storeId') || url.searchParams.get('store') || '';
+        const serverToken = storeKey
+            ? await getServerGumroadToken(storeKey)
+            : await getServerGumroadToken();
 
         if (!serverToken) {
             return NextResponse.json({

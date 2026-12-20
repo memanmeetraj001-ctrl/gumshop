@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, useRef, useCallback, Suspense } from "react"
+import { useRouter } from "next/navigation"
 import Loading from "../Loading"
 import SellerNavbar from "./StoreNavbar"
 import SellerSidebar from "./StoreSidebar"
@@ -7,10 +8,34 @@ import { useAuth } from "@/lib/AuthContext"
 import { getActiveStore, getActiveStoreSync, getAllLocalStores, setActiveStoreSlug } from "@/lib/activeStore"
 
 const StoreLayout = ({ children }) => {
+    const router = useRouter()
     const { user, loading: authLoading } = useAuth()
     const [storeInfo, setStoreInfo] = useState(() => getActiveStoreSync())
     const [loading, setLoading] = useState(false)
+    const [adminVerified, setAdminVerified] = useState(false)
+    const [adminChecking, setAdminChecking] = useState(true)
     const lastInitSlugRef = useRef('')
+
+    useEffect(() => {
+        let active = true;
+        fetch('/api/admin/auth', { credentials: 'include', cache: 'no-store' })
+            .then(r => r.json())
+            .then(d => {
+                if (!active) return;
+                if (d?.authenticated) {
+                    setAdminVerified(true);
+                } else {
+                    router.replace('/login');
+                }
+            })
+            .catch(() => {
+                if (active) router.replace('/login');
+            })
+            .finally(() => {
+                if (active) setAdminChecking(false);
+            });
+        return () => { active = false; };
+    }, [router]);
 
     const initStoreAccess = useCallback(async () => {
         try {
@@ -81,7 +106,7 @@ const StoreLayout = ({ children }) => {
         };
     }, [authLoading, initStoreAccess]);
 
-    if (loading) {
+    if (loading || adminChecking || !adminVerified) {
         return <Loading />
     }
 

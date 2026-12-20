@@ -153,15 +153,14 @@ export default function GumroadIframeModal({
         activeStore?.gumroadProductUrl || 
         activeStore?.gumroadUrl || 
         persistentUrl || 
-        'https://gumroad.com/l/gumshop-checkout'
+        ''
     ).trim();
 
-    // Clean out known mock placeholders and default to official universal checkout gateway
-    if (!baseGumroadUrl || baseGumroadUrl.includes('gumroad.com/l/gumshop-order') || baseGumroadUrl.endsWith('/gumshop-order')) {
-        baseGumroadUrl = 'https://gumroad.com/l/gumshop-checkout';
+    if (!baseGumroadUrl || baseGumroadUrl.includes('gumroad.com/l/gumshop-order') || baseGumroadUrl.endsWith('/gumshop-order') || baseGumroadUrl.includes('gumroad.com/l/gumshop-checkout')) {
+        baseGumroadUrl = '';
     }
 
-    // Build the final checkout URL with all real payment and redirect parameters
+    // Build the final checkout URL preserving authoritative parameters when URL already came from server
     const sid = orderSessionId || `ord_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     let finalCheckoutUrl = '';
 
@@ -169,11 +168,14 @@ export default function GumroadIframeModal({
         try {
             const raw = baseGumroadUrl.startsWith('http') ? baseGumroadUrl : `https://${baseGumroadUrl}`;
             const urlObj = new URL(raw);
+            const hasServerUrl = Boolean(urlObj.searchParams.get('order_id'));
             urlObj.searchParams.set('wanted', 'true');
-            if (orderTotal > 0) {
+            if (!hasServerUrl && orderTotal > 0) {
+                urlObj.searchParams.set('price', orderTotal.toFixed(2));
+            } else if (!alreadyHasRush && hasOrderBump && orderTotal > 0) {
                 urlObj.searchParams.set('price', orderTotal.toFixed(2));
             }
-            if (shippingFee > 0) {
+            if (!hasServerUrl && shippingFee > 0) {
                 urlObj.searchParams.set('shipping_fee', parseFloat(shippingFee).toFixed(2));
             }
             if (formData.email) {
@@ -182,21 +184,28 @@ export default function GumroadIframeModal({
             if (formData.name) {
                 urlObj.searchParams.set('full_name', formData.name.trim());
             }
-            urlObj.searchParams.set('order_id', sid);
-            urlObj.searchParams.set('store_id', storeId);
-            
-            const itemsSummary = orderItems.map(i => `${i.quantity || 1}x ${i.name}`).join(', ');
-            urlObj.searchParams.set('items', itemsSummary);
+            if (!urlObj.searchParams.get('order_id')) {
+                urlObj.searchParams.set('order_id', sid);
+            }
+            if (!urlObj.searchParams.get('store_id')) {
+                urlObj.searchParams.set('store_id', storeId);
+            }
+            if (!urlObj.searchParams.get('items')) {
+                const itemsSummary = orderItems.map(i => `${i.quantity || 1}x ${i.name}`).join(', ');
+                urlObj.searchParams.set('items', itemsSummary);
+            }
 
             if (typeof window !== 'undefined') {
                 const activeCoupon = sessionStorage.getItem('active_coupon');
-                if (activeCoupon) {
+                if (activeCoupon && !urlObj.searchParams.get('offer_code')) {
                     urlObj.searchParams.set('offer_code', activeCoupon.trim());
                 }
-                const origin = window.location.origin;
-                // Redirect user to thank-you ONLY AFTER Gumroad completes actual payment
-                const thankYouRedirect = `${origin}/thank-you?orderId=${encodeURIComponent(sid)}&store=${encodeURIComponent(storeId)}&total=${orderTotal.toFixed(2)}`;
-                urlObj.searchParams.set('redirect_url', thankYouRedirect);
+                if (!urlObj.searchParams.get('redirect_url')) {
+                    const effectiveSid = urlObj.searchParams.get('order_id') || sid;
+                    const origin = window.location.origin;
+                    const thankYouRedirect = `${origin}/thank-you?orderId=${encodeURIComponent(effectiveSid)}&store=${encodeURIComponent(storeId)}&total=${orderTotal.toFixed(2)}`;
+                    urlObj.searchParams.set('redirect_url', thankYouRedirect);
+                }
             }
 
             finalCheckoutUrl = urlObj.href;

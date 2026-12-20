@@ -55,15 +55,13 @@ function ShopCatalogContent() {
         const loadProducts = async () => {
             setLoading(true);
             try {
-                const targetStoreId = queryStore || getActiveStoreSync()?.id;
-                if (targetStoreId) {
-                    const fetched = await getProductsByStore(targetStoreId);
-                    if (fetched && fetched.length > 0) {
-                        setProducts(fetched);
-                    } else {
-                        setProducts([]);
-                    }
+                if (queryStore) {
+                    const fetched = await getProductsByStore(queryStore);
+                    setProducts(fetched && fetched.length > 0 ? fetched : []);
                 } else {
+                    if (reduxProducts.length === 0) {
+                        dispatch(fetchProducts());
+                    }
                     const fetched = await getAllProducts();
                     setProducts(fetched || []);
                 }

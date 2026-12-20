@@ -117,7 +117,12 @@ export default function StoreSettings() {
                         const res = await fetch(`/api/store/data?slug=${encodeURIComponent(cleanSlug)}&fresh=true`, { cache: 'no-store' });
                         if (res.ok) {
                             const data = await res.json();
-                            if (data.success && data.store) store = data.store;
+                            if (data.success && data.store) {
+                                store = {
+                                    ...data.store,
+                                    products: Array.isArray(data.products) && data.products.length > 0 ? data.products : (data.store.products || [])
+                                };
+                            }
                         }
                     } catch (e) {
                         console.warn("Direct API store fetch notice:", e);
@@ -239,12 +244,18 @@ export default function StoreSettings() {
                     window.dispatchEvent(new Event('active_store_changed'));
                 }
 
-                // Background sync to server API
-                fetch('/api/store/data', {
+                // Background sync to server API (omit products array unless non-empty so catalog is never wiped)
+                const autoPayload = { ...payload };
+                if (!Array.isArray(autoPayload.products) || autoPayload.products.length === 0) {
+                    delete autoPayload.products;
+                }
+                const autoRes = await fetch('/api/store/data', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ store: payload })
-                }).catch(() => {});
+                    credentials: 'include',
+                    body: JSON.stringify({ store: autoPayload })
+                });
+                if (!autoRes.ok) throw new Error('Auto-save rejected by server');
 
                 if (storeInfo.gumroadToken || storeInfo.gumroadProductUrl) {
                     fetch('/api/store/config', {
@@ -474,7 +485,7 @@ export default function StoreSettings() {
                 tracking: storeInfo.tracking || { metaPixelId: '', tiktokPixelId: '', googleAnalyticsId: '' },
                 status: storeInfo.status || "approved",
                 singleProductStore: Boolean(storeInfo.singleProductStore),
-                products: currentProducts,
+                ...(currentProducts.length > 0 ? { products: currentProducts } : {}),
                 updatedAt: new Date().toISOString()
             };
 
@@ -505,11 +516,12 @@ export default function StoreSettings() {
             // 3. Multi-tier token and store synchronization
             setActiveStoreSlug(cleanSlug);
 
-            // Await both server calls so data is persisted before completing
-            await Promise.allSettled([
+            // Await both server calls & surface errors clearly
+            const [cfgRes, dataRes] = await Promise.all([
                 fetch('/api/store/config', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
                     body: JSON.stringify({
                         gumroadToken: persistentToken,
                         gumroadProductUrl: payloadToSave.gumroadProductUrl,
@@ -523,12 +535,17 @@ export default function StoreSettings() {
                 fetch('/api/store/data', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
                     body: JSON.stringify({
                         store: payloadToSave,
-                        products: currentProducts
+                        ...(currentProducts.length > 0 ? { products: currentProducts } : {})
                     })
                 })
             ]);
+            if (!cfgRes.ok || !dataRes.ok) {
+                const errJson = await (!dataRes.ok ? dataRes : cfgRes).json().catch(() => ({}));
+                throw new Error(errJson.error || 'Failed to save store settings on server');
+            }
 
             // 4. Cache in localStorage so public storefront & seller layout resolve immediately
             if (typeof window !== 'undefined') {

@@ -14,7 +14,7 @@ import {
     serverWipeAllData,
     isSupabaseConfigured 
 } from '@/lib/serverDb';
-import { validateAdminRequest } from '@/lib/serverAuth';
+import { validateAdminRequest, requireAdmin, stripSensitiveStoreFields } from '@/lib/serverAuth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -39,15 +39,17 @@ export async function GET(req) {
         const slug = searchParams.get('slug') || searchParams.get('username') || searchParams.get('id');
         const isFresh = searchParams.get('fresh') === 'true';
         const includeArchived = searchParams.get('includeArchived') === 'true';
-        const responseHeaders = isFresh ? NO_CACHE_HEADERS : EDGE_CACHE_HEADERS;
+        const isAuth = await validateAdminRequest(req);
+        const responseHeaders = (isFresh || isAuth) ? NO_CACHE_HEADERS : EDGE_CACHE_HEADERS;
 
         if (!slug) {
             if (isFresh) clearDbCache();
-            const allStores = await serverGetAllStores({ bypassCache: isFresh, includeArchived });
+            const allStores = await serverGetAllStores({ bypassCache: isFresh, includeArchived: isAuth ? includeArchived : false });
+            const safeStores = isAuth ? allStores : allStores.map(stripSensitiveStoreFields);
             return NextResponse.json({
                 success: true,
                 isSupabase: isSupabaseConfigured(),
-                stores: allStores
+                stores: safeStores
             }, { headers: responseHeaders });
         }
 
@@ -59,7 +61,8 @@ export async function GET(req) {
             : (Array.isArray(store?.products) ? store.products : []);
 
         // De-duplicate products: return lean store without duplicate products array inside store object
-        const leanStore = store ? { ...store, products: [] } : null;
+        const rawLeanStore = store ? { ...store, products: [] } : null;
+        const leanStore = (rawLeanStore && !isAuth) ? stripSensitiveStoreFields(rawLeanStore) : rawLeanStore;
 
         return NextResponse.json({
             success: true,
@@ -74,6 +77,8 @@ export async function GET(req) {
 
 export async function POST(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const body = await req.json().catch(() => ({}));
         const { store, products } = body;
 
@@ -117,16 +122,11 @@ export async function POST(req) {
 
 export async function DELETE(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const { searchParams } = new URL(req.url);
         const wipeAll = searchParams.get('wipeAll') === 'true' || searchParams.get('all') === 'true';
         if (wipeAll) {
-            const isAuthorized = await validateAdminRequest(req);
-            if (!isAuthorized) {
-                return NextResponse.json({
-                    success: false,
-                    error: 'Unauthorized. Admin credentials required to wipe database.'
-                }, { status: 401, headers: NO_CACHE_HEADERS });
-            }
             await serverWipeAllData();
             return NextResponse.json({
                 success: true,

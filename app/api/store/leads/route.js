@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getStoreBySlug, updateStore } from '@/lib/db/stores.js';
+import { requireAdmin } from '@/lib/serverAuth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const { searchParams } = new URL(req.url);
         const storeKey = searchParams.get('store') || searchParams.get('store_id') || searchParams.get('slug');
         if (!storeKey) {
@@ -82,6 +85,32 @@ export async function POST(req) {
         });
     } catch (err) {
         console.error("POST /api/store/leads error:", err);
+        return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+    }
+}
+
+export async function DELETE(req) {
+    try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
+        const { searchParams } = new URL(req.url);
+        const storeKey = searchParams.get('store') || searchParams.get('store_id') || searchParams.get('slug') || '';
+        const email = (searchParams.get('email') || '').toLowerCase().trim();
+        if (!storeKey || !email) {
+            return NextResponse.json({ success: false, error: 'store and email are required' }, { status: 400 });
+        }
+        const cleanKey = String(storeKey).toLowerCase().trim().replace(/^store_/, '');
+        const store = await getStoreBySlug(cleanKey);
+        if (!store) {
+            return NextResponse.json({ success: false, error: 'Store not found' }, { status: 404 });
+        }
+        const existingData = store.data || {};
+        const list = Array.isArray(existingData.leads) ? existingData.leads : (Array.isArray(store.leads) ? store.leads : []);
+        const filtered = list.filter(l => String(l?.email || '').toLowerCase().trim() !== email);
+        await updateStore(cleanKey, { data: { ...existingData, leads: filtered }, leads: filtered });
+        return NextResponse.json({ success: true, count: filtered.length });
+    } catch (err) {
+        console.error("DELETE /api/store/leads error:", err);
         return NextResponse.json({ success: false, error: err.message }, { status: 500 });
     }
 }

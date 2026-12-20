@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getStoreByUsername, getProductsByStore, createStore, createProduct, createProductsBatch } from '@/lib/firebaseDb';
 import { resolvePresetStore } from '@/lib/storePresets';
 import { applyPriceSlash } from '@/lib/importer/priceNormalizer.js';
+import { requireAdmin, stripSensitiveStoreFields } from '@/lib/serverAuth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -19,6 +20,8 @@ const NO_CACHE_HEADERS = {
  */
 export async function POST(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const body = await req.json().catch(() => ({}));
         const sourceStoreSlug = body.sourceStoreSlug || body.sourceStoreId || body.sourceSlug;
         const newStoreName = body.newStoreName || body.name;
@@ -152,7 +155,7 @@ export async function POST(req) {
             success: true,
             newStoreId,
             newStoreSlug: cleanNewSlug,
-            store: duplicatedStore,
+            store: stripSensitiveStoreFields(duplicatedStore),
             redirectUrl: `/shop/${cleanNewSlug}`
         }, { headers: NO_CACHE_HEADERS });
 

@@ -117,11 +117,15 @@ export default function StoreAnalyticsDashboard() {
 
             // 2. Fetch Orders via fast /api/store/orders
             let storeOrders = [];
+            let serverOrdersLoaded = false;
             try {
                 const res = await fetch(`/api/store/orders?store=${encodeURIComponent(cleanSid)}&storeId=${encodeURIComponent(storeId)}`, { cache: 'no-store' });
                 if (res.ok) {
                     const data = await res.json().catch(() => ({}));
-                    if (Array.isArray(data.orders)) storeOrders = data.orders;
+                    if (Array.isArray(data.orders)) {
+                        storeOrders = data.orders;
+                        serverOrdersLoaded = true;
+                    }
                 }
             } catch {}
 
@@ -139,9 +143,9 @@ export default function StoreAnalyticsDashboard() {
                 console.error("Failed to load store analytics telemetry:", err);
             }
 
-            // Merge local edge orders
+            // Only merge local edge fallback orders if server was unreachable
             let localOrders = [];
-            if (typeof window !== 'undefined') {
+            if (!serverOrdersLoaded && typeof window !== 'undefined') {
                 try {
                     const storeScopedRaw = localStorage.getItem(`gumshop_recent_orders_${store.id}`) ||
                                            localStorage.getItem(`gumshop_recent_orders_store_${cleanSid}`) ||
@@ -256,9 +260,6 @@ export default function StoreAnalyticsDashboard() {
         const visitors = analyticsStats?.kpis?.totalVisitors || 0;
         if (totalOrdersCount > 0 && visitors > 0) {
             return ((totalOrdersCount / visitors) * 100).toFixed(1);
-        }
-        if (totalOrdersCount > 0) {
-            return ((totalOrdersCount / Math.max(totalOrdersCount, filteredOrders.length * 4)) * 100).toFixed(1);
         }
         return '0.0';
     }, [totalOrdersCount, analyticsStats, filteredOrders]);
@@ -727,7 +728,7 @@ export default function StoreAnalyticsDashboard() {
                                                 {order.customer?.name || order.customerName || 'Customer'}
                                             </p>
                                             <p className="text-[11px] text-slate-400">
-                                                {new Date(order.createdAt || Date.now()).toLocaleDateString()} • {order.customer?.shippingAddress || order.city || 'Standard Delivery'}
+                                                {new Date(order.createdAt || Date.now()).toLocaleDateString()} • {(() => { const a = order.customer?.shippingAddress ?? order.shippingAddress; if (typeof a === 'string') return a || order.city || 'Standard Delivery'; if (a && typeof a === 'object') return [a.line1 || a.street, a.city, a.country].filter(Boolean).join(', ') || a.raw || order.city || 'Standard Delivery'; return order.city || 'Standard Delivery'; })()}
                                             </p>
                                         </div>
                                     </div>

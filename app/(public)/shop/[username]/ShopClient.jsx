@@ -107,7 +107,7 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
                     if (apiData.success && apiData.store) {
                         const s = apiData.store;
                         setStoreInfo(s);
-                        if (Array.isArray(apiData.products) && apiData.products.length > 0) {
+                        if (Array.isArray(apiData.products)) {
                             setProducts(apiData.products);
                         }
                     }

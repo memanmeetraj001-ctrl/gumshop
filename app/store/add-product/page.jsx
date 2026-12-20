@@ -295,6 +295,7 @@ function AddProductContent() {
                 stockQuantity: Number(productInfo.stockQuantity),
                 images: imageUrls.length > 0 ? imageUrls : ['/placeholder.svg'],
                 image: imageUrls[0] || '/placeholder.svg',
+                store_id: store.id,
                 storeId: store.id,
                 colors: colorVariants,
                 sizes: sizeVariants,

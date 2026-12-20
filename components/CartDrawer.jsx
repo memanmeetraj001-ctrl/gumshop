@@ -271,8 +271,6 @@ function CartDrawerInner({ isOpen, onClose, products: propProducts, storeSlug: p
         }
     }, [items, products]);
 
-    if (!isOpen) return null;
-
     // Multi-Tier Milestones: $50 (Free Standard Shipping), $75 (Free Mystery Gift), $100 (Priority VIP Dispatch)
     const freeShippingThreshold = 50;
     const maxTierThreshold = 100;
@@ -293,19 +291,39 @@ function CartDrawerInner({ isOpen, onClose, products: propProducts, storeSlug: p
         tierMessage = `🌟 Max VIP Perks Unlocked: FREE Shipping + Mystery Gift + VIP Dispatch!`;
     }
 
-    // Auto-calculate discount if couponCode is active and subtotal changes
+    // Auto-calculate discount dynamically via coupon lookup when couponCode or subtotal changes
     useEffect(() => {
+        let active = true;
         if (!couponCode || subtotal <= 0) {
-            if (!couponCode) setAppliedDiscount(0);
+            setAppliedDiscount(0);
             return;
         }
         const code = couponCode.trim().toUpperCase();
-        if (['SAVE25', 'FLASH25', 'SAVE20', 'SAVE10', 'NEW20', 'VIP15'].includes(code)) {
-            const pct = (code === 'SAVE25' || code === 'FLASH25') ? 25 : (code === 'SAVE10' ? 10 : (code === 'VIP15' ? 15 : 20));
-            const calculated = Math.round(subtotal * (pct / 100) * 100) / 100;
-            setAppliedDiscount(calculated);
-        }
-    }, [couponCode, subtotal]);
+        const scopeSlug = effectiveScope !== 'all' ? effectiveScope : (items[0]?.storeSlug || '');
+        (async () => {
+            try {
+                const c = await getCoupon(code, scopeSlug);
+                if (!active) return;
+                if (!c || c.isActive === false || (c.expiresAt && new Date(c.expiresAt) < new Date())) {
+                    setAppliedDiscount(0);
+                    return;
+                }
+                if (c.minSpend && subtotal < Number(c.minSpend)) {
+                    setAppliedDiscount(0);
+                    return;
+                }
+                if (c.type === 'fixed' || c.discountType === 'fixed') {
+                    setAppliedDiscount(Math.min(subtotal, Number(c.discount || 0)));
+                } else if (c.type === 'shipping') {
+                    setAppliedDiscount(shippingFee);
+                } else {
+                    const pct = Number(c.discount) || 0;
+                    setAppliedDiscount(Math.round(subtotal * (pct / 100) * 100) / 100);
+                }
+            } catch {}
+        })();
+        return () => { active = false; };
+    }, [couponCode, subtotal, shippingFee, effectiveScope]);
 
     // Listen for custom coupon applied events from navbar or modals
     useEffect(() => {
@@ -321,6 +339,8 @@ function CartDrawerInner({ isOpen, onClose, products: propProducts, storeSlug: p
     }, []);
 
     const finalTotal = Math.max(0, Math.round(((subtotal || 0) + shippingFee + priorityFee - (appliedDiscount || 0)) * 100) / 100);
+
+    if (!isOpen) return null;
 
     const handleApplyCoupon = async (e) => {
         e.preventDefault();

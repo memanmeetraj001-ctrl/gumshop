@@ -38,24 +38,41 @@ export default function StoreCustomersPage() {
         let isMounted = true;
         const loadCustomerData = async () => {
             try {
-                const store = await getActiveStore(user) || getActiveStoreSync();
+                let targetSlug = '';
+                if (typeof window !== 'undefined') {
+                    targetSlug = new URLSearchParams(window.location.search).get('store') || '';
+                }
+                let store = null;
+                if (targetSlug) {
+                    const cleanTarget = targetSlug.toLowerCase().replace(/^store_/, '');
+                    const res = await fetch(`/api/store/data?slug=${encodeURIComponent(cleanTarget)}&fresh=true`, { cache: 'no-store' }).catch(() => null);
+                    if (res && res.ok) {
+                        const d = await res.json().catch(() => ({}));
+                        if (d.success && d.store) store = d.store;
+                    }
+                }
+                if (!store) store = await getActiveStore(user) || getActiveStoreSync();
                 if (!isMounted) return;
                 if (store) setCurrentStore(store);
 
                 const storeId = store?.id || 'store_default';
                 const cleanSlug = (store?.username || store?.name || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
                 let fetchedOrders = [];
+                let serverOrdersOk = false;
 
                 try {
                     const res = await fetch(`/api/store/orders?store=${encodeURIComponent(cleanSlug)}&storeId=${encodeURIComponent(storeId)}`, { cache: 'no-store' });
                     if (res.ok) {
                         const data = await res.json().catch(() => ({}));
-                        if (Array.isArray(data.orders)) fetchedOrders = data.orders;
+                        if (Array.isArray(data.orders)) {
+                            fetchedOrders = data.orders;
+                            serverOrdersOk = true;
+                        }
                     }
                 } catch {}
 
-                // Merge edge orders from localStorage
-                if (typeof window !== 'undefined') {
+                // Only merge edge orders from localStorage if server unreachable
+                if (!serverOrdersOk && typeof window !== 'undefined') {
                     try {
                         const localOrdersRaw = localStorage.getItem(`gumshop_recent_orders_${storeId}`) || 
                                               localStorage.getItem('gumshop_recent_orders');
@@ -119,21 +136,25 @@ export default function StoreCustomersPage() {
 
         orders.forEach(order => {
             if (!order) return;
-            const email = (order.customerEmail || order.email || order.buyerEmail || '').toLowerCase().trim();
-            const name = String(order.customerName || order.name || order.buyerName || (email ? email.split('@')[0] : 'Guest Customer'));
+            const email = (order.customerEmail || order.customer?.email || order.email || order.buyerEmail || '').toLowerCase().trim();
+            const name = String(order.customerName || order.customer?.name || order.name || order.buyerName || (email ? email.split('@')[0] : 'Guest Customer'));
             const key = email || `customer_${name.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
 
-            const orderTotal = Number(order.total || order.amount || order.price || 0);
+            const orderTotal = Number(order.total || order.amount || order.price || 0) || 0;
+            const rawAddr = order.customer?.shippingAddress ?? order.shippingAddress;
+            const addrText = typeof rawAddr === 'string'
+                ? rawAddr
+                : (rawAddr && typeof rawAddr === 'object' ? (rawAddr.line1 || rawAddr.street || [rawAddr.city, rawAddr.country].filter(Boolean).join(', ') || rawAddr.raw || '') : '');
 
             if (!map.has(key)) {
                 map.set(key, {
                     id: key,
                     name,
                     email: email || 'No email provided',
-                    phone: order.customerPhone || order.phone || '',
-                    city: order.shippingCity || order.city || order.shippingAddress?.city || 'Unknown',
-                    country: order.shippingCountry || order.country || order.shippingAddress?.country || '',
-                    address: order.shippingAddress?.line1 || order.shippingAddress || '',
+                    phone: order.customerPhone || order.customer?.phone || order.phone || '',
+                    city: order.shippingCity || order.city || rawAddr?.city || 'Unknown',
+                    country: order.shippingCountry || order.country || rawAddr?.country || '',
+                    address: addrText,
                     source: 'Storefront Order',
                     ordersCount: 1,
                     totalSpent: orderTotal,
@@ -211,7 +232,7 @@ export default function StoreCustomersPage() {
     // KPI Metrics
     const totalCustomersCount = customers.length;
     const totalRevenue = customers.reduce((acc, c) => acc + c.totalSpent, 0);
-    const overallAov = totalCustomersCount > 0 ? (totalRevenue / orders.length) : 0;
+    const overallAov = orders.length > 0 ? (totalRevenue / orders.length) : 0;
     const repeatCustomersCount = customers.filter(c => c.ordersCount > 1).length;
     const repeatRate = totalCustomersCount > 0 ? Math.round((repeatCustomersCount / totalCustomersCount) * 100) : 0;
 
@@ -292,9 +313,14 @@ export default function StoreCustomersPage() {
                 } catch {}
             }
 
-            // 4. Delete orders on backend
+            // 4. Delete orders & lead record on backend
             for (const oId of orderIds) {
                 await fetch(`/api/store/orders?id=${encodeURIComponent(oId)}&store=${encodeURIComponent(storeSlug)}`, {
+                    method: 'DELETE'
+                }).catch(() => {});
+            }
+            if (customer.email && customer.email !== 'No email provided') {
+                await fetch(`/api/store/leads?store=${encodeURIComponent(storeSlug)}&email=${encodeURIComponent(customer.email)}`, {
                     method: 'DELETE'
                 }).catch(() => {});
             }

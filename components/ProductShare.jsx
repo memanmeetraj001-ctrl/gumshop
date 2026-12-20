@@ -1,16 +1,20 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Share2, Check, Copy, MessageCircle, Twitter } from 'lucide-react';
 
 export default function ProductShare({ product }) {
     const [copied, setCopied] = useState(false);
+    const [origin, setOrigin] = useState('https://gumshop.online');
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') setOrigin(window.location.origin);
+    }, []);
 
     if (!product) return null;
 
     const productName = product.name || 'Product';
-    const price = product.price ? `$${Number(product.price).toFixed(2)}` : '';
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://gumshop.online';
+    const price = product.price ? `${Number(product.price).toFixed(2)}` : '';
     const rawPath = `/product/${encodeURIComponent(product.id || '')}`;
     const shareUrl = `${origin}${rawPath}?utm_source=share&utm_medium=referral`;
     const shareText = `Check out ${productName} ${price ? `(${price})` : ''} on GumShop!`;

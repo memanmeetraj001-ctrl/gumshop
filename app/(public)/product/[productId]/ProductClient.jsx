@@ -24,17 +24,12 @@ export default function ProductClient({ initialProduct, productId: propProductId
     }, [products]);
 
     useEffect(() => {
-        const storedToken = typeof window !== 'undefined' 
-            ? (localStorage.getItem('gumshop_admin_token') || sessionStorage.getItem('gumshop_admin_token')) 
-            : null;
-        if (storedToken && storedToken.startsWith('gumshop_')) {
-            setIsOwner(true);
+        if (typeof document !== 'undefined' && document.cookie.includes('gumshop_admin_authenticated=true')) {
+            fetch('/api/admin/auth', { credentials: 'include', cache: 'no-store' })
+                .then(r => r.json())
+                .then(d => { setIsOwner(Boolean(d?.authenticated)); })
+                .catch(() => {});
         }
-        const headers = storedToken ? { 'Authorization': `Bearer ${storedToken}` } : {};
-        fetch('/api/admin/auth', { headers })
-            .then(r => r.json())
-            .then(d => { if (d.authenticated) setIsOwner(true); })
-            .catch(() => {});
     }, []);
 
     useEffect(() => {

@@ -77,11 +77,9 @@ export default function CreateStorePage() {
                 setActiveStoreSlug(newStore);
             }
 
-            // 2. Persist to Firebase in background
-            try {
-                const { createStore } = await import('@/lib/firebaseDb');
-                await createStore(newStore);
-            } catch (fbErr) {}
+            // 2. Persist to authoritative backend
+            const { createStore } = await import('@/lib/firebaseDb');
+            await createStore(newStore);
 
             toast.success(`Store "${effectiveName}" created with a clean database! 🚀`);
             router.push('/store/manage-product');

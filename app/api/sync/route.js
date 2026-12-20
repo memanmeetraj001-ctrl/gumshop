@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/serverAuth';
 import { revalidatePath } from 'next/cache';
 
-export async function POST() {
+export async function POST(req) {
   try {
+    const unauth = await requireAdmin(req);
+    if (unauth) return unauth;
     // 1-Click Sync: revalidates all storefront and creator routes
     revalidatePath('/', 'layout');
     revalidatePath('/dashboard');

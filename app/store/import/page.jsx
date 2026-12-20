@@ -40,6 +40,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { setActiveStoreSlug, setHomepageStoreSlug, getAllLocalStores } from '@/lib/activeStore';
+import { isStoreDeleted } from '@/lib/firebaseDb';
 import { normalizeProductPrice, applyPriceSlash } from '@/lib/importer/priceNormalizer.js';
 import { parseCatalogFile } from '@/lib/importer/fileImporter.js';
 import { enhanceProduct, roundPriceStrategy, generateContextualBundles } from '@/lib/importer/productEnhancer.js';

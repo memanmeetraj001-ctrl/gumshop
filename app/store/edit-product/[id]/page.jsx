@@ -63,7 +63,7 @@ export default function EditProductPage() {
         const loadProduct = async () => {
             setLoading(true);
             try {
-                let prod = await getProduct(productId);
+                let prod = await getProduct(productId, { bypassCache: true });
 
 
 
@@ -151,6 +151,9 @@ export default function EditProductPage() {
             const compareAtPrice = parseFloat(formData.compareAtPrice) || Math.round(retail * 1.35 * 100) / 100;
             const supplier = parseFloat(formData.supplierCost) || 0;
             const cleanedImages = (formData.images || []).filter(img => typeof img === 'string' && img.trim());
+            const primaryImg = (formData.image || '').trim();
+            const remainingImgs = cleanedImages.filter((img, idx) => !(idx === 0 && primaryImg) && img !== primaryImg);
+            const mergedImages = primaryImg ? [primaryImg, ...remainingImgs] : cleanedImages;
 
             const customBundles = generateContextualBundles(formData.name.trim(), retail, 'exact');
 
@@ -161,8 +164,8 @@ export default function EditProductPage() {
                 mrp: compareAtPrice,
                 supplierCost: supplier,
                 category: formData.category,
-                image: formData.image || cleanedImages[0] || '',
-                images: cleanedImages.length > 0 ? cleanedImages : (formData.image ? [formData.image] : []),
+                image: primaryImg || mergedImages[0] || '',
+                images: mergedImages,
                 description: formData.description.trim(),
                 inStock: formData.inStock,
                 customBundles,

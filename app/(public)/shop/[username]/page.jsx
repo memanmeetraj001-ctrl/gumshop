@@ -1,3 +1,4 @@
+import { safeJsonLd } from '@/lib/sanitize';
 import { cache } from 'react';
 import { getStoreBySlug } from '@/lib/db/stores.js';
 import { getProductsByStore } from '@/lib/db/products.js';
@@ -144,7 +145,7 @@ export default async function StoreShopPage({ params }) {
                 <script
                     key={index}
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                    dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
                 />
             ))}
             <ShopClient initialStore={leanStore} initialProducts={products} username={username} />

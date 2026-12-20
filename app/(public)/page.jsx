@@ -1,8 +1,10 @@
+import { cookies } from 'next/headers';
+import { safeJsonLd } from '@/lib/sanitize';
 import { resolveHomepageStore, PRIMARY_FALLBACK_STORE } from '@/lib/serverDb';
 import { getAllProductsWithStores } from '@/lib/db/products';
 import HomeClient from './HomeClient';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata() {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
@@ -42,17 +44,39 @@ export async function generateMetadata() {
 export default async function HomePage() {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
     
-    const resolved = await resolveHomepageStore('').catch(() => ({ 
+    let cookieSlug = '';
+    let cookieMode = 'single';
+    let selectedStores = [];
+    try {
+        const cookieStore = await cookies();
+        cookieSlug = cookieStore.get('gumshop_homepage_store')?.value || '';
+        cookieMode = cookieStore.get('gumshop_homepage_mode')?.value || 'single';
+        const rawList = cookieStore.get('gumshop_homepage_stores')?.value || '';
+        if (rawList) selectedStores = JSON.parse(rawList);
+    } catch {}
+
+    const resolved = await resolveHomepageStore(cookieSlug).catch(() => ({ 
         homepageStore: PRIMARY_FALLBACK_STORE, 
         homepageSlug: 'rubber-couch-toys-official-store' 
     }));
     const resolvedStore = resolved.homepageStore || PRIMARY_FALLBACK_STORE;
     let products = resolvedStore?.products || [];
-    if (products.length === 0) {
+    if (cookieMode === 'all') {
+        products = await getAllProductsWithStores().catch(() => products);
+    } else if (cookieMode === 'custom' && Array.isArray(selectedStores) && selectedStores.length > 0) {
+        const allProds = await getAllProductsWithStores().catch(() => []);
+        const allowed = new Set(selectedStores.map(x => String(x).toLowerCase().replace(/^store_/, '')));
+        const scoped = allProds.filter(p => allowed.has((p.storeSlug || p.storeId || '').toLowerCase().replace(/^store_/, '')));
+        if (scoped.length > 0) products = scoped;
+    } else if (products.length === 0) {
         products = await getAllProductsWithStores().catch(() => []);
     }
 
-    const initialStore = resolvedStore;
+    const initialStore = cookieMode === 'all'
+        ? { name: 'All Shops Marketplace', username: 'marketplace', isMarketplace: true, description: 'Browse verified top-selling products across our creator fleet.' }
+        : (cookieMode === 'custom'
+            ? { name: 'Combined Stores Showcase', username: 'showcase', isMarketplace: true, description: 'Explore featured products across our selected creator stores with direct merchant checkout.' }
+            : resolvedStore);
 
     // Structured Data: WebSite with SearchAction
     const websiteSchema = {
@@ -144,25 +168,25 @@ export default async function HomePage() {
         <>
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+                dangerouslySetInnerHTML={{ __html: safeJsonLd(websiteSchema) }}
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+                dangerouslySetInnerHTML={{ __html: safeJsonLd(orgSchema) }}
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
+                dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListSchema) }}
             />
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+                dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }}
             />
             <div id="special-deals" className="scroll-mt-24" />
             <div id="catalog" className="scroll-mt-24" />
             <HomeClient
                 initialStore={initialStore}
-                initialMode="single"
+                initialMode={(cookieMode === 'all' || cookieMode === 'custom') ? cookieMode : 'single'}
                 initialProducts={products}
             />
         </>

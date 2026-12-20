@@ -27,8 +27,15 @@ function ThankYouContent() {
     const searchParams = useSearchParams();
     const orderIdParam = searchParams.get('orderId') || searchParams.get('order_id') || searchParams.get('sale_id') || searchParams.get('order_number') || '';
     const storeSlugParam = searchParams.get('storeSlug') || searchParams.get('store') || searchParams.get('shop') || '';
-    const resolvedStoreSlug = (storeSlugParam || (typeof window !== 'undefined' ? localStorage.getItem('active_store_slug') : '') || '').replace(/^store_/, '');
+    const [resolvedStoreSlug, setResolvedStoreSlug] = useState(() => storeSlugParam.replace(/^store_/, ''));
     const storeSlug = resolvedStoreSlug;
+
+    useEffect(() => {
+        if (!storeSlugParam && typeof window !== 'undefined') {
+            const cached = localStorage.getItem('active_store_slug') || '';
+            if (cached) setResolvedStoreSlug(cached.replace(/^store_/, ''));
+        }
+    }, [storeSlugParam]);
     const returnStoreUrl = resolvedStoreSlug ? `/shop/${encodeURIComponent(resolvedStoreSlug)}` : '/';
 
     // Payment Verification State Machine

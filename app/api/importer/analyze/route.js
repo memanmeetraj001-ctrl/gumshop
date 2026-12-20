@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/serverAuth';
 import { analyzeStoreUrl } from '@/lib/importer';
 
 /**
@@ -8,6 +9,8 @@ import { analyzeStoreUrl } from '@/lib/importer';
  */
 export async function POST(req) {
     try {
+        const unauth = await requireAdmin(req);
+        if (unauth) return unauth;
         const body = await req.json().catch(() => ({}));
         const targetUrl = body.url || body.targetUrl || body.storeUrl;
         const crawlScope = body.crawlScope || (body.importScope === 'single' ? 'single_page' : 'multi_page');

@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { dbGetAllStores, dbCreateStore, dbDeleteStore } from '@/lib/supabase';
 import { clearDbCache } from '@/lib/db/client';
 import { invalidateHomepageCache } from '@/lib/serverDb';
+import { validateAdminRequest, requireAdmin, stripSensitiveStoreFields } from '@/lib/serverAuth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -29,8 +30,10 @@ export async function GET(req) {
     const responseHeaders = isFresh ? NO_CACHE_HEADERS : EDGE_CACHE_HEADERS;
 
     if (isFresh) clearDbCache();
-    const stores = await dbGetAllStores({ bypassCache: isFresh, includeArchived });
-    return NextResponse.json({ success: true, stores }, { headers: responseHeaders });
+    const isAuth = await validateAdminRequest(req);
+    const stores = await dbGetAllStores({ bypassCache: isFresh, includeArchived: isAuth ? includeArchived : false });
+    const safeStores = isAuth ? stores : stores.map(stripSensitiveStoreFields);
+    return NextResponse.json({ success: true, stores: safeStores }, { headers: isAuth ? NO_CACHE_HEADERS : responseHeaders });
   } catch (err) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500, headers: NO_CACHE_HEADERS });
   }
@@ -38,6 +41,8 @@ export async function GET(req) {
 
 export async function POST(req) {
   try {
+    const unauth = await requireAdmin(req);
+    if (unauth) return unauth;
     const body = await req.json().catch(() => ({}));
     if (!body || !body.name || !body.slug) {
       return NextResponse.json({ success: false, error: 'Store name and slug are required' }, { status: 400 });
@@ -51,6 +56,8 @@ export async function POST(req) {
 
 export async function DELETE(req) {
   try {
+    const unauth = await requireAdmin(req);
+    if (unauth) return unauth;
     const { searchParams } = new URL(req.url);
     const storeId = searchParams.get('id') || searchParams.get('slug');
     if (!storeId) {

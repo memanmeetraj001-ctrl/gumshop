@@ -30,7 +30,7 @@ export default function Orders() {
         }
 
         try {
-            const userOrders = await getOrdersByUser(user.uid);
+            const userOrders = await getOrdersByUser(user.uid, user.email);
 
             // Enrich order items with product data
             const enrichedOrders = await Promise.all(

@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/serverAuth';
 import { dbCreateProduct } from '@/lib/supabase';
 import { applyPriceSlash } from '@/lib/importer/priceNormalizer.js';
 
 export async function POST(req) {
   try {
+    const unauth = await requireAdmin(req);
+    if (unauth) return unauth;
     const body = await req.json().catch(() => ({}));
     const store_id = body?.store_id;
     const products = body?.products;

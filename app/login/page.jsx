@@ -16,44 +16,15 @@ export default function LoginGate() {
 
     // Passive auth status check - never auto-redirects to avoid loops
     useEffect(() => {
-        const storedToken = typeof window !== 'undefined' 
-            ? (localStorage.getItem('gumshop_admin_token') || sessionStorage.getItem('gumshop_admin_token')) 
-            : null;
-        const hasSession = storedToken && (
-            storedToken.startsWith('gumshop_') || 
-            storedToken === 'authenticated' || 
-            storedToken.includes('superadmin') || 
-            storedToken.includes('meetminal')
-        );
-
-        if (hasSession) {
-            setIsAlreadyAuth(true);
-            setChecking(false);
-            router.replace('/dashboard');
-        }
-
         const checkAuth = async () => {
             try {
-                const headers = {};
-                if (storedToken) {
-                    headers['Authorization'] = `Bearer ${storedToken}`;
-                }
-
                 const res = await fetch(`/api/admin/auth?t=${Date.now()}`, {
                     cache: 'no-store',
-                    credentials: 'include',
-                    headers
+                    credentials: 'include'
                 });
                 const data = await res.json().catch(() => ({}));
                 if (data.authenticated) {
                     setIsAlreadyAuth(true);
-                    const token = data.token || 'gumshop_superadmin_session_meetminal_verified_2026';
-                    if (typeof window !== 'undefined') {
-                        localStorage.setItem('gumshop_admin_token', token);
-                        sessionStorage.setItem('gumshop_admin_token', token);
-                        document.cookie = `gumshop_admin_session=${token}; path=/; max-age=31536000; SameSite=Lax`;
-                        document.cookie = `gumshop_admin_authenticated=true; path=/; max-age=31536000; SameSite=Lax`;
-                    }
                     router.replace('/dashboard');
                 }
             } catch (err) {
@@ -85,13 +56,6 @@ export default function LoginGate() {
             });
             const data = await res.json().catch(() => ({}));
             if (data.success && data.authenticated) {
-                const token = data.token || 'gumshop_superadmin_session_meetminal_verified_2026';
-                if (typeof window !== 'undefined') {
-                    localStorage.setItem('gumshop_admin_token', token);
-                    sessionStorage.setItem('gumshop_admin_token', token);
-                    document.cookie = `gumshop_admin_session=${token}; path=/; max-age=31536000; SameSite=Lax`;
-                    document.cookie = `gumshop_admin_authenticated=true; path=/; max-age=31536000; SameSite=Lax`;
-                }
                 toast.dismiss();
                 toast.success('Welcome back to Store HQ! 🚀');
                 router.replace('/dashboard');

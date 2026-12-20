@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Navbar from '@/components/Navbar';
+import { setActiveStoreSlug } from '@/lib/activeStore';
 import { Store, ArrowLeft, Sparkles, Check, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -42,7 +42,8 @@ export default function CreateStorePage() {
       });
 
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
+        setActiveStoreSlug({ id: data.store?.id || `store_${slug.trim()}`, username: slug.trim(), name: name.trim() });
         toast.success(`Store "${name}" created successfully!`, { id: toastId });
         router.push(`/store/manage-product?store=${slug}`);
       } else {
@@ -57,7 +58,6 @@ export default function CreateStorePage() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <Navbar />
 
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-12">
         <Link

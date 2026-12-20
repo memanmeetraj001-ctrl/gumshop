@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { 
-    timingSafeCompare, 
-    generateAdminSessionToken, 
-    verifyAdminSessionToken, 
-    checkRateLimit, 
-    isValidAdminPassword,
-    ADMIN_CANONICAL_PASSWORD 
+import {
+    generateAdminSessionToken,
+    verifyAdminSessionToken,
+    revokeAdminSessionToken,
+    extractAdminTokenFromRequest,
+    getTrustedClientIp,
+    checkRateLimit,
+    isValidAdminPassword
 } from '@/lib/serverAuth';
 
 export const dynamic = 'force-dynamic';
@@ -19,83 +20,68 @@ const NO_CACHE_HEADERS = {
     'Expires': '0'
 };
 
-export async function OPTIONS() {
-    return NextResponse.json({}, {
-        status: 200,
-        headers: {
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-            'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-            ...NO_CACHE_HEADERS
-        }
-    });
-}
-
 export async function POST(req) {
     try {
-        const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 
-                         req.headers.get('x-real-ip') || 
-                         'global_auth';
-
-        // 1. Rate Limiting: Max 8 login attempts per minute per IP to prevent brute-force attacks
+        const clientIp = getTrustedClientIp(req, 'global_auth');
         const rateLimit = checkRateLimit(`auth_${clientIp}`, 8, 60000);
         if (!rateLimit.allowed) {
             return NextResponse.json({
                 success: false,
                 authenticated: false,
                 error: `Too many login attempts. Please wait ${rateLimit.resetInSeconds} seconds before trying again.`
-            }, { 
-                status: 429, 
+            }, {
+                status: 429,
                 headers: {
                     ...NO_CACHE_HEADERS,
                     'Retry-After': String(rateLimit.resetInSeconds)
-                } 
+                }
             });
         }
 
         const body = await req.json().catch(() => ({}));
         const { password, action } = body;
 
-        // Logout action
         if (action === 'logout') {
-            const res = NextResponse.json({ success: true, message: 'Logged out successfully' }, { headers: NO_CACHE_HEADERS });
-            res.cookies.delete(COOKIE_NAME);
-            res.cookies.delete('gumshop_admin_authenticated');
             try {
                 const cookieStore = await cookies();
+                const cookieTok = cookieStore.get(COOKIE_NAME)?.value;
+                if (cookieTok) revokeAdminSessionToken(cookieTok);
                 cookieStore.delete(COOKIE_NAME);
                 cookieStore.delete('gumshop_admin_authenticated');
             } catch {}
+            const headerTok = extractAdminTokenFromRequest(req);
+            if (headerTok) revokeAdminSessionToken(headerTok);
+
+            const res = NextResponse.json({ success: true, message: 'Logged out successfully' }, { headers: NO_CACHE_HEADERS });
+            res.cookies.delete(COOKIE_NAME);
+            res.cookies.delete('gumshop_admin_authenticated');
             return res;
         }
 
-        // Validate password against master credentials (supports Meetminal@0406)
         const submittedRaw = (password || '').toString().trim();
         const isValid = isValidAdminPassword(submittedRaw);
 
         if (isValid) {
             const sessionToken = generateAdminSessionToken();
 
-            const res = NextResponse.json({ 
-                success: true, 
+            // Never echo raw session token into client JS when httpOnly cookie carries it
+            const res = NextResponse.json({
+                success: true,
                 authenticated: true,
-                token: sessionToken,
-                message: 'Super Admin authenticated successfully' 
+                message: 'Super Admin authenticated successfully'
             }, { headers: NO_CACHE_HEADERS });
 
             const proto = req?.headers?.get?.('x-forwarded-proto') || '';
             const isHttps = proto === 'https' || req?.url?.startsWith('https://');
 
-            // Secure httpOnly session cookie
             res.cookies.set(COOKIE_NAME, sessionToken, {
                 httpOnly: true,
                 secure: isHttps,
                 sameSite: 'lax',
                 path: '/',
-                maxAge: 60 * 60 * 24 * 30 // 30 days
+                maxAge: 60 * 60 * 24 * 30
             });
 
-            // Client-readable status cookie (boolean flag, no secrets)
             res.cookies.set('gumshop_admin_authenticated', 'true', {
                 httpOnly: false,
                 secure: isHttps,
@@ -107,10 +93,10 @@ export async function POST(req) {
             return res;
         }
 
-        return NextResponse.json({ 
-            success: false, 
-            authenticated: false, 
-            error: 'Invalid master admin password. Access denied.' 
+        return NextResponse.json({
+            success: false,
+            authenticated: false,
+            error: 'Invalid master admin password. Access denied.'
         }, { status: 401, headers: NO_CACHE_HEADERS });
 
     } catch (error) {
@@ -124,32 +110,16 @@ export async function GET(req) {
         let sessionCookie = null;
         try {
             const cookieStore = await cookies();
-            sessionCookie = cookieStore.get(COOKIE_NAME)?.value;
+            sessionCookie = cookieStore.get(COOKIE_NAME)?.value || null;
         } catch {}
 
-        if (!sessionCookie) {
-            const rawCookieHeader = req?.headers?.get?.('cookie') || '';
-            const match = rawCookieHeader.match(/gumshop_admin_session=([^;]+)/);
-            if (match) sessionCookie = decodeURIComponent(match[1]);
-        }
-
-        const authHeader = req?.headers?.get?.('authorization') || '';
-        const bearerToken = authHeader.replace(/^Bearer\s+/i, '').trim();
-
-        const tokenToCheck = sessionCookie || bearerToken;
+        const tokenToCheck = sessionCookie || extractAdminTokenFromRequest(req);
         const isAuthenticated = verifyAdminSessionToken(tokenToCheck);
 
-        if (isAuthenticated) {
-            return NextResponse.json({ 
-                authenticated: true, 
-                token: tokenToCheck 
-            }, { headers: NO_CACHE_HEADERS });
-        }
-
-        return NextResponse.json({ 
-            authenticated: false 
+        return NextResponse.json({
+            authenticated: Boolean(isAuthenticated)
         }, { status: 200, headers: NO_CACHE_HEADERS });
-    } catch (error) {
+    } catch {
         return NextResponse.json({ authenticated: false }, { status: 200, headers: NO_CACHE_HEADERS });
     }
 }
