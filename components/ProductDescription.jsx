@@ -15,7 +15,7 @@ const ProductDescription = ({ product }) => {
             {/* Tabs */}
             <div className="flex border-b border-slate-200 mb-6 max-w-2xl">
                 {['Description', 'Specifications', 'Reviews'].map((tab, index) => (
-                    <button className={`${tab === selectedTab ? 'border-b-[1.5px] font-semibold text-emerald-600 border-emerald-600' : 'text-slate-400'} px-3 py-2 font-medium transition`} key={index} onClick={() => setSelectedTab(tab)}>
+                    <button className={`${tab === selectedTab ? 'border-b-[1.5px] font-semibold text-brand-500 border-brand-500' : 'text-slate-400'} px-3 py-2 font-medium transition`} key={index} onClick={() => setSelectedTab(tab)}>
                         {tab}
                     </button>
                 ))}
@@ -46,7 +46,7 @@ const ProductDescription = ({ product }) => {
                             <div className="grid grid-cols-1 gap-2.5">
                                 {(product.bullets || product.bulletPoints).map((item, idx) => (
                                     <div key={idx} className="flex items-start gap-2.5 text-xs text-slate-700">
-                                        <div className="size-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0" />
+                                        <div className="size-1.5 rounded-full bg-brand-500 mt-1.5 shrink-0" />
                                         <span>{item}</span>
                                     </div>
                                 ))}
@@ -68,7 +68,7 @@ const ProductDescription = ({ product }) => {
                                 <div>
                                     <div className="flex items-center gap-1" >
                                         {Array(5).fill('').map((_, starIdx) => (
-                                            <StarIcon key={starIdx} size={15} className='text-transparent' fill={(item.rating || 5) >= starIdx + 1 ? "#10B981" : "#E2E8F0"} />
+                                            <StarIcon key={starIdx} size={15} className='text-transparent' fill={(item.rating || 5) >= starIdx + 1 ? "#CE3A87" : "#E2E8F0"} />
                                         ))}
                                     </div>
                                     <p className="text-sm max-w-lg my-2 text-slate-700">{item.review}</p>

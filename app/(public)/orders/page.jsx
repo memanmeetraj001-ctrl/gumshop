@@ -104,7 +104,7 @@ export default function Orders() {
                         Placed an order recently? It will automatically sync here once your payment is confirmed.
                     </p>
                     <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                        <Link href="/shop" className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-emerald-600 text-white font-semibold text-xs shadow-md hover:bg-emerald-500 transition">
+                        <Link href="/shop" className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-brand-500 text-white font-semibold text-xs shadow-md hover:bg-brand-500 transition">
                             <ShoppingBag size={14} />
                             <span>Browse Stores</span>
                         </Link>

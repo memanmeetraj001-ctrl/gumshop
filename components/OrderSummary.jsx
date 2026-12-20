@@ -246,19 +246,19 @@ const OrderSummary = ({ totalPrice, items }) => {
                 <div className='flex justify-between text-slate-600'>
                     <span>Standard Shipping:</span>
                     {calculatedShippingFee === 0 ? (
-                        <span className="font-bold text-emerald-600">FREE</span>
+                        <span className="font-bold text-brand-500">FREE</span>
                     ) : (
                         <span className="font-semibold text-slate-900">{currency}{calculatedShippingFee.toFixed(2)}</span>
                     )}
                 </div>
                 {includeRushProtection && (
-                    <div className='flex justify-between text-emerald-700 font-semibold'>
+                    <div className='flex justify-between text-brand-600 font-semibold'>
                         <span>Priority Rush & Insurance:</span>
                         <span>+{currency}{RUSH_PROTECTION_FEE.toFixed(2)}</span>
                     </div>
                 )}
                 {coupon && (
-                    <div className='flex justify-between text-emerald-600 font-semibold'>
+                    <div className='flex justify-between text-brand-500 font-semibold'>
                         <span>Coupon ({coupon.code}):</span>
                         <span>-{currency}{calculateDiscount().toFixed(2)}</span>
                     </div>
@@ -274,17 +274,17 @@ const OrderSummary = ({ totalPrice, items }) => {
                             value={couponCodeInput} 
                             type="text" 
                             placeholder='Promo Code (e.g. SAVE10)' 
-                            className='border border-slate-200 uppercase px-3 py-2 text-xs rounded-xl w-full outline-none focus:border-emerald-500 font-mono transition' 
+                            className='border border-slate-200 uppercase px-3 py-2 text-xs rounded-xl w-full outline-none focus:border-brand-500 font-mono transition' 
                         />
                         <button className='bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition'>
                             Apply
                         </button>
                     </form>
                 ) : (
-                    <div className='w-full flex items-center justify-between text-xs p-2.5 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-200'>
+                    <div className='w-full flex items-center justify-between text-xs p-2.5 bg-brand-50 text-brand-700 rounded-xl border border-brand-200'>
                         <div className="flex items-center gap-1.5 font-bold font-mono">
                             <span>{coupon.code.toUpperCase()}</span>
-                            <span className="text-[10px] text-emerald-600">({coupon.discount}% off)</span>
+                            <span className="text-[10px] text-brand-500">({coupon.discount}% off)</span>
                         </div>
                         <XIcon size={16} onClick={() => setCoupon('')} className='hover:text-red-700 transition cursor-pointer' />
                     </div>
@@ -292,21 +292,21 @@ const OrderSummary = ({ totalPrice, items }) => {
             </div>
 
             {/* 1-Click Checkout Upsell Bump */}
-            <div className="py-3 my-2 bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5">
+            <div className="py-3 my-2 bg-gradient-to-r from-brand-500/10 via-brand-500/5 to-brand-500/10 border border-brand-500/30 rounded-2xl p-3.5">
                 <label className="flex items-start gap-2.5 cursor-pointer select-none">
                     <input 
                         type="checkbox"
                         checked={includeRushProtection}
                         onChange={(e) => setIncludeRushProtection(e.target.checked)}
-                        className="mt-0.5 size-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 cursor-pointer accent-emerald-600"
+                        className="mt-0.5 size-4 rounded text-brand-500 focus:ring-brand-500 border-slate-300 cursor-pointer accent-brand-500"
                     />
                     <div className="flex-1 text-xs">
                         <div className="flex items-center justify-between font-bold text-slate-900">
-                            <span className="flex items-center gap-1 text-emerald-800">
-                                <Zap size={13} className="fill-emerald-600 text-emerald-600" />
+                            <span className="flex items-center gap-1 text-brand-700">
+                                <Zap size={13} className="fill-brand-500 text-brand-500" />
                                 Priority Rush & Transit Insurance
                             </span>
-                            <span className="text-emerald-700 font-extrabold">+${RUSH_PROTECTION_FEE.toFixed(2)}</span>
+                            <span className="text-brand-600 font-extrabold">+${RUSH_PROTECTION_FEE.toFixed(2)}</span>
                         </div>
                         <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
                             Guaranteed priority dispatch within 24h & 100% door-to-door transit protection.
@@ -322,7 +322,7 @@ const OrderSummary = ({ totalPrice, items }) => {
                     <button 
                         type="button" 
                         onClick={() => setShowAddressModal(true)} 
-                        className="text-emerald-600 hover:text-emerald-700 font-bold hover:underline"
+                        className="text-brand-500 hover:text-brand-600 font-bold hover:underline"
                     >
                         {selectedAddress ? "Change" : "+ Add Address"}
                     </button>
@@ -349,7 +349,7 @@ const OrderSummary = ({ totalPrice, items }) => {
             <button 
                 onClick={handleDynamicCheckout}
                 disabled={isCheckingOut}
-                className='w-full bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50'
+                className='w-full bg-brand-500 hover:bg-brand-500 active:scale-98 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-lg shadow-brand-500/30 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50'
             >
                 <Zap size={18} className="fill-white" />
                 <span>{isCheckingOut ? "Loading Checkout..." : `Buy Now • ${currency}${finalSubtotal.toFixed(2)}`}</span>
@@ -358,15 +358,15 @@ const OrderSummary = ({ totalPrice, items }) => {
             {/* Trust Guarantee Badges */}
             <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-around text-[10px] text-slate-400 font-medium text-center">
                 <div className="flex flex-col items-center gap-1">
-                    <Lock size={14} className="text-emerald-600" />
+                    <Lock size={14} className="text-brand-500" />
                     <span>256-Bit SSL</span>
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                    <ShieldCheck size={14} className="text-emerald-600" />
+                    <ShieldCheck size={14} className="text-brand-500" />
                     <span>Buyer Protection</span>
                 </div>
                 <div className="flex flex-col items-center gap-1">
-                    <CreditCard size={14} className="text-emerald-600" />
+                    <CreditCard size={14} className="text-brand-500" />
                     <span>Cards & Apple Pay</span>
                 </div>
             </div>

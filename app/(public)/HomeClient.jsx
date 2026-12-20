@@ -385,7 +385,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                     <div className="pt-2">
                         <Link
                             href="/dashboard"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md shadow-emerald-500/20 transition"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-xs shadow-md shadow-brand-500/20 transition"
                         >
                             <span>Open Dashboard</span>
                             <ArrowRight size={14} />
@@ -400,17 +400,17 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
         <div className="min-h-screen bg-slate-50 text-slate-800 antialiased pb-16 sm:pb-0">
 
             {/* 1. Hero Section */}
-            <section className="relative overflow-hidden bg-slate-950 text-white pt-10 pb-20 sm:pt-16 sm:pb-28">
+            <section className="relative overflow-hidden bg-gradient-to-br from-brand-50 via-white to-yellow-50 text-slate-900 pt-10 pb-16 sm:pt-14 sm:pb-20 border-b border-brand-200/70">
                 {/* Background glow effects */}
-                <div className="absolute top-0 left-1/4 size-96 bg-emerald-600/15 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute bottom-0 right-1/4 size-96 bg-teal-500/15 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute top-0 left-1/4 size-96 bg-brand-300/20 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute bottom-0 right-1/4 size-96 bg-brand-yellow/25 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                     <div className="text-center max-w-3xl mx-auto">
                         
                         {/* Pill Badge */}
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-6">
-                            <Sparkles size={14} className="text-emerald-400" />
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-100 border border-brand-300 text-brand-700 text-xs font-bold uppercase tracking-wider mb-6">
+                            <Sparkles size={14} className="text-brand-500" />
                             <span>
                                 {homepageMode === 'all' 
                                     ? 'Curated Marketplace · All Stores & Creators' 
@@ -421,32 +421,32 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                         </div>
 
                         {/* Bold Main Headline */}
-                        <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight sm:leading-none">
+                        <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-950 leading-tight sm:leading-none">
                             {homepageMode === 'all' ? (
                                 <>
                                     Curated Marketplace & <br />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
+                                    <span className="text-brand-500">
                                         All Shops Deals.
                                     </span>
                                 </>
                             ) : homepageMode === 'custom' ? (
                                 <>
                                     Featured Creator Stores & <br />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
+                                    <span className="text-brand-500">
                                         Combined Showcase.
                                     </span>
                                 </>
                             ) : activeStore?.name ? (
                                 <>
                                     {activeStore.name} <br />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
+                                    <span className="text-brand-500">
                                         Official Storefront.
                                     </span>
                                 </>
                             ) : (
                                 <>
                                     Curated Products & <br />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
+                                    <span className="text-brand-500">
                                         Everyday Essentials.
                                     </span>
                                 </>
@@ -454,7 +454,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                         </h1>
 
                         {/* Subheadline */}
-                        <p className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed font-normal max-w-2xl mx-auto">
+                        <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed font-normal max-w-2xl mx-auto">
                             {homepageMode === 'all'
                                 ? 'Browse verified top-selling products across our creator fleet with instant dynamic checkout.'
                                 : homepageMode === 'custom'
@@ -466,7 +466,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                         <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                             <button
                                 onClick={scrollToCatalog}
-                                className="px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-98 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/25 flex items-center gap-2 transition"
+                                className="px-8 py-4 rounded-2xl bg-brand-500 hover:bg-brand-600 active:scale-98 text-white font-black text-sm shadow-xl shadow-brand-500/25 flex items-center gap-2 transition cursor-pointer"
                             >
                                 <span>Browse Catalog</span>
                                 <ArrowRight size={16} />
@@ -474,36 +474,36 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                             {activeStore?.username && !activeStore?.isMarketplace && (
                                 <Link
                                     href={`/creator/${activeStore.username}`}
-                                    className="px-6 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white font-bold text-sm flex items-center gap-2 transition"
+                                    className="px-6 py-4 rounded-2xl bg-white hover:bg-brand-50 border border-brand-200 text-slate-800 hover:text-brand-700 font-bold text-sm flex items-center gap-2 transition shadow-xs"
                                 >
                                     <span>📱 Stan Store / Bio Link</span>
                                 </Link>
                             )}
                             <Link
                                 href="/dashboard"
-                                className="px-6 py-4 rounded-2xl bg-slate-900/60 hover:bg-slate-800 border border-slate-800/80 text-slate-400 hover:text-white font-bold text-sm flex items-center gap-2 transition"
+                                className="px-6 py-4 rounded-2xl bg-brand-yellow hover:bg-yellow-300 border border-yellow-300 text-slate-950 font-black text-sm flex items-center gap-2 transition shadow-xs"
                             >
-                                <Store size={16} className="text-emerald-400" />
+                                <Store size={16} className="text-slate-950" />
                                 <span>Dashboard</span>
                             </Link>
                         </div>
 
                         {/* Hero Trust Badges Strip (Honest & Factual) */}
-                        <div className="mt-14 pt-8 border-t border-slate-900 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-semibold text-slate-400">
+                        <div className="mt-12 pt-8 border-t border-brand-200/70 grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-semibold text-slate-600">
                             <div className="flex items-center justify-center gap-2">
-                                <ShieldCheck size={16} className="text-emerald-400" />
+                                <ShieldCheck size={16} className="text-brand-500" />
                                 <span>Encrypted Gumroad Checkout</span>
                             </div>
                             <div className="flex items-center justify-center gap-2">
-                                <Zap size={16} className="text-emerald-400" />
+                                <Zap size={16} className="text-brand-500" />
                                 <span>Direct Merchant Pricing</span>
                             </div>
                             <div className="flex items-center justify-center gap-2">
-                                <ShoppingBag size={16} className="text-emerald-400" />
+                                <ShoppingBag size={16} className="text-brand-500" />
                                 <span>Curated Quality Items</span>
                             </div>
                             <div className="flex items-center justify-center gap-2">
-                                <CheckCircle2 size={16} className="text-emerald-400" />
+                                <CheckCircle2 size={16} className="text-brand-500" />
                                 <span>Verified Storefront</span>
                             </div>
                         </div>
@@ -526,7 +526,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                     onClick={() => setSelectedStore('All')}
                                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                                         selectedStore === 'All'
-                                            ? 'bg-emerald-600 text-white shadow-xs'
+                                            ? 'bg-brand-500 text-white shadow-xs'
                                             : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                                     }`}
                                 >
@@ -538,7 +538,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                         onClick={() => setSelectedStore(s.slug)}
                                         className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                                             selectedStore === s.slug
-                                                ? 'bg-emerald-600 text-white shadow-xs'
+                                                ? 'bg-brand-500 text-white shadow-xs'
                                                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                                         }`}
                                     >
@@ -559,7 +559,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                             onClick={() => setSelectedCategory(cat)}
                                             className={`px-5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
                                                 isSelected 
-                                                    ? 'bg-slate-900 text-white shadow-md shadow-slate-900/20 scale-102' 
+                                                    ? 'bg-brand-500 text-white shadow-md shadow-brand-500/20 scale-102' 
                                                     : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                                             }`}
                                         >
@@ -576,15 +576,15 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
             {/* 3. Featured Deals Strip */}
             <div id="special-deals" className="scroll-mt-24" />
             {discountedDeals.length > 0 && (
-                <section className="py-12 bg-emerald-50/50 border-b border-emerald-100/60">
+                <section className="py-12 bg-brand-50/50 border-b border-brand-200/70">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                             <div>
-                                <div className="inline-flex items-center gap-1.5 text-emerald-700 font-extrabold text-xs uppercase tracking-wider">
-                                    <Sparkles size={14} className="text-emerald-600" />
+                                <div className="inline-flex items-center gap-1.5 text-brand-600 font-extrabold text-xs uppercase tracking-wider">
+                                    <Sparkles size={14} className="text-brand-500" />
                                     <span>Special Pricing</span>
                                 </div>
-                                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
+                                <h2 className="text-2xl sm:text-3xl font-black text-brand-500 mt-1">
                                     Featured Discounted Items
                                 </h2>
                             </div>
@@ -611,10 +611,10 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                     {/* Filter & Sorting Header Bar */}
                     <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-xs mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                            <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+                            <h2 className="inline-block border-2 border-brand-500 px-4 py-1 text-lg sm:text-xl font-black uppercase tracking-wider text-brand-500 bg-white">
                                 Featured Catalog
                             </h2>
-                            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-extrabold text-xs">
+                            <span className="px-2.5 py-0.5 rounded-full bg-brand-50 border border-brand-200 text-brand-600 font-extrabold text-xs">
                                 {filteredProducts.length} items
                             </span>
                         </div>
@@ -629,7 +629,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                         onClick={() => setViewMode('by-store')}
                                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                                             viewMode === 'by-store'
-                                                ? 'bg-emerald-600 text-white shadow-xs'
+                                                ? 'bg-brand-500 text-white shadow-xs'
                                                 : 'text-slate-600 hover:text-slate-900'
                                         }`}
                                         title="Group products into store shelves"
@@ -659,7 +659,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                     type="checkbox"
                                     checked={inStockOnly}
                                     onChange={(e) => setInStockOnly(e.target.checked)}
-                                    className="rounded text-emerald-600 focus:ring-emerald-500"
+                                    className="rounded text-brand-500 focus:ring-brand-500"
                                 />
                                 <span>In Stock Only</span>
                             </label>
@@ -669,7 +669,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                 <select
                                     value={sortBy}
                                     onChange={(e) => setSortBy(e.target.value)}
-                                    className="appearance-none bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-4 py-2 pr-8 text-xs font-bold text-slate-700 outline-none focus:border-emerald-500 cursor-pointer transition"
+                                    className="appearance-none bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-4 py-2 pr-8 text-xs font-bold text-slate-700 outline-none focus:border-brand-500 cursor-pointer transition"
                                 >
                                     <option value="featured">Sort: Featured</option>
                                     <option value="price-low">Price: Low to High</option>
@@ -694,7 +694,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                         </div>
                     ) : filteredProducts.length === 0 ? (
                         <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-lg mx-auto">
-                            <div className="size-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4 border border-emerald-100">
+                            <div className="size-16 rounded-2xl bg-brand-50 text-brand-500 flex items-center justify-center mx-auto mb-4 border border-brand-200">
                                 <ShoppingBag size={28} />
                             </div>
                             <h3 className="text-lg font-bold text-slate-900">Storefront Inventory Updating</h3>
@@ -707,7 +707,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                 {products.length === 0 ? (
                                     <Link
                                         href="/dashboard"
-                                        className="px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs shadow-md transition flex items-center gap-1.5"
+                                        className="px-6 py-2.5 rounded-full bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-md transition flex items-center gap-1.5"
                                     >
                                         <Store size={14} />
                                         <span>Manage in Master HQ</span>
@@ -727,24 +727,24 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                             {groupedStores.map(storeGroup => (
                                 <div key={storeGroup.slug} className="space-y-6">
                                     {/* Store Showcase Header Banner */}
-                                    <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-white p-5 sm:p-6 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 border border-slate-800">
+                                    <div className="bg-gradient-to-r from-brand-50 via-white to-yellow-50 text-slate-900 p-5 sm:p-6 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 border border-brand-200">
                                         <div className="flex items-center gap-3.5">
-                                            <div className="size-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-black text-lg flex items-center justify-center shrink-0">
+                                            <div className="size-12 rounded-2xl bg-brand-500 text-white font-black text-lg flex items-center justify-center shrink-0 shadow-xs">
                                                 {storeGroup.name.charAt(0).toUpperCase()}
                                             </div>
                                             <div>
                                                 <div className="flex items-center gap-2 flex-wrap">
-                                                    <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
+                                                    <h3 className="text-lg sm:text-xl font-black text-slate-950 tracking-tight">
                                                         {storeGroup.name}
                                                     </h3>
-                                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 border border-brand-200">
                                                         <CheckCircle2 size={11} /> Verified Creator
                                                     </span>
-                                                    <span className="text-[11px] font-mono text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700">
+                                                    <span className="text-[11px] font-mono text-slate-600 bg-white px-2 py-0.5 rounded-md border border-slate-200">
                                                         {storeGroup.products.length} {storeGroup.products.length === 1 ? 'item' : 'items'}
                                                     </span>
                                                 </div>
-                                                <p className="text-xs text-slate-300 mt-1">
+                                                <p className="text-xs text-slate-600 mt-1">
                                                     Direct creator storefront with instant Gumroad checkout.
                                                 </p>
                                             </div>
@@ -752,13 +752,13 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                         <div className="flex items-center gap-2 flex-wrap shrink-0">
                                             <Link
                                                 href={`/creator/${storeGroup.slug}`}
-                                                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-bold text-xs border border-slate-700 transition flex items-center gap-1.5"
+                                                className="px-3.5 py-2 rounded-xl bg-white hover:bg-brand-50 text-slate-800 hover:text-brand-600 font-bold text-xs border border-slate-200 transition flex items-center gap-1.5"
                                             >
                                                 <span>📱 Stan Store</span>
                                             </Link>
                                             <Link
                                                 href={`/shop/${storeGroup.slug}`}
-                                                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5"
+                                                className="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5"
                                             >
                                                 <span>🏪 Shop Catalog</span>
                                                 <ArrowRight size={13} />
@@ -815,7 +815,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
             <section className="py-14 bg-white border-t border-slate-200/80">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6">
                     <div className="text-center mb-10">
-                        <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">Help & Details</span>
+                        <span className="text-xs font-bold text-brand-500 uppercase tracking-wider">Help & Details</span>
                         <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Frequently Asked Questions</h2>
                     </div>
 
@@ -838,7 +838,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                 a: "Refund and cancellation requests are handled directly by the store merchant in accordance with standard Gumroad customer protection policies."
                             }
                         ].map((faq, i) => (
-                            <details key={i} className="group bg-slate-50 p-5 rounded-2xl border border-slate-200/80 open:border-emerald-500/50 shadow-xs transition">
+                            <details key={i} className="group bg-slate-50 p-5 rounded-2xl border border-slate-200/80 open:border-brand-500/50 shadow-xs transition">
                                 <summary className="font-bold text-sm text-slate-900 cursor-pointer list-none flex items-center justify-between">
                                     <span>{faq.q}</span>
                                     <ChevronDown size={16} className="text-slate-400 group-open:rotate-180 transition-transform" />

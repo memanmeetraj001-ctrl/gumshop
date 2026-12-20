@@ -11,7 +11,7 @@ const Title = ({ title, description, visibleButton = true, href = null }) => {
             {href ? (
                 <Link href={href} className='flex items-center gap-5 text-sm text-slate-600 mt-2'>
                     <p className='max-w-lg text-center'>{description}</p>
-                    {visibleButton && <span className='text-emerald-600 flex items-center gap-1 font-semibold'>View more <ArrowRight size={14} /></span>}
+                    {visibleButton && <span className='text-brand-500 flex items-center gap-1 font-semibold'>View more <ArrowRight size={14} /></span>}
                 </Link>
             ) : (
                 <div className='flex items-center gap-5 text-sm text-slate-600 mt-2'>

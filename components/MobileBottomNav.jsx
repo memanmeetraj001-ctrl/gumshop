@@ -15,14 +15,14 @@ export default function MobileBottomNav({ onOpenCart, onOpenWishlist, onFocusSea
             style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
         >
             <div className="flex items-center justify-around">
-                <Link href="/" className="flex flex-col items-center gap-1 text-slate-700 hover:text-emerald-600 transition">
+                <Link href="/" className="flex flex-col items-center gap-1 text-slate-700 hover:text-brand-500 transition">
                     <Home size={20} />
                     <span className="text-[10px] font-bold">Home</span>
                 </Link>
 
                 <button 
                     onClick={onFocusSearch}
-                    className="flex flex-col items-center gap-1 text-slate-700 hover:text-emerald-600 transition"
+                    className="flex flex-col items-center gap-1 text-slate-700 hover:text-brand-500 transition"
                 >
                     <Search size={20} />
                     <span className="text-[10px] font-bold">Search</span>
@@ -30,11 +30,11 @@ export default function MobileBottomNav({ onOpenCart, onOpenWishlist, onFocusSea
 
                 <button 
                     onClick={onOpenWishlist}
-                    className="relative flex flex-col items-center gap-1 text-slate-700 hover:text-rose-600 transition"
+                    className="relative flex flex-col items-center gap-1 text-slate-700 hover:text-brand-500 transition"
                 >
                     <Heart size={20} />
                     {wishlistCount > 0 && (
-                        <span className="absolute -top-1 -right-1 size-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center">
+                        <span className="absolute -top-1 -right-1 size-4 bg-brand-500 text-white text-[9px] font-black rounded-full flex items-center justify-center">
                             {wishlistCount}
                         </span>
                     )}
@@ -43,18 +43,18 @@ export default function MobileBottomNav({ onOpenCart, onOpenWishlist, onFocusSea
 
                 <button 
                     onClick={onOpenCart}
-                    className="relative flex flex-col items-center gap-1 text-slate-700 hover:text-emerald-600 transition"
+                    className="relative flex flex-col items-center gap-1 text-slate-700 hover:text-brand-500 transition"
                 >
                     <ShoppingBag size={20} />
                     {cartCount > 0 && (
-                        <span className="absolute -top-1 -right-1 size-4 bg-emerald-600 text-white text-[9px] font-black rounded-full flex items-center justify-center">
+                        <span className="absolute -top-1 -right-1 size-4 bg-brand-500 text-white text-[9px] font-black rounded-full flex items-center justify-center">
                             {cartCount}
                         </span>
                     )}
                     <span className="text-[10px] font-bold">Cart</span>
                 </button>
 
-                <Link href="/login" className="flex flex-col items-center gap-1 text-slate-700 hover:text-emerald-600 transition">
+                <Link href="/login" className="flex flex-col items-center gap-1 text-slate-700 hover:text-brand-500 transition">
                     <Store size={20} />
                     <span className="text-[10px] font-bold">HQ</span>
                 </Link>

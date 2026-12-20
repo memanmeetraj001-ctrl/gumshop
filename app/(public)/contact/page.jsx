@@ -48,7 +48,7 @@ export default function ContactPage() {
             <div className="max-w-4xl mx-auto">
                 <Link
                     href="/"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-emerald-700 transition mb-6"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-brand-600 transition mb-6"
                 >
                     <ArrowLeft size={14} />
                     <span>Return to Home</span>
@@ -57,11 +57,11 @@ export default function ContactPage() {
                 <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-12 shadow-sm">
                     {/* Header */}
                     <div className="flex items-center gap-3 pb-6 border-b border-slate-100">
-                        <div className="size-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <div className="size-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
                             <MessageSquare size={24} />
                         </div>
                         <div>
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full">
                                 Customer Care
                             </span>
                             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
@@ -77,25 +77,25 @@ export default function ContactPage() {
                         {/* Contact Info Cards */}
                         <div className="space-y-4">
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                                <Mail size={18} className="text-emerald-600 mb-1" />
+                                <Mail size={18} className="text-brand-500 mb-1" />
                                 <h3 className="font-bold text-slate-900 text-xs">Email Support</h3>
                                 <p className="text-[11px] text-slate-500 mt-0.5">24/7 Dedicated Care</p>
-                                <a href="mailto:support@gumshop.online" className="text-xs text-emerald-700 font-bold hover:underline mt-1 block">
+                                <a href="mailto:support@gumshop.online" className="text-xs text-brand-600 font-bold hover:underline mt-1 block">
                                     support@gumshop.online
                                 </a>
                             </div>
 
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                                <Clock size={18} className="text-emerald-600 mb-1" />
+                                <Clock size={18} className="text-brand-500 mb-1" />
                                 <h3 className="font-bold text-slate-900 text-xs">Response Time</h3>
                                 <p className="text-[11px] text-slate-500 mt-0.5">Average ticket response under 2 hours during normal hours.</p>
                             </div>
 
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                                <ShieldCheck size={18} className="text-emerald-600 mb-1" />
+                                <ShieldCheck size={18} className="text-brand-500 mb-1" />
                                 <h3 className="font-bold text-slate-900 text-xs">Order Tracking</h3>
                                 <p className="text-[11px] text-slate-500 mt-0.5">Need immediate tracking info?</p>
-                                <Link href="/track" className="text-xs text-emerald-700 font-bold hover:underline mt-1 block">
+                                <Link href="/track" className="text-xs text-brand-600 font-bold hover:underline mt-1 block">
                                     Track package by Order ID →
                                 </Link>
                             </div>
@@ -104,8 +104,8 @@ export default function ContactPage() {
                         {/* Contact Form */}
                         <div className="md:col-span-2">
                             {isSent ? (
-                                <div className="p-8 text-center bg-emerald-50/70 border border-emerald-500/20 rounded-2xl">
-                                    <div className="size-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto mb-3">
+                                <div className="p-8 text-center bg-brand-50/70 border border-brand-500/20 rounded-2xl">
+                                    <div className="size-12 rounded-2xl bg-brand-500 text-white flex items-center justify-center mx-auto mb-3">
                                         <CheckCircle2 size={24} />
                                     </div>
                                     <h3 className="text-base font-bold text-slate-900">Message Received!</h3>
@@ -114,7 +114,7 @@ export default function ContactPage() {
                                     </p>
                                     <button
                                         onClick={() => { setIsSent(false); setForm({ name: '', email: '', orderId: '', subject: 'General Question', message: '' }); }}
-                                        className="mt-4 px-4 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-sm"
+                                        className="mt-4 px-4 py-2 bg-brand-500 text-white font-bold text-xs rounded-xl shadow-sm"
                                     >
                                         Send Another Message
                                     </button>
@@ -132,7 +132,7 @@ export default function ContactPage() {
                                                 placeholder="Jordan Hayes"
                                                 value={form.name}
                                                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:border-emerald-500 focus:bg-white transition"
+                                                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:border-brand-500 focus:bg-white transition"
                                             />
                                         </div>
                                         <div>
@@ -145,7 +145,7 @@ export default function ContactPage() {
                                                 placeholder="jordan@example.com"
                                                 value={form.email}
                                                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:border-emerald-500 focus:bg-white transition"
+                                                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:border-brand-500 focus:bg-white transition"
                                             />
                                         </div>
                                     </div>
@@ -160,7 +160,7 @@ export default function ContactPage() {
                                                 placeholder="e.g. ord_1042"
                                                 value={form.orderId}
                                                 onChange={(e) => setForm({ ...form, orderId: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono outline-none focus:border-emerald-500 focus:bg-white transition"
+                                                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono outline-none focus:border-brand-500 focus:bg-white transition"
                                             />
                                         </div>
                                         <div>
@@ -170,7 +170,7 @@ export default function ContactPage() {
                                             <select
                                                 value={form.subject}
                                                 onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                                                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:border-emerald-500 focus:bg-white transition cursor-pointer"
+                                                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:border-brand-500 focus:bg-white transition cursor-pointer"
                                             >
                                                 <option>Where is my order?</option>
                                                 <option>Refund or Exchange Request</option>
@@ -190,13 +190,13 @@ export default function ContactPage() {
                                             placeholder="How can we help you today?"
                                             value={form.message}
                                             onChange={(e) => setForm({ ...form, message: e.target.value })}
-                                            className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:border-emerald-500 focus:bg-white transition"
+                                            className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:border-brand-500 focus:bg-white transition"
                                         />
                                     </div>
 
                                     <button
                                         type="submit"
-                                        className="w-full py-3 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition"
+                                        className="w-full py-3 px-6 bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-xs rounded-xl shadow-md shadow-brand-500/20 flex items-center justify-center gap-2 transition"
                                     >
                                         <Send size={14} />
                                         <span>Send Inquiry Ticket</span>

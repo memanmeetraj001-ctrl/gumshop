@@ -55,7 +55,7 @@ export async function GET(req) {
                         flexDirection: 'column',
                         justifyContent: 'space-between',
                         backgroundColor: '#090d16',
-                        backgroundImage: 'radial-gradient(circle at 25% 25%, #10b98125 0%, transparent 50%), radial-gradient(circle at 75% 75%, #06b6d420 0%, transparent 50%)',
+                        backgroundImage: 'radial-gradient(circle at 25% 25%, #CE3A8725 0%, transparent 50%), radial-gradient(circle at 75% 75%, #06b6d420 0%, transparent 50%)',
                         padding: '60px',
                         fontFamily: 'sans-serif'
                     }}
@@ -71,7 +71,7 @@ export async function GET(req) {
                                     width: '44px',
                                     height: '44px',
                                     borderRadius: '12px',
-                                    backgroundColor: '#10b981',
+                                    backgroundColor: '#CE3A87',
                                     color: '#020617'
                                 }}
                             >
@@ -90,8 +90,8 @@ export async function GET(req) {
                                 gap: '8px',
                                 padding: '8px 18px',
                                 borderRadius: '999px',
-                                backgroundColor: '#10b98120',
-                                border: '1px solid #10b98150',
+                                backgroundColor: '#CE3A8720',
+                                border: '1px solid #CE3A8750',
                                 color: '#34d399',
                                 fontSize: '15px',
                                 fontWeight: '700'
@@ -149,7 +149,7 @@ export async function GET(req) {
                                 ) : null}
                                 <span
                                     style={{
-                                        backgroundColor: '#10b981',
+                                        backgroundColor: '#CE3A87',
                                         color: '#020617',
                                         padding: '4px 12px',
                                         borderRadius: '8px',

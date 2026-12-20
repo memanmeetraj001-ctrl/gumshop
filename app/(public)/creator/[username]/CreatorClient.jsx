@@ -58,9 +58,9 @@ import { addToCart } from '@/lib/features/cart/cartSlice';
 
 const PRESET_STYLES = {
     warm_studio: {
-        bg: 'bg-gradient-to-b from-[#f8fafc] via-[#f1f5f9] to-[#e2e8f0]',
+        bg: 'bg-gradient-to-b from-[#fdf2f8] via-[#ffffff] to-[#fefce8]',
         frame: 'bg-white text-slate-900',
-        card: 'bg-white border-slate-100 text-slate-900',
+        card: 'bg-white border-brand-100 text-slate-900',
         subtext: 'text-slate-600'
     },
     dark_glass: {
@@ -114,7 +114,8 @@ const PRESET_STYLES = {
 };
 
 function resolveCtaTheme(themeColor, isDarkSurface = false) {
-    const raw = (themeColor && typeof themeColor === 'string' && themeColor.trim()) ? themeColor.trim() : '#10B981';
+    const rawVal = (themeColor && typeof themeColor === 'string' && themeColor.trim()) ? themeColor.trim() : '#CE3A87';
+    const raw = rawVal.toUpperCase() === '#10B981' ? '#CE3A87' : rawVal;
     let hex = raw.replace('#', '');
     if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
     const r = parseInt(hex.substring(0, 2), 16) || 0;
@@ -122,8 +123,8 @@ function resolveCtaTheme(themeColor, isDarkSurface = false) {
     const b = parseInt(hex.substring(4, 6), 16) || 0;
     const lum = (r * 299 + g * 587 + b * 114) / 1000;
 
-    // If on a dark surface (e.g. dark sticky bar) and themeColor is too dark to pop (< 90 lum), fallback to high-contrast Emerald #10B981
-    const effectiveBg = (isDarkSurface && lum < 90) ? '#10B981' : raw;
+    // If on a dark surface and themeColor is too dark to pop (< 90 lum), fallback to magenta-pink #CE3A87
+    const effectiveBg = (isDarkSurface && lum < 90) ? '#CE3A87' : raw;
 
     let effHex = effectiveBg.replace('#', '');
     if (effHex.length === 3) effHex = effHex.split('').map(c => c + c).join('');
@@ -293,7 +294,10 @@ function formatCreatorProfile(store, rawUsername) {
             productDisplayMode: bioProfile.productDisplayMode || 'all',
             featuredProductIds: Array.isArray(bioProfile.featuredProductIds) ? bioProfile.featuredProductIds : [],
             gumroadProductUrl: store.gumroadProductUrl || store.gumroadUrl || '',
-            themeColor: bioProfile.themeColor || store.themeColor || '#10B981',
+            themeColor: (() => {
+                const rawTheme = bioProfile.themeColor || store.themeColor || '#CE3A87';
+                return rawTheme.toUpperCase() === '#10B981' ? '#CE3A87' : rawTheme;
+            })(),
             tracking: store.tracking || bioProfile.tracking || {},
             status: store.status || 'approved'
         };
@@ -314,7 +318,7 @@ function formatCreatorProfile(store, rawUsername) {
             productDisplayMode: 'all',
             featuredProductIds: [],
             gumroadProductUrl: store?.gumroadProductUrl || store?.gumroadUrl || '',
-            themeColor: '#10B981',
+            themeColor: '#CE3A87',
             tracking: {},
             status: 'approved'
         };
@@ -1385,16 +1389,16 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
             {/* ⚡ High-Converting Sticky Flash Sale Urgency Bar */}
             <aside 
                 aria-label="Flash sale promotion" 
-                className="sticky top-0 z-50 w-full bg-gradient-to-r from-red-600 via-orange-600 to-rose-600 text-white shadow-md select-none border-b border-white/10"
+                className="sticky top-0 z-50 w-full bg-brand-500 text-white shadow-md select-none border-b border-brand-600"
             >
                 <div className="max-w-[440px] mx-auto px-3 py-1.5 sm:py-2 flex items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-1.5 font-black tracking-tight shrink-0">
-                        <span className="size-2 rounded-full bg-yellow-300 animate-ping shrink-0" />
+                        <span className="size-2 rounded-full bg-brand-yellow animate-ping shrink-0" />
                         <span className="text-[11px] sm:text-xs uppercase tracking-tight">⚡ FLASH SALE: 20% OFF</span>
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                        <div className="flex items-center gap-0.5 font-mono font-black bg-black/40 px-2 py-0.5 rounded-lg text-[11px] text-yellow-300 tracking-wider shadow-inner">
+                        <div className="flex items-center gap-0.5 font-mono font-black bg-black/35 px-2 py-0.5 rounded-lg text-[11px] text-brand-yellow tracking-wider shadow-inner">
                             <span>{flashCountdown.hours}</span>
                             <span className="animate-pulse">:</span>
                             <span>{flashCountdown.minutes}</span>
@@ -1404,7 +1408,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                         <button
                             type="button"
                             onClick={() => handleApplyStanCoupon('SAVE20')}
-                            className="px-2.5 py-1 rounded-full bg-white text-rose-700 hover:bg-yellow-50 font-black text-[10px] tracking-wider transition active:scale-95 shadow-sm cursor-pointer uppercase shrink-0"
+                            className="px-2.5 py-1 rounded-full bg-brand-yellow text-slate-950 hover:bg-yellow-300 font-black text-[10px] tracking-wider transition active:scale-95 shadow-sm cursor-pointer uppercase shrink-0"
                             title="Apply 20% off code SAVE20"
                         >
                             {stanAppliedCoupon?.code === 'SAVE20' ? 'APPLIED ✓' : 'APPLY CODE'}
@@ -1463,7 +1467,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                             aria-label="Copy store bio link"
                             className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-xs cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
                         >
-                            {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                            {copied ? <Check size={13} className="text-brand-400" /> : <Copy size={13} />}
                             <span>{copied ? "Copied!" : "Copy Bio Link"}</span>
                         </button>
 
@@ -1500,7 +1504,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                 
                                 {/* Store Logo / Creator Avatar */}
                                 <div className="relative mb-3 group">
-                                    <div className="size-20 sm:size-22 rounded-full overflow-hidden p-0.5 bg-gradient-to-tr from-slate-200 to-slate-100 ring-2 ring-slate-200/80 shadow-md">
+                                    <div className="size-20 sm:size-22 rounded-full overflow-hidden p-0.5 bg-gradient-to-tr from-brand-500 via-brand-400 to-brand-yellow ring-2 ring-brand-500/80 shadow-md">
                                         <img 
                                             src={getSafeImageUrl(creator.avatar, 'avatar')} 
                                             alt={creator.name || 'Store'} 
@@ -1535,24 +1539,24 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
 
                                 {/* 🔥 Real-Time Social Demand & Shipping Cutoff Tickers */}
                                 <div className="mt-2.5 flex flex-col items-center gap-1.5 w-full max-w-xs mx-auto">
-                                    <div className="w-full py-1 px-3 rounded-full bg-rose-50 border border-rose-200/70 text-rose-700 text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-2xs">
-                                        <span className="size-1.5 rounded-full bg-rose-500 animate-pulse" />
+                                    <div className="w-full py-1 px-3 rounded-full bg-brand-50 border border-brand-200/70 text-brand-700 text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-2xs">
+                                        <span className="size-1.5 rounded-full bg-brand-500 animate-pulse" />
                                         <span>🔥 {socialDemand.orders} items ordered today</span>
-                                        <span className="text-rose-300">•</span>
+                                        <span className="text-brand-300">•</span>
                                         <span>👀 {socialDemand.viewers} shoppers viewing</span>
                                     </div>
-                                    <div className="w-full py-0.5 px-2.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-emerald-700 text-[10.5px] font-semibold flex items-center justify-center gap-1">
+                                    <div className="w-full py-0.5 px-2.5 rounded-full bg-yellow-50 border border-yellow-300/70 text-slate-800 text-[10.5px] font-semibold flex items-center justify-center gap-1">
                                         <span>📦</span>
-                                        <span>Order within <strong className="font-bold text-emerald-800">{shippingCutoff}</strong> for Same-Day Dispatch</span>
+                                        <span>Order within <strong className="font-bold text-slate-950">{shippingCutoff}</strong> for Same-Day Dispatch</span>
                                     </div>
                                 </div>
 
                                 {/* Direct Bridge to Full Storefront & Cart */}
                                 <div className="mt-3 flex items-center justify-center flex-wrap gap-2">
                                     <Link prefetch={false}href={`/shop/${rawUsername}`}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shadow-xs transition active:scale-95"
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-500 hover:bg-brand-600 text-white text-[11px] font-bold shadow-xs transition active:scale-95"
                                     >
-                                        <Globe size={12} className="text-emerald-400" />
+                                        <Globe size={12} className="text-brand-yellow" />
                                         <span>Full Storefront</span>
                                     </Link>
                                     <button
@@ -1563,7 +1567,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                         <ShoppingBag size={12} className="text-slate-700" />
                                         <span>Cart</span>
                                         {cartCount > 0 && (
-                                            <span className="size-4 rounded-full bg-emerald-600 text-white text-[9.5px] font-black flex items-center justify-center">
+                                            <span className="size-4 rounded-full bg-brand-500 text-white text-[9.5px] font-black flex items-center justify-center">
                                                 {cartCount}
                                             </span>
                                         )}
@@ -1640,7 +1644,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                         {[
                                             { id: 'reviews', label: 'Reviews', badge: '4.9★', ring: 'from-amber-400 via-orange-500 to-amber-600', icon: Star },
                                             { id: 'unboxing', label: 'In The Box', badge: 'Preview', ring: 'from-blue-500 via-indigo-500 to-purple-600', icon: Package },
-                                            { id: 'deals', label: 'Deals', badge: 'Coupons', ring: 'from-emerald-400 via-teal-500 to-emerald-600', icon: Ticket },
+                                            { id: 'deals', label: 'Deals', badge: 'Coupons', ring: 'from-brand-400 via-brand-500 to-brand-600', icon: Ticket },
                                             hasWearableSizes
                                                 ? { id: 'sizing', label: 'Fit Guide', badge: 'Guarantee', ring: 'from-rose-400 via-pink-500 to-purple-600', icon: ShieldCheck }
                                                 : { id: 'specs', label: 'Specs & Safety', badge: 'Certified', ring: 'from-rose-400 via-pink-500 to-purple-600', icon: ShieldCheck }
@@ -1679,12 +1683,12 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="relative block w-full p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all font-bold text-xs sm:text-sm text-slate-800 text-center active:scale-[0.99]"
-                                                style={link.highlight ? { borderColor: creator.themeColor || '#10B981', borderWidth: '1.5px' } : {}}
+                                                style={link.highlight ? { borderColor: creator.themeColor || '#CE3A87', borderWidth: '1.5px' } : {}}
                                             >
                                                 {link.highlight && (
                                                     <span 
                                                         className="absolute -top-2.5 right-3 text-[10px] font-extrabold px-2 py-0.5 rounded-full text-white shadow-2xs"
-                                                        style={{ backgroundColor: creator.themeColor || '#10B981' }}
+                                                        style={{ backgroundColor: creator.themeColor || '#CE3A87' }}
                                                     >
                                                         {link.badge || '⭐ Featured'}
                                                     </span>
@@ -1700,7 +1704,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                     <div className="mt-4 p-4 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-md relative overflow-hidden text-left">
                                         <div className="flex items-center gap-1.5 mb-1">
                                             <span className="text-xs">🎁</span>
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400">
+                                            <span className="text-[10px] font-black uppercase tracking-wider text-brand-300">
                                                 VIP Drops Club
                                             </span>
                                         </div>
@@ -1712,8 +1716,8 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                         </p>
 
                                         {bioLeadSubmitted ? (
-                                            <div className="mt-2.5 p-2 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-1.5">
-                                                <CheckCircle2 size={14} className="text-emerald-400" />
+                                            <div className="mt-2.5 p-2 rounded-xl bg-brand-500/20 border border-brand-500/30 text-brand-200 text-xs font-bold flex items-center gap-1.5">
+                                                <CheckCircle2 size={14} className="text-brand-300" />
                                                 <span>You’re on the VIP list! Welcome aboard.</span>
                                             </div>
                                         ) : (
@@ -1724,7 +1728,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                     placeholder="Enter your email..."
                                                     value={bioLeadEmail}
                                                     onChange={e => setBioLeadEmail(e.target.value)}
-                                                    className="flex-1 min-w-0 bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                                                    className="flex-1 min-w-0 bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
                                                 />
                                                 <button
                                                     type="submit"
@@ -1792,8 +1796,8 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                             Save {discountPct}%
                                                         </span>
                                                     ) : <span />}
-                                                    <span className="px-2.5 py-1 rounded-full bg-emerald-500 text-white font-bold text-xs shadow-md flex items-center gap-1">
-                                                        <span className="size-1.5 rounded-full bg-white animate-pulse" />
+                                                    <span className="px-2.5 py-1 rounded-full bg-brand-500 text-white font-bold text-xs shadow-md flex items-center gap-1">
+                                                        <span className="size-1.5 rounded-full bg-brand-yellow animate-pulse" />
                                                         In Stock
                                                     </span>
                                                 </div>
@@ -1977,7 +1981,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                         <span className="text-sm text-slate-400 line-through font-semibold">
                                                                             ${activeBundlePrice.toFixed(2)}
                                                                         </span>
-                                                                        <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                                                                        <span className="text-xs font-bold text-brand-700 bg-brand-100 px-2 py-0.5 rounded-full">
                                                                             {stanAppliedCoupon.label}
                                                                         </span>
                                                                     </>
@@ -1987,8 +1991,8 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                     </span>
                                                                 ))}
                                                             </div>
-                                                            <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                                                                <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                                            <span className="text-xs font-bold text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                                                                <span className="size-1.5 rounded-full bg-brand-500 animate-pulse" />
                                                                 Ships in 24-48h
                                                             </span>
                                                         </div>
@@ -2101,7 +2105,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                             onClick={() => setIsCouponInputOpen(true)}
                                                                             className="text-xs font-bold text-slate-600 hover:text-slate-950 flex items-center gap-1.5 transition py-1 cursor-pointer"
                                                                         >
-                                                                            <Tag size={13} className="text-emerald-600" />
+                                                                            <Tag size={13} className="text-brand-500" />
                                                                             <span>Have a promo code? Add coupon</span>
                                                                         </button>
                                                                     ) : (
@@ -2135,13 +2139,13 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                     )}
                                                                 </div>
                                                             ) : (
-                                                                <div className="flex items-center justify-between p-2 rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-950">
+                                                                <div className="flex items-center justify-between p-2 rounded-xl bg-brand-50 border border-brand-200/70 text-brand-900">
                                                                     <div className="flex items-center gap-1.5 text-xs">
-                                                                        <span className="size-4 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                                                                        <span className="size-4 rounded-full bg-brand-500 text-white flex items-center justify-center shrink-0">
                                                                             <Check size={10} strokeWidth={3} />
                                                                         </span>
                                                                         <span className="font-black uppercase tracking-wide">{stanAppliedCoupon.code}</span>
-                                                                        <span className="text-emerald-700 font-medium">({stanAppliedCoupon.label} • Saved ${couponDiscountVal.toFixed(2)})</span>
+                                                                        <span className="text-brand-700 font-medium">({stanAppliedCoupon.label} • Saved ${couponDiscountVal.toFixed(2)})</span>
                                                                     </div>
                                                                     <button
                                                                         type="button"
@@ -2161,11 +2165,11 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                 onClick={() => handleInstantBuy(heroItemWithVariant, activeBundle, couponDiscountVal, stanAppliedCoupon?.code)}
                                                                 className="w-full py-3.5 px-6 rounded-2xl font-black text-base tracking-wider shadow-lg transition-all duration-150 active:scale-[0.96] active:opacity-90 touch-manipulation select-none flex items-center justify-center gap-2 cursor-pointer hover:opacity-95 uppercase outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
                                                                 style={{ 
-                                                                    backgroundColor: resolveCtaTheme(creator.themeColor || '#f97316', false).backgroundColor, 
-                                                                    color: resolveCtaTheme(creator.themeColor || '#f97316', false).color 
+                                                                    backgroundColor: resolveCtaTheme(creator.themeColor || '#CE3A87', false).backgroundColor, 
+                                                                    color: resolveCtaTheme(creator.themeColor || '#CE3A87', false).color 
                                                                 }}
                                                             >
-                                                                <Zap size={18} className={resolveCtaTheme(creator.themeColor || '#f97316', false).fillClass} style={{ fill: resolveCtaTheme(creator.themeColor || '#f97316', false).color }} />
+                                                                <Zap size={18} className={resolveCtaTheme(creator.themeColor || '#CE3A87', false).fillClass} style={{ fill: resolveCtaTheme(creator.themeColor || '#CE3A87', false).color }} />
                                                                 <span>BUY NOW</span>
                                                             </button>
                                                             <button
@@ -2183,7 +2187,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
 
                                             <div className="flex items-center justify-center gap-3 text-[11px] text-slate-500 font-semibold pt-1">
                                                 <span className="flex items-center gap-1">
-                                                    <ShieldCheck size={13} className="text-emerald-600" />
+                                                    <ShieldCheck size={13} className="text-brand-500" />
                                                     Damage-Free Guarantee
                                                 </span>
                                                 <span>•</span>
@@ -2234,8 +2238,8 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200/50'
                                                             }`}
                                                             style={isSelected ? {
-                                                                backgroundColor: resolveCtaTheme(creator.themeColor || '#10b981', false).backgroundColor,
-                                                                color: resolveCtaTheme(creator.themeColor || '#10b981', false).color
+                                                                backgroundColor: resolveCtaTheme(creator.themeColor || '#CE3A87', false).backgroundColor,
+                                                                color: resolveCtaTheme(creator.themeColor || '#CE3A87', false).color
                                                             } : {}}
                                                         >
                                                             {cat}
@@ -2337,8 +2341,8 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                                                     onError={(e) => handleImageError(e, 'product')}
                                                                 />
-                                                                <span className="absolute top-1.5 left-1.5 text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-rose-600 text-white shadow-xs flex items-center gap-1">
-                                                                    <span className="size-1 rounded-full bg-white animate-pulse" />
+                                                                <span className="absolute top-1.5 left-1.5 text-[8.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500 text-white shadow-xs flex items-center gap-1">
+                                                                    <span className="size-1 rounded-full bg-brand-yellow animate-pulse" />
                                                                     {index === 0 ? 'ONLY 3 LEFT' : (index === 1 ? 'BEST SELLER' : (item.badge || 'SELLING FAST'))}
                                                                 </span>
                                                             </div>
@@ -2346,7 +2350,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                             {/* Product Title */}
                                                             <h3 
                                                                 onClick={() => { setQuickViewProduct(item); setQuickViewActivePhoto(0); setQuickViewSelectedBundle(0); setQuickViewSelectedVariant(''); }}
-                                                                className="text-xs sm:text-sm font-bold text-slate-900 leading-snug line-clamp-2 mt-2 cursor-pointer hover:text-slate-700"
+                                                                className="text-xs sm:text-sm font-bold text-brand-500 leading-snug line-clamp-2 mt-2 cursor-pointer hover:text-brand-700"
                                                             >
                                                                 {item.name}
                                                             </h3>
@@ -2358,7 +2362,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                         {typeof item.category === 'string' ? item.category : (item.category?.name || 'Featured')}
                                                                     </span>
                                                                 )}
-                                                                <span className="text-[9px] font-bold text-rose-600 flex items-center gap-0.5">
+                                                                <span className="text-[9px] font-bold text-brand-600 flex items-center gap-0.5">
                                                                     🔥 {index === 0 ? '85%' : (index === 1 ? '74%' : '62%')} claimed
                                                                 </span>
                                                             </div>
@@ -2366,7 +2370,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                             {/* Low-stock Progress Meter */}
                                                             <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden mt-1 mb-0.5">
                                                                 <div 
-                                                                    className="h-full bg-gradient-to-r from-amber-500 to-rose-500 rounded-full" 
+                                                                    className="h-full bg-gradient-to-r from-brand-500 to-brand-yellow rounded-full" 
                                                                     style={{ width: `${index === 0 ? 85 : (index === 1 ? 74 : 62)}%` }}
                                                                 />
                                                             </div>
@@ -2391,7 +2395,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                     onClick={() => handleFreeDownloadClick(item)}
                                                                     className="w-full py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 font-bold text-[11px] transition active:scale-95 flex items-center justify-center gap-1 cursor-pointer"
                                                                 >
-                                                                    <Package size={11} className="text-emerald-600" />
+                                                                    <Package size={11} className="text-brand-500" />
                                                                     <span>Free Sample</span>
                                                                 </button>
                                                             ) : (() => {
@@ -2430,11 +2434,11 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                             }}
                                                                             className="py-1.5 rounded-xl font-black text-[11px] transition active:scale-95 shadow-xs flex items-center justify-center gap-1 tracking-tight uppercase cursor-pointer"
                                                                             style={{ 
-                                                                                backgroundColor: resolveCtaTheme(creator.themeColor || '#ef4444', false).backgroundColor, 
-                                                                                color: resolveCtaTheme(creator.themeColor || '#ef4444', false).color 
+                                                                                backgroundColor: resolveCtaTheme(creator.themeColor || '#CE3A87', false).backgroundColor, 
+                                                                                color: resolveCtaTheme(creator.themeColor || '#CE3A87', false).color 
                                                                             }}
                                                                         >
-                                                                            <Zap size={11} className={resolveCtaTheme(creator.themeColor || '#ef4444', false).fillClass} style={{ fill: resolveCtaTheme(creator.themeColor || '#ef4444', false).color }} />
+                                                                            <Zap size={11} className={resolveCtaTheme(creator.themeColor || '#CE3A87', false).fillClass} style={{ fill: resolveCtaTheme(creator.themeColor || '#CE3A87', false).color }} />
                                                                             <span>BUY</span>
                                                                         </button>
                                                                     </div>
@@ -2479,14 +2483,14 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                         <div className="flex-1 min-w-0">
                                                             {/* Scarcity Badges */}
                                                             <div className="mb-1 flex items-center gap-1.5 flex-wrap">
-                                                                <span className="inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-700 border border-rose-500/20">
-                                                                    <span className="size-1.5 rounded-full bg-rose-500 animate-pulse" />
+                                                                <span className="inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 border border-brand-200">
+                                                                    <span className="size-1.5 rounded-full bg-brand-500 animate-pulse" />
                                                                     {item.badge || (index === 0 ? '⚡ Only 3 Left at this price' : (index === 1 ? '🔥 Best Seller • High Demand' : '⚡ Almost Gone'))}
                                                                 </span>
                                                             </div>
                                                             <h3 
                                                                 onClick={() => { setQuickViewProduct(item); setQuickViewActivePhoto(0); setQuickViewSelectedBundle(0); setQuickViewSelectedVariant(''); }}
-                                                                className="text-sm font-bold text-slate-900 leading-snug line-clamp-2 cursor-pointer hover:text-slate-700"
+                                                                className="text-sm font-bold text-brand-500 leading-snug line-clamp-2 cursor-pointer hover:text-brand-700"
                                                             >
                                                                 {item.name}
                                                             </h3>
@@ -2498,7 +2502,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                         {typeof item.category === 'string' ? item.category : (item.category?.name || 'Featured')}
                                                                     </span>
                                                                 )}
-                                                                <span className="text-[9px] font-bold text-rose-600">
+                                                                <span className="text-[9px] font-bold text-brand-600">
                                                                     🔥 {index === 0 ? '85%' : (index === 1 ? '74%' : '62%')} claimed
                                                                 </span>
                                                             </div>
@@ -2506,7 +2510,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                             {/* Micro Progress Bar */}
                                                             <div className="w-full max-w-[180px] h-1 bg-slate-100 rounded-full overflow-hidden mt-0.5 mb-1">
                                                                 <div 
-                                                                    className="h-full bg-gradient-to-r from-amber-500 to-rose-500 rounded-full" 
+                                                                    className="h-full bg-gradient-to-r from-brand-500 to-brand-yellow rounded-full" 
                                                                     style={{ width: `${index === 0 ? 85 : (index === 1 ? 74 : 62)}%` }}
                                                                 />
                                                             </div>
@@ -2523,7 +2527,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                         onClick={() => handleFreeDownloadClick(item)}
                                                                         className="py-1.5 px-3 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-xs transition active:scale-95 shadow-2xs flex items-center gap-1 cursor-pointer"
                                                                     >
-                                                                        <Package size={13} className="text-emerald-600" />
+                                                                        <Package size={13} className="text-brand-500" />
                                                                         <span>Claim Free Sample</span>
                                                                     </button>
                                                                 ) : (() => {
@@ -2562,11 +2566,11 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                                 }}
                                                                                 className="py-1.5 px-3 sm:px-3.5 rounded-xl font-black text-xs transition active:scale-95 shadow-xs flex items-center gap-1 tracking-tight uppercase cursor-pointer"
                                                                                 style={{ 
-                                                                                    backgroundColor: resolveCtaTheme(creator.themeColor || '#ef4444', false).backgroundColor, 
-                                                                                    color: resolveCtaTheme(creator.themeColor || '#ef4444', false).color 
+                                                                                    backgroundColor: resolveCtaTheme(creator.themeColor || '#CE3A87', false).backgroundColor, 
+                                                                                    color: resolveCtaTheme(creator.themeColor || '#CE3A87', false).color 
                                                                                 }}
                                                                             >
-                                                                                <Zap size={13} className={resolveCtaTheme(creator.themeColor || '#ef4444', false).fillClass} style={{ fill: resolveCtaTheme(creator.themeColor || '#ef4444', false).color }} />
+                                                                                <Zap size={13} className={resolveCtaTheme(creator.themeColor || '#CE3A87', false).fillClass} style={{ fill: resolveCtaTheme(creator.themeColor || '#CE3A87', false).color }} />
                                                                                 <span>BUY NOW</span>
                                                                             </button>
                                                                         </div>
@@ -2616,18 +2620,18 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
 
                             {/* ─── Physical Delivery Trust Ribbon ─── */}
                             <div className="mt-5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-around gap-2 text-[10px] font-bold text-slate-700 shadow-2xs">
-                                <span className="flex items-center gap-1 text-emerald-800">
-                                    <Truck size={13} className="text-emerald-600" />
+                                <span className="flex items-center gap-1 text-brand-700">
+                                    <Truck size={13} className="text-brand-500" />
                                     <span>Tracked Courier</span>
                                 </span>
                                 <span className="text-slate-300">•</span>
                                 <span className="flex items-center gap-1 text-slate-800">
-                                    <Package size={13} className="text-indigo-600" />
+                                    <Package size={13} className="text-brand-500" />
                                     <span>Sealed Box Packaging</span>
                                 </span>
                                 <span className="text-slate-300">•</span>
-                                <span className="flex items-center gap-1 text-amber-800">
-                                    <ShieldCheck size={13} className="text-amber-600" />
+                                <span className="flex items-center gap-1 text-slate-800">
+                                    <ShieldCheck size={13} className="text-brand-500" />
                                     <span>30-Day Guarantee</span>
                                 </span>
                             </div>
@@ -2644,7 +2648,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                             <Star size={13} className="text-amber-400 fill-amber-400" />
                                             <span>Customer Feedback</span>
                                         </span>
-                                        <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                                        <span className="text-[11px] font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full border border-brand-200">
                                             Verified Reviews ({effectiveReviews.length})
                                         </span>
                                     </div>
@@ -2656,7 +2660,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                     <Star key={i} size={11} className="fill-amber-400" />
                                                 ))}
                                             </div>
-                                            <span className="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-bold border border-emerald-200">
+                                            <span className="text-[10px] text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full font-bold border border-brand-200">
                                                 {effectiveReviews[activeReviewIndex]?.badge || 'Verified Purchase'}
                                             </span>
                                         </div>
@@ -2699,31 +2703,33 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                             )}
 
                             {/* ─── Stan Store In-Bio Footer ─── */}
-                            <footer className="mt-8 pt-5 pb-2 border-t border-slate-200/80 px-2 text-center">
-                                <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-[11px] font-semibold text-slate-500">
-                                    <Link prefetch={false}href={`/shop/${cleanUser}`} className="hover:text-slate-900 font-bold text-slate-800 transition">
-                                        Full Storefront
-                                    </Link>
-                                    <span className="text-slate-300">•</span>
-                                    <Link prefetch={false}href={`/policies/shipping?store=${cleanUser}`} className="hover:text-slate-900 transition">
-                                        Shipping Policy
-                                    </Link>
-                                    <span className="text-slate-300">•</span>
-                                    <Link prefetch={false}href={`/policies/refund?store=${cleanUser}`} className="hover:text-slate-900 transition">
-                                        Refund & Return Policy
-                                    </Link>
-                                    <span className="text-slate-300">•</span>
-                                    <Link prefetch={false}href={`/policies/privacy?store=${cleanUser}`} className="hover:text-slate-900 transition">
-                                        Privacy Policy
-                                    </Link>
-                                    <span className="text-slate-300">•</span>
-                                    <Link prefetch={false}href={`/policies/terms?store=${cleanUser}`} className="hover:text-slate-900 transition">
-                                        Terms of Service
-                                    </Link>
+                            <footer className="mt-8 rounded-2xl overflow-hidden shadow-sm">
+                                <div className="bg-brand-500 text-white px-4 py-4 text-center">
+                                    <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-[11px] font-semibold text-white/95">
+                                        <Link prefetch={false}href={`/shop/${cleanUser}`} className="hover:underline font-extrabold text-brand-yellow transition">
+                                            Full Storefront
+                                        </Link>
+                                        <span className="text-white/40">•</span>
+                                        <Link prefetch={false}href={`/policies/shipping?store=${cleanUser}`} className="hover:underline transition">
+                                            Shipping Policy
+                                        </Link>
+                                        <span className="text-white/40">•</span>
+                                        <Link prefetch={false}href={`/policies/refund?store=${cleanUser}`} className="hover:underline transition">
+                                            Refund Policy
+                                        </Link>
+                                        <span className="text-white/40">•</span>
+                                        <Link prefetch={false}href={`/policies/privacy?store=${cleanUser}`} className="hover:underline transition">
+                                            Privacy
+                                        </Link>
+                                        <span className="text-white/40">•</span>
+                                        <Link prefetch={false}href={`/policies/terms?store=${cleanUser}`} className="hover:underline transition">
+                                            Terms
+                                        </Link>
+                                    </div>
                                 </div>
-                                <div className="mt-3 flex items-center justify-center gap-2 text-[10px] text-slate-400 font-medium">
+                                <div className="bg-black text-white/80 px-4 py-2.5 flex items-center justify-center gap-2 text-[10px] font-medium">
                                     <span>🔒 256-Bit SSL Encrypted Checkout</span>
-                                    <span>•</span>
+                                    <span className="text-white/40">•</span>
                                     <span>© {new Date().getFullYear()} {creator.name}</span>
                                 </div>
                             </footer>
@@ -2818,11 +2824,11 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <p className="text-xs font-bold text-white truncate">{decodeHtmlEntities(displayedProducts[0].name)}</p>
-                                    <p className="text-[11px] font-black text-emerald-400 flex items-center flex-wrap gap-1">
+                                    <p className="text-[11px] font-black text-brand-300 flex items-center flex-wrap gap-1">
                                         <span>${displayPrice.toFixed(2)}</span>
-                                        {activeSizeName && <span className="text-[10px] text-amber-300 font-bold ml-1">• {activeSizeName}</span>}
+                                        {activeSizeName && <span className="text-[10px] text-brand-yellow font-bold ml-1">• {activeSizeName}</span>}
                                         {activeBundle && <span className="text-[10px] text-slate-400 font-normal ml-1">({activeBundle.label})</span>}
-                                        {stickyDiscountVal > 0 && <span className="text-[9px] text-emerald-300 font-bold ml-1">({stanAppliedCoupon.label})</span>}
+                                        {stickyDiscountVal > 0 && <span className="text-[9px] text-brand-200 font-bold ml-1">({stanAppliedCoupon.label})</span>}
                                         <span className="text-[9px] text-yellow-300 font-mono font-bold ml-1">⚡ Hold: {formattedReserveTime}</span>
                                     </p>
                                 </div>
@@ -2861,8 +2867,8 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                     onClick={() => setIsCartOpen(true)}
                     className="fixed top-12 right-3 z-40 px-3 py-1.5 rounded-full bg-slate-950/95 backdrop-blur-md text-white shadow-2xl border border-slate-700 flex items-center gap-1.5 cursor-pointer transition-transform hover:scale-105 active:scale-95 animate-in fade-in"
                 >
-                    <ShoppingBag size={13} className="text-emerald-400" />
-                    <span className="size-4.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center">
+                    <ShoppingBag size={13} className="text-brand-300" />
+                    <span className="size-4.5 rounded-full bg-brand-500 text-white text-[10px] font-black flex items-center justify-center">
                         {cartCount}
                     </span>
                     <span className="text-[10px] text-yellow-300 font-mono font-bold">
@@ -2921,7 +2927,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                             <X size={16} />
                         </button>
 
-                        <div className="size-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+                        <div className="size-12 rounded-2xl bg-brand-50 text-brand-500 flex items-center justify-center mb-3">
                             <Package size={22} />
                         </div>
 
@@ -2933,8 +2939,8 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                         </p>
 
                         {freeDownloadModal.submitted ? (
-                            <div className="mt-4 p-3 bg-emerald-50 text-emerald-800 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-1.5">
-                                <CheckCircle2 size={16} className="text-emerald-600" />
+                            <div className="mt-4 p-3 bg-brand-50 text-brand-800 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-1.5">
+                                <CheckCircle2 size={16} className="text-brand-500" />
                                 <span>Sample request confirmed! Check your email.</span>
                             </div>
                         ) : (
@@ -2951,7 +2957,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                             placeholder="you@domain.com"
                                             value={freeDownloadModal.email}
                                             onChange={(e) => setFreeDownloadModal(prev => ({ ...prev, email: e.target.value }))}
-                                            className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                                         />
                                     </div>
                                 </div>
@@ -2981,7 +2987,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                     >
                         {/* Story Progress Simulation Bar */}
                         <div className="w-full bg-slate-100 rounded-full h-1.5 mb-4 overflow-hidden">
-                            <div className="bg-emerald-500 h-1.5 rounded-full w-full animate-pulse" />
+                            <div className="bg-brand-500 h-1.5 rounded-full w-full animate-pulse" />
                         </div>
 
                         {/* Close button */}
@@ -3015,7 +3021,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                         <div key={rIdx} className="p-3 rounded-2xl bg-slate-50 border border-slate-100">
                                             <div className="flex items-center justify-between font-bold text-[11px] text-slate-900 mb-1">
                                                 <span>{rev.name || rev.author || 'Verified Buyer'}</span>
-                                                <span className="text-emerald-700">Verified Buyer ✓</span>
+                                                <span className="text-brand-600">Verified Buyer ✓</span>
                                             </div>
                                             <p className="text-slate-600 text-[11px] leading-relaxed">
                                                 "{rev.comment || rev.review || rev.text || rev.content || 'Exceptional quality and fast delivery!'}"
@@ -3055,7 +3061,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                 <ul className="text-xs text-slate-700 space-y-1.5 mb-4 font-medium">
                                     {packageBullets.map((bullet, bIdx) => (
                                         <li key={bIdx} className="flex items-center gap-2">
-                                            <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                                            <CheckCircle2 size={14} className="text-brand-500 shrink-0" />
                                             <span>{bullet}</span>
                                         </li>
                                     ))}
@@ -3073,12 +3079,12 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                         {activeStoryHighlight === 'deals' && (
                             <div>
                                 <div className="flex items-center gap-2 mb-3">
-                                    <div className="size-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                    <div className="size-10 rounded-2xl bg-brand-50 text-brand-500 flex items-center justify-center">
                                         <Ticket size={20} />
                                     </div>
                                     <div>
                                         <h3 className="font-extrabold text-slate-950 text-base">Today's Creator Deals</h3>
-                                        <p className="text-[11px] font-bold text-emerald-700">Tap Any Coupon To Auto-Apply</p>
+                                        <p className="text-[11px] font-bold text-brand-600">Tap Any Coupon To Auto-Apply</p>
                                     </div>
                                 </div>
                                 <div className="space-y-2 my-3">
@@ -3089,7 +3095,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                     ].map(c => (
                                         <div key={c.code} className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
                                             <div>
-                                                <p className="font-mono font-black text-xs text-emerald-800">{c.code}</p>
+                                                <p className="font-mono font-black text-xs text-brand-700">{c.code}</p>
                                                 <p className="text-[11px] font-bold text-slate-800">{c.label}</p>
                                                 <p className="text-[10px] text-slate-400">{c.desc}</p>
                                             </div>
@@ -3108,7 +3114,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                     toast.success(`Coupon "${c.code}" applied! ${c.discount}% OFF activated 🎉`);
                                                     setActiveStoryHighlight(null);
                                                 }}
-                                                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs shrink-0 transition cursor-pointer"
+                                                className="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-95 text-white font-bold text-xs shrink-0 transition cursor-pointer"
                                             >
                                                 Apply
                                             </button>
@@ -3190,19 +3196,19 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                 <div className="space-y-2 text-xs my-3 text-slate-700 font-medium">
                                     <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                                         <div className="flex items-start gap-2">
-                                            <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                                            <CheckCircle2 size={15} className="text-brand-500 shrink-0 mt-0.5" />
                                             <span><strong>100% Quality Inspected:</strong> Rigorously factory bench-tested prior to courier dispatch.</span>
                                         </div>
                                         <div className="flex items-start gap-2">
-                                            <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                                            <CheckCircle2 size={15} className="text-brand-500 shrink-0 mt-0.5" />
                                             <span><strong>Durable Construction:</strong> Non-toxic, high-density impact-resistant reinforced polymer build.</span>
                                         </div>
                                         <div className="flex items-start gap-2">
-                                            <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                                            <CheckCircle2 size={15} className="text-brand-500 shrink-0 mt-0.5" />
                                             <span><strong>30-Day Money Back Guarantee:</strong> Full replacement or refund warranty if any defect is detected.</span>
                                         </div>
                                         <div className="flex items-start gap-2">
-                                            <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                                            <CheckCircle2 size={15} className="text-brand-500 shrink-0 mt-0.5" />
                                             <span><strong>Insured Courier Shipping:</strong> Shock-resistant tamper-evident sealed box delivery.</span>
                                         </div>
                                     </div>
@@ -3352,7 +3358,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                     <span className="text-xs text-slate-400 line-through font-semibold">
                                                         ${rawBundleTotal.toFixed(2)}
                                                     </span>
-                                                    <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                                                    <span className="text-xs font-bold text-brand-700 bg-brand-100 px-2 py-0.5 rounded-full">
                                                         {stanAppliedCoupon.label}
                                                     </span>
                                                 </>
@@ -3362,7 +3368,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                 </span>
                                             ))}
                                         </div>
-                                        <span className="text-xs font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                        <span className="text-xs font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-brand-200">
                                             <span>📦</span> Order in {shippingCutoff} for Same-Day
                                         </span>
                                     </div>
@@ -3421,12 +3427,12 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                             className={`p-2.5 rounded-xl border text-left transition relative cursor-pointer ${isSelected ? 'border-slate-900 bg-slate-900 text-white shadow-md' : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'}`}
                                                         >
                                                             {b.badge && (
-                                                                <span className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full block mb-1 truncate ${isSelected ? 'bg-emerald-400 text-slate-950' : 'bg-emerald-600 text-white'}`}>
+                                                                <span className={`text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full block mb-1 truncate ${isSelected ? 'bg-brand-yellow text-slate-950' : 'bg-brand-500 text-white'}`}>
                                                                     {b.badge}
                                                                 </span>
                                                             )}
                                                             <div className="text-xs font-black">{b.qty}x Unit{b.qty > 1 ? 's' : ''}</div>
-                                                            <div className={`text-[11px] font-bold ${isSelected ? 'text-emerald-300' : 'text-emerald-700'}`}>
+                                                            <div className={`text-[11px] font-bold ${isSelected ? 'text-brand-300' : 'text-brand-600'}`}>
                                                                 ${bPrice.toFixed(2)}
                                                             </div>
                                                         </button>
@@ -3446,11 +3452,11 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                             }}
                                             className="w-full py-3 rounded-2xl font-black text-xs sm:text-sm tracking-wider uppercase transition active:scale-98 shadow-md flex items-center justify-center gap-1.5 cursor-pointer"
                                             style={{ 
-                                                backgroundColor: resolveCtaTheme(creator.themeColor || '#ef4444', false).backgroundColor, 
-                                                color: resolveCtaTheme(creator.themeColor || '#ef4444', false).color 
+                                                backgroundColor: resolveCtaTheme(creator.themeColor || '#CE3A87', false).backgroundColor, 
+                                                color: resolveCtaTheme(creator.themeColor || '#CE3A87', false).color 
                                             }}
                                         >
-                                            <Zap size={15} className={resolveCtaTheme(creator.themeColor || '#ef4444', false).fillClass} style={{ fill: resolveCtaTheme(creator.themeColor || '#ef4444', false).color }} />
+                                            <Zap size={15} className={resolveCtaTheme(creator.themeColor || '#CE3A87', false).fillClass} style={{ fill: resolveCtaTheme(creator.themeColor || '#CE3A87', false).color }} />
                                             <span>BUY NOW WITH INSTANT CHECKOUT</span>
                                         </button>
 

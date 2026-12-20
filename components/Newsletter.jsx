@@ -38,15 +38,15 @@ const Newsletter = () => {
             />
             
             {subscribed ? (
-                <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm px-6 py-4 rounded-2xl my-8 animate-in fade-in">
-                    <CheckCircle2 size={20} className="text-emerald-600 shrink-0" />
+                <div className="flex items-center gap-3 bg-brand-50 border border-brand-200 text-brand-800 text-sm px-6 py-4 rounded-2xl my-8 animate-in fade-in">
+                    <CheckCircle2 size={20} className="text-brand-500 shrink-0" />
                     <div>
                         <p className="font-bold">You are subscribed!</p>
-                        <p className="text-xs text-emerald-700">Your 10% coupon code: <strong className="font-mono bg-white px-1.5 py-0.5 rounded border border-emerald-300">SAVE10</strong></p>
+                        <p className="text-xs text-brand-700">Your 10% coupon code: <strong className="font-mono bg-white px-1.5 py-0.5 rounded border border-brand-300">SAVE10</strong></p>
                     </div>
                 </div>
             ) : (
-                <form onSubmit={handleSubmit} className='flex bg-white text-sm p-1.5 rounded-full w-full max-w-xl my-8 border border-slate-200 shadow-lg shadow-slate-100 focus-within:border-emerald-500 transition-all'>
+                <form onSubmit={handleSubmit} className='flex bg-white text-sm p-1.5 rounded-full w-full max-w-xl my-8 border border-slate-200 shadow-lg shadow-slate-100 focus-within:border-brand-500 transition-all'>
                     <div className="flex items-center pl-4 text-slate-400">
                         <Mail size={18} />
                     </div>
@@ -60,7 +60,7 @@ const Newsletter = () => {
                     />
                     <button 
                         type="submit"
-                        className='font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-3 rounded-full text-xs sm:text-sm hover:scale-102 active:scale-95 transition shadow-sm'
+                        className='font-bold bg-brand-500 hover:bg-brand-600 text-white px-6 py-3 rounded-full text-xs sm:text-sm hover:scale-102 active:scale-95 transition shadow-sm'
                     >
                         Get 10% Off
                     </button>

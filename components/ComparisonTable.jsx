@@ -66,11 +66,11 @@ const ComparisonTable = () => {
                 
                 {/* Section Header */}
                 <div className="text-center max-w-3xl mx-auto">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 border border-emerald-200/60 px-3 py-1 rounded-full">
+                    <span className="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-50 border border-brand-200/60 px-3 py-1 rounded-full">
                         🥊 The Unfair Advantage
                     </span>
                     <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-950 tracking-tight mt-4">
-                        Why Creators & Dropshippers Choose <span className="text-emerald-600">GumShop</span> over Shopify
+                        Why Creators & Dropshippers Choose <span className="text-brand-500">GumShop</span> over Shopify
                     </h2>
                     <p className="mt-3 text-base sm:text-lg text-slate-600">
                         Stop spending $150+/month on Shopify subscriptions and apps before you even make your first sale.
@@ -89,16 +89,16 @@ const ComparisonTable = () => {
                                             🛒 Shopify + Apps
                                         </span>
                                     </th>
-                                    <th className="py-5 px-6 text-sm font-extrabold text-emerald-700 bg-emerald-50/80 w-1/3 border-l border-emerald-200/60">
+                                    <th className="py-5 px-6 text-sm font-extrabold text-brand-600 bg-brand-50/80 w-1/3 border-l border-brand-200/60">
                                         <span className="flex items-center gap-1.5">
-                                            <Zap size={16} className="fill-emerald-600 text-emerald-600" /> GumShop.online
+                                            <Zap size={16} className="fill-brand-500 text-brand-500" /> GumShop.online
                                         </span>
                                     </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 text-sm">
                                 {comparisonRows.map((row, idx) => (
-                                    <tr key={idx} className={row.highlight ? "bg-emerald-50/20" : "hover:bg-slate-50/50 transition"}>
+                                    <tr key={idx} className={row.highlight ? "bg-brand-50/20" : "hover:bg-slate-50/50 transition"}>
                                         <td className="py-4 px-6 font-medium text-slate-800">
                                             {row.feature}
                                         </td>
@@ -108,9 +108,9 @@ const ComparisonTable = () => {
                                                 {row.shopify}
                                             </span>
                                         </td>
-                                        <td className="py-4 px-6 font-bold text-emerald-700 bg-emerald-50/40 border-l border-emerald-200/60">
+                                        <td className="py-4 px-6 font-bold text-brand-600 bg-brand-50/40 border-l border-brand-200/60">
                                             <span className="inline-flex items-center gap-1.5">
-                                                <Check size={16} className="text-emerald-600 stroke-[3] shrink-0" />
+                                                <Check size={16} className="text-brand-500 stroke-[3] shrink-0" />
                                                 {row.gumshop}
                                             </span>
                                         </td>
@@ -125,7 +125,7 @@ const ComparisonTable = () => {
                 <div className="mt-12 text-center">
                     <Link 
                         href="/store/import"
-                        className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-base shadow-lg shadow-emerald-600/30 transition-all hover:scale-105"
+                        className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-brand-500 hover:bg-brand-600 active:scale-98 text-white font-bold text-base shadow-lg shadow-brand-500/30 transition-all hover:scale-105"
                     >
                         <Zap size={18} className="fill-white" />
                         <span>Launch Your Store in 60s for $0</span>

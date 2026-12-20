@@ -175,7 +175,7 @@ export default function RootLayout({ children }) {
                 <link rel="alternate icon" href="/favicon.ico" />
                 <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
                 <link rel="manifest" href="/manifest.json" />
-                <meta name="theme-color" content="#10b981" />
+                <meta name="theme-color" content="#ce3a87" />
                 <meta name="google-site-verification" content="eeoD4y3J6f3mk3SUHhVu1SAyEh5n3B8GRVbxvJc0dWc" />
                 <meta name="apple-mobile-web-app-capable" content="yes" />
                 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -214,7 +214,7 @@ export default function RootLayout({ children }) {
                 {/* Gumroad In-Page Iframe Overlay Script */}
                 <Script src="https://gumroad.com/js/gumroad.js" strategy="afterInteractive" />
             </head>
-            <body className="antialiased bg-slate-50 text-slate-900 selection:bg-emerald-500 selection:text-white">
+            <body className="antialiased bg-slate-50 text-slate-900 selection:bg-brand-500 selection:text-white">
                 <StoreProvider>
                     <AuthProvider>
                         <CartSync />

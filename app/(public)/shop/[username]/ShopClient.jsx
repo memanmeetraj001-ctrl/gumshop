@@ -196,16 +196,16 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
         <div className="min-h-screen bg-slate-50 flex flex-col">
             {/* ⚡ Sticky Flash Sale Announcement Bar */}
             {storeInfo?.urgencyEnabled !== false && (
-                <div className="bg-slate-900 text-white py-2 px-3 sm:px-4 text-xs font-medium border-b border-slate-800">
+                <div className="bg-brand-500 text-white py-2 px-3 sm:px-4 text-xs font-medium border-b border-brand-600">
                     <div className="max-w-7xl mx-auto w-full flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
                         <div className="flex items-center gap-2 text-xs">
-                            <span className="flex items-center gap-1.5 text-amber-400 font-extrabold uppercase tracking-wider text-[11px] sm:text-xs">
-                                <Zap size={14} className="fill-amber-400 text-amber-400 animate-pulse" />
+                            <span className="flex items-center gap-1.5 text-brand-yellow font-extrabold uppercase tracking-wider text-[11px] sm:text-xs">
+                                <Zap size={14} className="fill-brand-yellow text-brand-yellow animate-pulse" />
                                 <span>FLASH SALE: 20% OFF STOREWIDE</span>
                             </span>
-                            <span className="text-slate-500 hidden md:inline">•</span>
-                            <span className="text-slate-300 font-medium text-[11px] sm:text-xs">
-                                Ends in <strong className="font-mono text-white tracking-widest bg-slate-800/90 px-2 py-0.5 rounded-md border border-slate-700/80">{flashCountdown.hours}:{flashCountdown.minutes}:{flashCountdown.seconds}</strong>
+                            <span className="text-white/50 hidden md:inline">•</span>
+                            <span className="text-white font-medium text-[11px] sm:text-xs">
+                                Ends in <strong className="font-mono text-white tracking-widest bg-brand-700/80 px-2 py-0.5 rounded-md border border-white/20">{flashCountdown.hours}:{flashCountdown.minutes}:{flashCountdown.seconds}</strong>
                             </span>
                         </div>
                         
@@ -215,8 +215,8 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
                                 onClick={handleApplyFlashCoupon}
                                 className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider transition active:scale-95 cursor-pointer flex items-center gap-1.5 shadow-sm ${
                                     isCouponApplied 
-                                        ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400' 
-                                        : 'bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950'
+                                        ? 'bg-white text-brand-600 hover:bg-brand-50' 
+                                        : 'bg-brand-yellow hover:bg-yellow-300 text-slate-950'
                                 }`}
                             >
                                 {isCouponApplied ? (
@@ -253,8 +253,8 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
                                     }}
                                     className={`px-4 py-2 rounded-full text-xs font-bold transition whitespace-nowrap cursor-pointer ${
                                         activeCategory === cat
-                                            ? 'bg-slate-900 text-white shadow-sm'
-                                             : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                                            ? 'bg-brand-500 text-white shadow-sm shadow-brand-500/20'
+                                             : 'bg-white border border-slate-200 text-slate-600 hover:bg-brand-50 hover:text-brand-600'
                                     }`}
                                 >
                                     {cat}

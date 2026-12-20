@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
                 {/* Back to Shop */}
                 <Link
                     href={backUrl}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-emerald-700 transition mb-6"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-brand-600 transition mb-6"
                 >
                     <ArrowLeft size={14} />
                     <span>{backText}</span>
@@ -47,11 +47,11 @@ export default function PrivacyPolicyPage() {
                 <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-12 shadow-sm">
                     {/* Header */}
                     <div className="flex items-center gap-3 pb-6 border-b border-slate-100">
-                        <div className="size-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <div className="size-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
                             <ShieldCheck size={24} />
                         </div>
                         <div>
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full">
                                 {storeName ? `${storeName} • Legal & Trust` : 'Legal & Trust'}
                             </span>
                             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
@@ -67,7 +67,7 @@ export default function PrivacyPolicyPage() {
                     <div className="mt-8 space-y-8 text-sm text-slate-600 leading-relaxed">
                         <section>
                             <h2 className="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
-                                <Lock size={16} className="text-emerald-600" />
+                                <Lock size={16} className="text-brand-500" />
                                 <span>1. Overview & Commitment to Your Privacy</span>
                             </h2>
                             <p>
@@ -77,7 +77,7 @@ export default function PrivacyPolicyPage() {
 
                         <section>
                             <h2 className="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
-                                <Eye size={16} className="text-emerald-600" />
+                                <Eye size={16} className="text-brand-500" />
                                 <span>2. Information We Collect</span>
                             </h2>
                             <ul className="list-disc list-inside space-y-1.5 pl-2">
@@ -89,7 +89,7 @@ export default function PrivacyPolicyPage() {
 
                         <section>
                             <h2 className="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
-                                <FileText size={16} className="text-emerald-600" />
+                                <FileText size={16} className="text-brand-500" />
                                 <span>3. How We Use Your Data</span>
                             </h2>
                             <p>We process customer data solely for authentic e-commerce operations:</p>
@@ -124,12 +124,12 @@ export default function PrivacyPolicyPage() {
 
                         <section className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                             <h3 className="font-bold text-slate-900 flex items-center gap-2">
-                                <Mail size={16} className="text-emerald-600" />
+                                <Mail size={16} className="text-brand-500" />
                                 <span>Questions or Data Requests?</span>
                             </h3>
                             <p className="text-xs text-slate-500 mt-1">
                                 For inquiries or to request deletion of your order records, please email our Data Protection team at{' '}
-                                <a href="mailto:privacy@gumshop.online" className="text-emerald-700 font-bold hover:underline">
+                                <a href="mailto:privacy@gumshop.online" className="text-brand-600 font-bold hover:underline">
                                     privacy@gumshop.online
                                 </a>.
                             </p>

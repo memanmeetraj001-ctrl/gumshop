@@ -69,7 +69,7 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
                     ))}
                 </div>
                 <textarea
-                    className='w-full p-3 border border-slate-200 rounded-2xl mb-4 text-xs outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition'
+                    className='w-full p-3 border border-slate-200 rounded-2xl mb-4 text-xs outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition'
                     placeholder='Write a short review about the product quality, shipping speed, etc.'
                     rows='4'
                     value={review}
@@ -78,7 +78,7 @@ const RatingModal = ({ ratingModal, setRatingModal }) => {
                 <button 
                     onClick={handleSubmit} 
                     disabled={isSubmitting}
-                    className='w-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-xs py-3 rounded-xl shadow-md shadow-emerald-600/20 transition disabled:opacity-50'
+                    className='w-full bg-brand-500 hover:bg-brand-600 active:scale-98 text-white font-bold text-xs py-3 rounded-xl shadow-md shadow-brand-500/20 transition disabled:opacity-50'
                 >
                     {isSubmitting ? 'Submitting Review...' : 'Submit Verified Rating'}
                 </button>

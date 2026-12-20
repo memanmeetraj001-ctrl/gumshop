@@ -145,7 +145,7 @@ export default function Cart() {
             <p className="text-sm text-slate-500 mt-2 max-w-sm">Discover trending digital and physical products with instant 1-click checkout.</p>
             <Link 
                 href="/#catalog" 
-                className="mt-6 px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition shadow-sm"
+                className="mt-6 px-6 py-2.5 rounded-full bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs transition shadow-sm"
             >
                 Browse Trending Products
             </Link>

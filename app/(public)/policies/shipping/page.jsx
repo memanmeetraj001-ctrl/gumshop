@@ -37,7 +37,7 @@ export default function ShippingPolicyPage() {
             <div className="max-w-4xl mx-auto">
                 <Link
                     href={backUrl}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-emerald-700 transition mb-6"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-brand-600 transition mb-6"
                 >
                     <ArrowLeft size={14} />
                     <span>{backText}</span>
@@ -46,11 +46,11 @@ export default function ShippingPolicyPage() {
                 <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-12 shadow-sm">
                     {/* Header */}
                     <div className="flex items-center gap-3 pb-6 border-b border-slate-100">
-                        <div className="size-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <div className="size-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
                             <Truck size={24} />
                         </div>
                         <div>
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full">
                                 {storeName ? `${storeName} • Delivery Information` : 'Delivery Information'}
                             </span>
                             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
@@ -66,17 +66,17 @@ export default function ShippingPolicyPage() {
                     <div className="mt-8 space-y-8 text-sm text-slate-600 leading-relaxed">
                         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                                <Clock size={20} className="text-emerald-600 mb-2" />
+                                <Clock size={20} className="text-brand-500 mb-2" />
                                 <h3 className="font-bold text-slate-900 text-xs">24–48 Hour Processing</h3>
                                 <p className="text-[11px] text-slate-500 mt-1">Orders are packed and dispatched swiftly within 1–2 business days.</p>
                             </div>
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                                <Globe size={20} className="text-emerald-600 mb-2" />
+                                <Globe size={20} className="text-brand-500 mb-2" />
                                 <h3 className="font-bold text-slate-900 text-xs">Worldwide Coverage</h3>
                                 <p className="text-[11px] text-slate-500 mt-1">Direct air delivery to USA, Canada, UK, Europe, Australia, and 120+ countries.</p>
                             </div>
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                                <Package size={20} className="text-emerald-600 mb-2" />
+                                <Package size={20} className="text-brand-500 mb-2" />
                                 <h3 className="font-bold text-slate-900 text-xs">Tracked Shipments</h3>
                                 <p className="text-[11px] text-slate-500 mt-1">Every package includes a live postal tracking number with step-by-step milestones.</p>
                             </div>
@@ -130,7 +130,7 @@ export default function ShippingPolicyPage() {
                             </p>
                             <Link
                                 href="/track"
-                                className="inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition"
+                                className="inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-md transition"
                             >
                                 <Package size={14} />
                                 <span>Go to Order Tracking Portal →</span>

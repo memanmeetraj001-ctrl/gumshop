@@ -140,7 +140,7 @@ function TrackOrderContent() {
                         <ArrowLeft size={16} />
                         <span>Return to Storefront</span>
                     </Link>
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-brand-600 bg-brand-50 px-3 py-1 rounded-full border border-brand-200">
                         Live Tracking Portal
                     </span>
                 </div>
@@ -165,13 +165,13 @@ function TrackOrderContent() {
                                 placeholder="e.g. GS-849201 or ord_1042"
                                 value={orderNumber}
                                 onChange={(e) => setOrderNumber(e.target.value)}
-                                className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-medium text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition"
+                                className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-medium text-slate-800 outline-none focus:border-brand-500 focus:bg-white transition"
                             />
                         </div>
                         <button
                             type="submit"
                             disabled={loading || !orderNumber.trim()}
-                            className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-2xl shadow-md shadow-emerald-600/20 transition disabled:opacity-50 whitespace-nowrap"
+                            className="px-6 py-3 bg-brand-500 hover:bg-brand-500 text-white font-extrabold text-xs rounded-2xl shadow-md shadow-brand-500/20 transition disabled:opacity-50 whitespace-nowrap"
                         >
                             {loading ? 'Locating...' : 'Track Order'}
                         </button>
@@ -187,7 +187,7 @@ function TrackOrderContent() {
                             <div>
                                 <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
                                     orderInfo.status === 'delivered' 
-                                        ? 'text-emerald-700 bg-emerald-50'
+                                        ? 'text-brand-600 bg-brand-50'
                                         : orderInfo.status === 'shipped'
                                             ? 'text-blue-700 bg-blue-50'
                                             : 'text-amber-700 bg-amber-50'
@@ -219,15 +219,15 @@ function TrackOrderContent() {
                         </div>
 
                         {/* Estimated Delivery Banner */}
-                        <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200/80 flex items-center justify-between">
+                        <div className="p-4 rounded-2xl bg-gradient-to-r from-brand-50 to-brand-50 border border-brand-200/80 flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                                <Clock size={20} className="text-emerald-600" />
+                                <Clock size={20} className="text-brand-500" />
                                 <div>
-                                    <div className="text-[11px] font-semibold text-emerald-900">Delivery Status / ETA</div>
-                                    <div className="text-sm font-extrabold text-emerald-950">{orderInfo.estimatedDelivery}</div>
+                                    <div className="text-[11px] font-semibold text-brand-800">Delivery Status / ETA</div>
+                                    <div className="text-sm font-extrabold text-brand-900">{orderInfo.estimatedDelivery}</div>
                                 </div>
                             </div>
-                            <span className="text-xs font-bold text-emerald-700 bg-white/80 px-3 py-1 rounded-full shadow-2xs">
+                            <span className="text-xs font-bold text-brand-600 bg-white/80 px-3 py-1 rounded-full shadow-2xs">
                                 {orderInfo.status === 'delivered' ? 'Completed' : 'Tracked Order'}
                             </span>
                         </div>
@@ -241,7 +241,7 @@ function TrackOrderContent() {
                             <div className="space-y-4">
                                 {(orderInfo.checkpoints || []).map((cp, idx) => (
                                     <div key={idx} className="flex items-start gap-3">
-                                        <div className="size-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-xs">
+                                        <div className="size-6 rounded-full bg-brand-500 text-white flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-xs">
                                             ✓
                                         </div>
                                         <div className="flex-1 pb-3 border-b border-slate-100 last:border-0">
@@ -301,7 +301,7 @@ export default function TrackOrderPage() {
     return (
         <Suspense fallback={
             <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-                <div className="size-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+                <div className="size-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
             </div>
         }>
             <TrackOrderContent />

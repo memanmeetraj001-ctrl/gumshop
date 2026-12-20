@@ -297,7 +297,7 @@ export default function ProductQuickView({ product, isOpen, onClose, onOpenCart 
                                 type="button"
                                 onClick={handleBuyNow}
                                 disabled={isCheckingOut}
-                                className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-xs rounded-xl shadow-xs flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer"
+                                className="w-full py-3 bg-brand-500 hover:bg-brand-600 active:scale-98 text-white font-bold text-xs rounded-xl shadow-xs flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer"
                             >
                                 <Zap size={15} className="fill-white" />
                                 <span>{isCheckingOut ? 'Loading Secure Checkout...' : 'Buy Now'}</span>

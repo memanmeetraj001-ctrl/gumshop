@@ -16,19 +16,19 @@ export default function Footer() {
     };
 
     return (
-        <footer className="bg-slate-950 text-slate-400 border-t border-slate-900 pt-14 pb-10 text-xs">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <footer className="bg-brand-500 text-white border-t border-brand-600 text-xs">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10">
                 
                 {/* Newsletter Box */}
-                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-10 mb-14 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="bg-black/15 border border-white/20 rounded-3xl p-6 sm:p-8 mb-12 flex flex-col md:flex-row items-center justify-between gap-6">
                     <div className="max-w-md text-center md:text-left">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-950 bg-brand-yellow px-3 py-1 rounded-full">
                             VIP Club Perks
                         </span>
-                        <h3 className="text-xl sm:text-2xl font-black text-white mt-2">
+                        <h3 className="text-xl sm:text-2xl font-black text-white mt-2.5">
                             Unlock 15% Off Your First Order
                         </h3>
-                        <p className="text-xs text-slate-400 mt-1">
+                        <p className="text-xs text-white/90 mt-1">
                             Get early access to flash deals, new viral product releases, and private discount codes.
                         </p>
                     </div>
@@ -40,11 +40,11 @@ export default function Footer() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
-                            className="px-4 py-3 bg-slate-800 border border-slate-700 rounded-2xl text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-500 transition w-full sm:w-72"
+                            className="px-4 py-3 bg-white border border-white/30 rounded-xl text-xs text-slate-900 placeholder-slate-400 outline-none focus:ring-2 focus:ring-brand-yellow transition w-full sm:w-72"
                         />
                         <button
                             type="submit"
-                            className="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 active:scale-98 text-slate-950 font-black text-xs rounded-2xl shadow-md shadow-emerald-500/20 flex items-center justify-center gap-1.5 transition whitespace-nowrap"
+                            className="px-6 py-3 bg-slate-950 hover:bg-slate-800 active:scale-98 text-white font-black text-xs rounded-xl shadow-md flex items-center justify-center gap-1.5 transition whitespace-nowrap"
                         >
                             <span>Claim 15% Off</span>
                             <ArrowRight size={14} />
@@ -53,57 +53,55 @@ export default function Footer() {
                 </div>
 
                 {/* Main Footer Links Columns */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                     
                     {/* Brand Column */}
                     <div className="col-span-2 md:col-span-1">
-                        <Link prefetch={false} href="/" className="flex items-center gap-2 mb-3">
-                            <div className="size-8 bg-emerald-500 rounded-xl flex items-center justify-center text-slate-950">
-                                <Zap size={16} className="fill-slate-950" />
-                            </div>
-                            <span className="text-base font-black text-white tracking-tight">
-                                GUM<span className="text-emerald-400">SHOP</span>
+                        <Link prefetch={false} href="/" className="inline-flex items-center gap-2.5 mb-3">
+                            <img src="/rubber-couch-logo.png" alt="Rubber Couch" className="size-9 rounded-full object-cover bg-brand-yellow border-2 border-white shadow-xs" />
+                            <span className="text-base font-black text-white tracking-tight uppercase">
+                                Rubber <span className="text-brand-yellow">Couch</span>
                             </span>
                         </Link>
-                        <p className="text-slate-400 text-xs leading-relaxed max-w-xs">
-                            Curated high-converting viral gadgets, sound aesthetics, and modern lifestyle tech delivered with express worldwide shipping.
+                        <p className="text-white/90 text-xs leading-relaxed max-w-xs">
+                            Gel Ball Blasters, viral toys &amp; lifestyle essentials delivered with fast, tracked worldwide shipping and 30-day buyer protection.
                         </p>
                     </div>
 
-                    {/* Shop Links */}
+                    {/* Quick Links */}
                     <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">Shop Collections</h4>
-                        <ul className="space-y-2">
-                            <li><Link prefetch={false} href="/#catalog" className="hover:text-emerald-400 transition">All Products</Link></li>
-                            <li><Link prefetch={false} href="/#special-deals" className="hover:text-emerald-400 transition text-rose-400 font-bold">🔥 Special Deals</Link></li>
-                            <li><Link prefetch={false} href="/shop" className="hover:text-emerald-400 transition">Trending Collections</Link></li>
-                            <li><Link prefetch={false} href="/track" className="hover:text-emerald-400 transition">Track Your Order</Link></li>
+                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-3">Quick Links</h4>
+                        <ul className="space-y-2 text-white/90">
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/#catalog" className="hover:text-brand-yellow transition">All Products</Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/#special-deals" className="hover:text-brand-yellow transition font-bold">🔥 Special Deals</Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/shop" className="hover:text-brand-yellow transition">Trending Collections</Link></li>
+                            <li><Link prefetch={false} href="/track" className="hover:text-brand-yellow transition">Track Your Order</Link></li>
                         </ul>
                     </div>
 
                     {/* Customer Care */}
                     <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">Customer Care</h4>
-                        <ul className="space-y-2">
-                            <li><Link prefetch={false} href="/track" className="hover:text-emerald-400 transition flex items-center gap-1"><span>📦 Track Package</span></Link></li>
-                            <li><Link prefetch={false} href="/contact" className="hover:text-emerald-400 transition">Contact & Support Desk</Link></li>
-                            <li><Link prefetch={false} href="/policies/shipping" className="hover:text-emerald-400 transition">Shipping Policy</Link></li>
-                            <li><Link prefetch={false} href="/policies/refund" className="hover:text-emerald-400 transition">Refund & Return Policy</Link></li>
-                            <li><Link prefetch={false} href="/cart" className="hover:text-emerald-400 transition">Shopping Cart</Link></li>
+                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-3">Customer Care</h4>
+                        <ul className="space-y-2 text-white/90">
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/track" className="hover:text-brand-yellow transition flex items-center gap-1"><span>📦 Track Package</span></Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/contact" className="hover:text-brand-yellow transition">Contact &amp; Support Desk</Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/shipping" className="hover:text-brand-yellow transition">Shipping Policy</Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/refund" className="hover:text-brand-yellow transition">Refund &amp; Return Policy</Link></li>
+                            <li><Link prefetch={false} href="/cart" className="hover:text-brand-yellow transition">Shopping Cart</Link></li>
                         </ul>
                     </div>
 
-                    {/* Trust & Legal */}
+                    {/* Info & Policies */}
                     <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-3">Trust & Legal</h4>
-                        <ul className="space-y-2">
-                            <li><Link prefetch={false} href="/policies/privacy" className="hover:text-emerald-400 transition flex items-center gap-1.5"><ShieldCheck size={13} className="text-emerald-400" /><span>Privacy Policy</span></Link></li>
-                            <li><Link prefetch={false} href="/policies/terms" className="hover:text-emerald-400 transition flex items-center gap-1.5"><Lock size={13} className="text-emerald-400" /><span>Terms of Service</span></Link></li>
-                            <li><Link prefetch={false} href="/policies/refund" className="hover:text-emerald-400 transition">30-Day Money Back</Link></li>
-                            <li><Link prefetch={false} href="/policies/shipping" className="hover:text-emerald-400 transition flex items-center gap-1.5"><Truck size={13} className="text-emerald-400" /><span>Worldwide Delivery</span></Link></li>
-                            <li className="pt-2">
+                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-3">Info</h4>
+                        <ul className="space-y-2 text-white/90">
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/privacy" className="hover:text-brand-yellow transition flex items-center gap-1.5"><ShieldCheck size={13} className="text-brand-yellow" /><span>Privacy Policy</span></Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/terms" className="hover:text-brand-yellow transition flex items-center gap-1.5"><Lock size={13} className="text-brand-yellow" /><span>Terms of Service</span></Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/refund" className="hover:text-brand-yellow transition">30-Day Money Back</Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/shipping" className="hover:text-brand-yellow transition flex items-center gap-1.5"><Truck size={13} className="text-brand-yellow" /><span>Worldwide Delivery</span></Link></li>
+                            <li className="pt-1">
                                 <Link prefetch={false} href="/login" 
-                                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-emerald-400 transition"
+                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-white/85 hover:text-brand-yellow transition"
                                 >
                                     <Store size={12} />
                                     <span>Store Owner HQ</span>
@@ -113,29 +111,29 @@ export default function Footer() {
                     </div>
 
                 </div>
+            </div>
 
-                {/* Bottom Bar with Policy Links */}
-                <div className="pt-8 border-t border-slate-900 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
-                    <p>© {new Date().getFullYear()} GumShop Super Store. All rights reserved.</p>
-                    
-                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-400">
-                        <Link prefetch={false} href="/policies/privacy" className="hover:text-emerald-400 transition">Privacy Policy</Link>
-                        <span>•</span>
-                        <Link prefetch={false} href="/policies/terms" className="hover:text-emerald-400 transition">Terms of Service</Link>
-                        <span>•</span>
-                        <Link prefetch={false} href="/policies/refund" className="hover:text-emerald-400 transition">Refund Policy</Link>
-                        <span>•</span>
-                        <Link prefetch={false} href="/policies/shipping" className="hover:text-emerald-400 transition">Shipping Policy</Link>
-                        <span>•</span>
-                        <Link prefetch={false} href="/contact" className="hover:text-emerald-400 transition">Contact Us</Link>
+            {/* Bottom Solid Black Copyright & Payment Bar */}
+            <div className="bg-black text-neutral-400 py-5 px-4 sm:px-6 lg:px-8 border-t border-white/10">
+                <div className="max-w-7xl mx-auto flex flex-col items-center gap-3 text-[11px]">
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                        {['VISA', 'stripe', 'MasterCard', 'AMEX', 'G Pay', 'Maestro'].map((badge) => (
+                            <span key={badge} className="px-2.5 py-1 rounded bg-neutral-800 text-neutral-300 font-bold text-[10px] tracking-wide">
+                                {badge}
+                            </span>
+                        ))}
                     </div>
-
-                    <div className="flex items-center gap-1">
-                        <span>Engineered with</span>
-                        <Heart size={12} className="text-rose-500 fill-rose-500" />
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-neutral-400 uppercase text-[10px] font-semibold tracking-wider">
+                        <Link prefetch={false} href="/policies/privacy" className="hover:text-white transition">Privacy Policy</Link>
+                        <Link prefetch={false} href="/policies/terms" className="hover:text-white transition">Terms of Service</Link>
+                        <Link prefetch={false} href="/policies/refund" className="hover:text-white transition">Refund Policy</Link>
+                        <Link prefetch={false} href="/policies/shipping" className="hover:text-white transition">Shipping Info</Link>
+                        <Link prefetch={false} href="/contact" className="hover:text-white transition">Contact Us</Link>
                     </div>
+                    <p className="text-neutral-500">
+                        Copyright {new Date().getFullYear()} © <strong className="text-neutral-200">Rubber Couch Toys Official Store</strong> · GumShop.online
+                    </p>
                 </div>
-
             </div>
         </footer>
     );

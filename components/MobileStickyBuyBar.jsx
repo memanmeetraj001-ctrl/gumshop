@@ -12,7 +12,7 @@ export default function MobileStickyBuyBar({
     product,
     selectedBundle = null,
     onBuyNow,
-    themeColor = '#10B981'
+    themeColor = '#CE3A87'
 }) {
     const [isVisible, setIsVisible] = useState(false);
 
@@ -45,7 +45,7 @@ export default function MobileStickyBuyBar({
     const bundleLabel = selectedBundle?.label || `${selectedBundle?.qty || 1} Item`;
 
     // Contrast calculation for Buy Now button text
-    const rawColor = (themeColor && typeof themeColor === 'string' && themeColor.trim()) ? themeColor.trim() : '#10B981';
+    const rawColor = (themeColor && typeof themeColor === 'string' && themeColor.trim()) ? themeColor.trim() : '#CE3A87';
     let hex = rawColor.replace('#', '');
     if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
     const r = parseInt(hex.substring(0, 2), 16) || 0;
@@ -81,7 +81,7 @@ export default function MobileStickyBuyBar({
                     <div className="min-w-0">
                         <h4 className="text-xs font-semibold text-gray-900 truncate">{title}</h4>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-sm font-bold text-emerald-600">
+                            <span className="text-sm font-bold text-brand-500">
                                 ${price.toFixed(2)}
                             </span>
                             {compareAtPrice > price && (
@@ -90,7 +90,7 @@ export default function MobileStickyBuyBar({
                                 </span>
                             )}
                             {selectedBundle && (
-                                <span className="text-[10px] bg-emerald-50 text-emerald-700 font-medium px-1.5 py-0.5 rounded">
+                                <span className="text-[10px] bg-brand-50 text-brand-600 font-medium px-1.5 py-0.5 rounded">
                                     {bundleLabel}
                                 </span>
                             )}

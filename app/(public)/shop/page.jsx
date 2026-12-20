@@ -139,7 +139,7 @@ function ShopCatalogContent() {
             <div className="bg-white border-b border-slate-200/80 py-4 px-4 sm:px-6 lg:px-8">
                 <div className="max-w-7xl mx-auto flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                        <Link href="/" className="hover:text-emerald-600 transition flex items-center gap-1">
+                        <Link href="/" className="hover:text-brand-500 transition flex items-center gap-1">
                             <ArrowLeft size={14} />
                             <span>Home</span>
                         </Link>
@@ -148,7 +148,7 @@ function ShopCatalogContent() {
                         {selectedCategory !== 'All' && (
                             <>
                                 <span>/</span>
-                                <span className="text-emerald-600 font-bold">{selectedCategory}</span>
+                                <span className="text-brand-500 font-bold">{selectedCategory}</span>
                             </>
                         )}
                     </div>
@@ -160,17 +160,17 @@ function ShopCatalogContent() {
             </div>
 
             {/* Catalog Header Hero Banner */}
-            <div className="bg-slate-950 text-white py-10 px-4 sm:px-6 lg:px-8 border-b border-slate-900">
+            <div className="bg-gradient-to-br from-brand-50 via-white to-yellow-50 text-slate-900 py-10 px-4 sm:px-6 lg:px-8 border-b border-brand-200">
                 <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div>
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-3">
-                            <Sparkles size={13} />
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-100 border border-brand-300 text-brand-700 text-xs font-bold uppercase tracking-wider mb-3">
+                            <Sparkles size={13} className="text-brand-500" />
                             <span>Official Catalog</span>
                         </div>
-                        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-950">
                             All Handpicked Products
                         </h1>
-                        <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">
+                        <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-xl">
                             Explore viral gear, top-rated audio, smart ambient tech, and lifestyle aesthetics. 
                             Direct manufacturer pricing with 1-click express checkout.
                         </p>
@@ -185,12 +185,12 @@ function ShopCatalogContent() {
                                 placeholder="Search products, brands, tags..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2.5 bg-slate-900 border border-slate-800 rounded-2xl text-xs font-medium text-white placeholder-slate-500 outline-none focus:border-emerald-500 transition"
+                                className="w-full pl-10 pr-4 py-2.5 bg-white border border-brand-200 rounded-2xl text-xs font-medium text-slate-900 placeholder-slate-400 outline-none focus:border-brand-500 shadow-xs transition"
                             />
                             {searchTerm && (
                                 <button 
                                     onClick={() => setSearchTerm('')}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs font-bold"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold"
                                 >
                                     ✕
                                 </button>
@@ -251,7 +251,7 @@ function ShopCatalogContent() {
                                 type="checkbox"
                                 checked={inStockOnly}
                                 onChange={(e) => setInStockOnly(e.target.checked)}
-                                className="rounded text-emerald-600 focus:ring-emerald-500"
+                                className="rounded text-brand-500 focus:ring-brand-500"
                             />
                             <span>In Stock Only</span>
                         </label>
@@ -261,7 +261,7 @@ function ShopCatalogContent() {
                             <select
                                 value={sortBy}
                                 onChange={(e) => setSortBy(e.target.value)}
-                                className="appearance-none bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-1.5 pr-8 text-xs font-bold text-slate-700 outline-none focus:border-emerald-500 cursor-pointer transition"
+                                className="appearance-none bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-1.5 pr-8 text-xs font-bold text-slate-700 outline-none focus:border-brand-500 cursor-pointer transition"
                             >
                                 <option value="featured">Sort: Featured</option>
                                 <option value="price-low">Price: Low to High</option>

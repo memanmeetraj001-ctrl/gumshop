@@ -87,7 +87,7 @@ export async function POST(req) {
             banner: copyBanners ? (sourceStore.banner || '') : '',
             banners: copyBanners ? (Array.isArray(sourceStore.banners) ? [...sourceStore.banners] : []) : [],
             theme: copyTheme ? (sourceStore.theme || 'viral_lander') : 'viral_lander',
-            themeColor: copyTheme ? (sourceStore.themeColor || '#10B981') : '#10B981',
+            themeColor: copyTheme ? (sourceStore.themeColor || '#CE3A87') : '#CE3A87',
             gumroadProductUrl: copyGumroad ? (sourceStore.gumroadProductUrl || '') : '',
             gumroadToken: copyGumroad ? (sourceStore.gumroadToken || '') : '',
             socials: copyBranding ? { ...(sourceStore.socials || {}) } : {},

@@ -61,7 +61,7 @@ export default function ProductShare({ product }) {
                 <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
                     <Share2 className="w-3.5 h-3.5 text-gray-400" /> Share with Friends
                 </span>
-                <span className="text-[11px] text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] text-brand-500 font-medium bg-brand-50 px-2 py-0.5 rounded-full">
                     Viral Share
                 </span>
             </div>
@@ -84,7 +84,7 @@ export default function ProductShare({ product }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Share on WhatsApp"
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/60 rounded-lg transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 border border-brand-200/60 rounded-lg transition-colors"
                 >
                     <MessageCircle className="w-3.5 h-3.5" />
                     WhatsApp
@@ -125,8 +125,8 @@ export default function ProductShare({ product }) {
                 >
                     {copied ? (
                         <>
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            <span className="text-emerald-600 font-semibold">Copied!</span>
+                            <Check className="w-3.5 h-3.5 text-brand-500" />
+                            <span className="text-brand-500 font-semibold">Copied!</span>
                         </>
                     ) : (
                         <>

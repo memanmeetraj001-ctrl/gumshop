@@ -130,7 +130,7 @@ function ThankYouContent() {
                     </Link>
 
                     <div className="flex items-center gap-1 text-[11px] font-bold text-slate-500">
-                        <ShieldCheck size={14} className="text-emerald-600" />
+                        <ShieldCheck size={14} className="text-brand-500" />
                         <span>Gumroad Payment Guarantee</span>
                     </div>
                 </div>
@@ -153,7 +153,7 @@ function ThankYouContent() {
                     <div className="bg-white rounded-3xl border-2 border-black overflow-hidden shadow-2xl animate-in zoom-in-95 space-y-0">
                         {/* Hero Success Badge */}
                         <div className="bg-black text-white p-6 sm:p-8 text-center space-y-3 border-b border-black">
-                            <div className="size-14 rounded-full bg-emerald-500 text-black flex items-center justify-center mx-auto shadow-lg">
+                            <div className="size-14 rounded-full bg-brand-500 text-black flex items-center justify-center mx-auto shadow-lg">
                                 <CheckCircle2 size={32} className="stroke-[2.5]" />
                             </div>
                             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
@@ -177,7 +177,7 @@ function ThankYouContent() {
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                                     <span className="block text-[10px] uppercase font-bold text-slate-400">Payment Status</span>
-                                    <span className="text-xs font-black text-emerald-600">PAID ✓</span>
+                                    <span className="text-xs font-black text-brand-500">PAID ✓</span>
                                 </div>
                                 <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                                     <span className="block text-[10px] uppercase font-bold text-slate-400">Order Status</span>
@@ -229,13 +229,13 @@ function ThankYouContent() {
                             </div>
 
                             {/* Viral Affiliate & Referral Rewards Box (Growth Hacker Engine) */}
-                            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-emerald-500/10 to-amber-500/10 border-2 border-emerald-500/30 space-y-3">
+                            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-brand-500/10 to-amber-500/10 border-2 border-brand-500/30 space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <span className="flex items-center gap-1.5 text-xs font-black text-emerald-950 uppercase tracking-wider">
+                                    <span className="flex items-center gap-1.5 text-xs font-black text-brand-900 uppercase tracking-wider">
                                         <Sparkles size={14} className="text-amber-500 fill-amber-500" />
                                         <span>Refer Friends & Earn 15% Cash</span>
                                     </span>
-                                    <span className="text-[10px] font-black text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
+                                    <span className="text-[10px] font-black text-brand-700 bg-brand-100 px-2 py-0.5 rounded-full border border-brand-300">
                                         Instant Commission
                                     </span>
                                 </div>
@@ -255,7 +255,7 @@ function ThankYouContent() {
                                             navigator.clipboard.writeText(refUrl);
                                             toast.success("Referral link copied!");
                                         }}
-                                        className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-xs active:scale-95 shrink-0"
+                                        className="px-3.5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-xs active:scale-95 shrink-0"
                                     >
                                         <Copy size={13} />
                                         <span>Copy</span>
@@ -266,9 +266,9 @@ function ThankYouContent() {
                                         href={`https://wa.me/?text=${encodeURIComponent(`Check out this store I just bought from! You can get an exclusive discount here: ${origin || 'https://gumshop.online'}/shop/${encodeURIComponent(resolvedStoreSlug || 'store')}?ref=${encodeURIComponent(order?.id || orderIdParam || 'vip')}`)}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex-1 py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-98"
+                                        className="flex-1 py-2 px-3 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-800 text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-98"
                                     >
-                                        <Share2 size={12} className="text-emerald-700" />
+                                        <Share2 size={12} className="text-brand-600" />
                                         <span>Share on WhatsApp</span>
                                     </a>
                                     <a

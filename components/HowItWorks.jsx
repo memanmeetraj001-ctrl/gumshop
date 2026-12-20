@@ -30,7 +30,7 @@ const HowItWorks = () => {
                 
                 {/* Header */}
                 <div className="text-center max-w-3xl mx-auto mb-16">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 border border-emerald-200/60 px-3 py-1 rounded-full">
+                    <span className="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-50 border border-brand-200/60 px-3 py-1 rounded-full">
                         🚀 Zero Learning Curve
                     </span>
                     <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-950 tracking-tight mt-4">
@@ -52,7 +52,7 @@ const HowItWorks = () => {
                                         <span className="text-3xl font-extrabold text-slate-300 font-mono">
                                             {step.num}
                                         </span>
-                                        <div className="size-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                                        <div className="size-10 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center">
                                             <Icon size={20} />
                                         </div>
                                     </div>
@@ -72,7 +72,7 @@ const HowItWorks = () => {
                 <div className="mt-12 text-center">
                     <Link 
                         href="/store/import"
-                        className="inline-flex items-center gap-2 text-emerald-600 hover:text-emerald-700 font-bold text-sm sm:text-base group"
+                        className="inline-flex items-center gap-2 text-brand-500 hover:text-brand-700 font-bold text-sm sm:text-base group"
                     >
                         <span>Try it now — clone your first store in 60s</span>
                         <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />

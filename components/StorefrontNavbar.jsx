@@ -53,11 +53,11 @@ export default function StorefrontNavbar({ store, onOpenCart }) {
                                     </div>
                                 )}
                                 <div className="flex flex-col">
-                                    <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900 group-hover:text-emerald-600 transition">
+                                    <span className="text-base sm:text-lg font-bold tracking-tight text-slate-900 group-hover:text-brand-500 transition">
                                         {store?.name || "Official Store"}
                                     </span>
-                                    <span className="text-[10px] font-medium uppercase tracking-wider text-emerald-600 flex items-center gap-1">
-                                        <span className="size-1.5 rounded-full bg-emerald-500" />
+                                    <span className="text-[10px] font-medium uppercase tracking-wider text-brand-500 flex items-center gap-1">
+                                        <span className="size-1.5 rounded-full bg-brand-500" />
                                         Verified Store
                                     </span>
                                 </div>
@@ -67,18 +67,18 @@ export default function StorefrontNavbar({ store, onOpenCart }) {
 
                     {/* Store Navigation Links */}
                     <nav className="hidden sm:flex items-center gap-6 text-xs sm:text-sm font-medium text-slate-600">
-                        <Link href={`/shop/${storeSlug}`} className="text-slate-900 hover:text-emerald-600 transition">
+                        <Link href={`/shop/${storeSlug}`} className="text-slate-900 hover:text-brand-500 transition">
                             Catalog
                         </Link>
-                        <Link href={`/creator/${storeSlug}`} className="hover:text-emerald-600 transition flex items-center gap-1.5">
+                        <Link href={`/creator/${storeSlug}`} className="hover:text-brand-500 transition flex items-center gap-1.5">
                             <Smartphone size={14} className="text-slate-400" />
                             <span>Link-in-Bio</span>
                         </Link>
-                        <Link href={`/shop/${storeSlug}/track`} className="hover:text-emerald-600 transition flex items-center gap-1.5">
+                        <Link href={`/shop/${storeSlug}/track`} className="hover:text-brand-500 transition flex items-center gap-1.5">
                             <Truck size={14} className="text-slate-400" />
                             <span>Track Order</span>
                         </Link>
-                        <Link href={`/policies/shipping?store=${storeSlug}`} className="hover:text-emerald-600 transition flex items-center gap-1.5">
+                        <Link href={`/policies/shipping?store=${storeSlug}`} className="hover:text-brand-500 transition flex items-center gap-1.5">
                             <ShieldCheck size={14} className="text-slate-400" />
                             <span>Policies</span>
                         </Link>
@@ -90,13 +90,13 @@ export default function StorefrontNavbar({ store, onOpenCart }) {
                             <button 
                                 type="button"
                                 onClick={onOpenCart} 
-                                className="relative flex items-center gap-2 px-3.5 py-2 sm:py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition active:scale-98 cursor-pointer"
+                                className="relative flex items-center gap-2 px-3.5 py-2 sm:py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs sm:text-sm font-semibold shadow-xs transition active:scale-98 cursor-pointer"
                                 aria-label="Open Shopping Cart"
                             >
                                 <ShoppingCart size={15} />
                                 <span className="hidden sm:inline">Cart</span>
                                 {cartCount > 0 && (
-                                    <span className="bg-emerald-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full min-w-4 text-center">
+                                    <span className="bg-brand-yellow text-slate-950 text-[10px] font-black px-1.5 py-0.2 rounded-full min-w-4 text-center">
                                         {cartCount}
                                     </span>
                                 )}
@@ -104,13 +104,13 @@ export default function StorefrontNavbar({ store, onOpenCart }) {
                         ) : (
                             <Link 
                                 href={`/cart`} 
-                                className="relative flex items-center gap-2 px-3.5 py-2 sm:py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition active:scale-98 cursor-pointer"
+                                className="relative flex items-center gap-2 px-3.5 py-2 sm:py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs sm:text-sm font-semibold shadow-xs transition active:scale-98 cursor-pointer"
                                 aria-label="Open Shopping Cart"
                             >
                                 <ShoppingCart size={15} />
                                 <span className="hidden sm:inline">Cart</span>
                                 {cartCount > 0 && (
-                                    <span className="bg-emerald-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full min-w-4 text-center">
+                                    <span className="bg-brand-yellow text-slate-950 text-[10px] font-black px-1.5 py-0.2 rounded-full min-w-4 text-center">
                                         {cartCount}
                                     </span>
                                 )}

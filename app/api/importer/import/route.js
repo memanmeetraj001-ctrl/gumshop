@@ -91,7 +91,7 @@ export async function POST(req) {
                 handle: cleanSlug,
                 avatar: destinationStore.logo || selectedProducts[0]?.image || '',
                 tagline: destinationStore.description || `Official store for ${(destinationStore.name || cleanSlug).trim()}.`,
-                themeColor: destinationStore.themeColor || '#10B981',
+                themeColor: destinationStore.themeColor || '#CE3A87',
                 verified: true
             },
             singleProductStore: Boolean(destinationStore.singleProductStore || selectedProducts.length === 1),
@@ -100,7 +100,7 @@ export async function POST(req) {
             banners: cleanBanners,
             categories: cleanCategories,
             theme: destinationStore.theme || 'viral_lander',
-            themeColor: destinationStore.themeColor || '#10B981',
+            themeColor: destinationStore.themeColor || '#CE3A87',
             status: 'active',
             gumroadProductUrl: destinationStore.gumroadProductUrl || '',
             sourceUrl: destinationStore.sourceUrl || '',

@@ -61,8 +61,8 @@ export default function LoginModal({ onClose }) {
 
                 {/* Header */}
                 <div className="text-center mb-6">
-                    <div className="size-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-                        <Zap size={24} className="fill-emerald-600 text-emerald-600" />
+                    <div className="size-12 rounded-2xl bg-brand-50 text-brand-500 flex items-center justify-center mx-auto mb-3">
+                        <Zap size={24} className="fill-brand-500 text-brand-500" />
                     </div>
                     <h2 className="text-2xl font-black text-slate-900 tracking-tight">
                         {isSignUp ? "Launch Your Store" : "Welcome Back"}
@@ -102,7 +102,7 @@ export default function LoginModal({ onClose }) {
                             placeholder="Full Name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs sm:text-sm outline-none focus:border-emerald-500 focus:bg-white transition"
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs sm:text-sm outline-none focus:border-brand-500 focus:bg-white transition"
                             required
                         />
                     )}
@@ -111,7 +111,7 @@ export default function LoginModal({ onClose }) {
                         placeholder="Email Address"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs sm:text-sm outline-none focus:border-emerald-500 focus:bg-white transition"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs sm:text-sm outline-none focus:border-brand-500 focus:bg-white transition"
                         required
                     />
                     <input
@@ -119,14 +119,14 @@ export default function LoginModal({ onClose }) {
                         placeholder="Password (minimum 6 characters)"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs sm:text-sm outline-none focus:border-emerald-500 focus:bg-white transition"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs sm:text-sm outline-none focus:border-brand-500 focus:bg-white transition"
                         required
                         minLength={6}
                     />
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full mt-1 bg-emerald-600 text-white py-3 rounded-xl text-xs sm:text-sm font-bold hover:bg-emerald-700 active:scale-98 shadow-md shadow-emerald-600/30 transition disabled:opacity-50"
+                        className="w-full mt-1 bg-brand-500 text-white py-3 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-600 active:scale-98 shadow-md shadow-brand-500/30 transition disabled:opacity-50"
                     >
                         {loading ? "Processing..." : isSignUp ? "Create Free Account" : "Sign In to Dashboard"}
                     </button>
@@ -135,7 +135,7 @@ export default function LoginModal({ onClose }) {
                 {/* Toggle Sign Up / Sign In */}
                 <p className="text-center text-xs text-slate-500 mt-5">
                     {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
-                    <button onClick={() => setIsSignUp(!isSignUp)} className="text-emerald-600 font-bold hover:underline">
+                    <button onClick={() => setIsSignUp(!isSignUp)} className="text-brand-500 font-bold hover:underline">
                         {isSignUp ? "Sign In" : "Sign Up Free"}
                     </button>
                 </p>

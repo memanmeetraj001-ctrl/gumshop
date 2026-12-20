@@ -506,9 +506,9 @@ export default function GumroadIframeModal({
 
                             {/* ⚡ Priority Express Shipping Bump Checkbox or Active Indicator */}
                             {alreadyHasRush ? (
-                                <div className="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 flex items-center justify-between text-xs">
+                                <div className="p-3.5 rounded-2xl bg-brand-50 border-2 border-brand-300 flex items-center justify-between text-xs">
                                     <div className="flex items-center gap-2.5">
-                                        <div className="size-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                        <div className="size-6 rounded-full bg-brand-500 text-white flex items-center justify-center shrink-0">
                                             <ShieldCheck size={14} className="stroke-[2.5]" />
                                         </div>
                                         <div>
@@ -516,7 +516,7 @@ export default function GumroadIframeModal({
                                             <p className="text-[11px] text-slate-500">Warehouse expedited fulfillment + transit insurance included</p>
                                         </div>
                                     </div>
-                                    <span className="text-xs font-black text-emerald-700 bg-white px-2 py-0.5 rounded-md border border-emerald-200">
+                                    <span className="text-xs font-black text-brand-600 bg-white px-2 py-0.5 rounded-md border border-brand-200">
                                         Included
                                     </span>
                                 </div>
@@ -537,7 +537,7 @@ export default function GumroadIframeModal({
                                                 <span className="text-xs font-bold text-slate-900">
                                                     Upgrade to Priority Express Courier Shipping & Transit Insurance
                                                 </span>
-                                                <span className="text-xs font-black text-emerald-600">
+                                                <span className="text-xs font-black text-brand-500">
                                                     +$4.99 <span className="line-through text-slate-400 font-normal text-[11px]">$12.00</span>
                                                 </span>
                                             </div>
@@ -565,7 +565,7 @@ export default function GumroadIframeModal({
                             {/* Shipping to Summary Ribbon */}
                             <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs text-slate-700">
                                 <div className="flex items-center gap-2 min-w-0">
-                                    <Truck size={14} className="text-emerald-600 shrink-0" />
+                                    <Truck size={14} className="text-brand-500 shrink-0" />
                                     <span className="truncate">
                                         Shipping to: <strong className="text-black">{formData.name}</strong> • {formData.address}, {formData.city || formData.country}
                                     </span>
@@ -653,20 +653,20 @@ export default function GumroadIframeModal({
                     )}
 
                     {/* Trust Guarantees */}
-                    <div className="p-3.5 bg-emerald-50/60 rounded-2xl border border-emerald-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-emerald-950">
+                    <div className="p-3.5 bg-brand-50/60 rounded-2xl border border-brand-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-brand-900">
                         <div className="flex items-center gap-2">
-                            <ShieldCheck size={16} className="text-emerald-600 shrink-0" />
+                            <ShieldCheck size={16} className="text-brand-500 shrink-0" />
                             <span className="font-bold">🔒 100% Encrypted Checkout • Verified Merchant Protection via Gumroad</span>
                         </div>
                         <div className="flex items-center gap-3 text-slate-600 font-semibold text-[10px] sm:self-center">
                             <span className="flex items-center gap-1">
-                                <Lock size={11} className="text-emerald-700" />
+                                <Lock size={11} className="text-brand-600" />
                                 <span>256-bit SSL</span>
                             </span>
                             <span>•</span>
                             <span>PCI-DSS Tier-1</span>
                             <span>•</span>
-                            <span className="text-emerald-700 font-bold">Instant Receipt</span>
+                            <span className="text-brand-600 font-bold">Instant Receipt</span>
                         </div>
                     </div>
 

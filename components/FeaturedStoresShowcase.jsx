@@ -51,7 +51,7 @@ export default function FeaturedStoresShowcase() {
                 
                 {/* Header */}
                 <div className="text-center max-w-3xl mx-auto mb-16">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100/80 border border-emerald-200 px-3.5 py-1 rounded-full">
+                    <span className="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-100/80 border border-brand-200 px-3.5 py-1 rounded-full">
                         👑 Real Creator Success Stories
                     </span>
                     <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-950 tracking-tight mt-4">
@@ -67,7 +67,7 @@ export default function FeaturedStoresShowcase() {
                     {FEATURED_STORES.map((store) => (
                         <div 
                             key={store.id} 
-                            className="flex flex-col bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-xl hover:border-emerald-500/40 transition-all duration-300 group"
+                            className="flex flex-col bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-xl hover:border-brand-500/40 transition-all duration-300 group"
                         >
                             {/* Store Cover Preview */}
                             <div className="relative h-44 overflow-hidden bg-slate-900">
@@ -92,7 +92,7 @@ export default function FeaturedStoresShowcase() {
                             <div className="p-6 pt-7 flex flex-col justify-between flex-1">
                                 <div>
                                     <div className="flex items-center justify-between">
-                                        <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">
+                                        <span className="text-[11px] font-bold text-brand-500 uppercase tracking-wider">
                                             {store.category}
                                         </span>
                                         <div className="flex items-center gap-1 text-xs font-bold text-slate-700">
@@ -102,7 +102,7 @@ export default function FeaturedStoresShowcase() {
                                         </div>
                                     </div>
 
-                                    <h3 className="text-xl font-bold text-slate-900 mt-2 group-hover:text-emerald-700 transition">
+                                    <h3 className="text-xl font-bold text-slate-900 mt-2 group-hover:text-brand-600 transition">
                                         {store.name}
                                     </h3>
 
@@ -123,7 +123,7 @@ export default function FeaturedStoresShowcase() {
                                     
                                     <Link
                                         href={`/store/import?target=${encodeURIComponent(`https://gumshop.online/shop/${store.slug}`)}`}
-                                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm shadow-emerald-600/20 active:scale-95 transition"
+                                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs shadow-sm shadow-brand-500/20 active:scale-95 transition"
                                     >
                                         <Zap size={13} className="fill-white" />
                                         <span>Clone Store</span>

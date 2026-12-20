@@ -108,9 +108,9 @@ export default function LiveSalesToaster({ product, products, storeName }) {
                         {bundleText} <span className="font-bold text-slate-900">{itemName}</span>
                     </p>
 
-                    <div className="flex items-center gap-2 mt-1 text-[10px] font-bold text-emerald-600">
+                    <div className="flex items-center gap-2 mt-1 text-[10px] font-bold text-brand-500">
                         <span className="flex items-center gap-0.5">
-                            <CheckCircle2 size={11} className="text-emerald-600 shrink-0 stroke-[2.5]" />
+                            <CheckCircle2 size={11} className="text-brand-500 shrink-0 stroke-[2.5]" />
                             Verified Buyer
                         </span>
                         <span className="text-slate-300 font-normal">•</span>

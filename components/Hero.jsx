@@ -30,16 +30,16 @@ export default function Hero() {
                     
                     {/* Launch Pill */}
                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold mb-6 shadow-sm">
-                        <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                        <span className="flex h-2 w-2 rounded-full bg-brand-400 animate-pulse" />
                         <span>The 100% Free Shopify Alternative for Creators</span>
                         <span className="text-slate-400">•</span>
-                        <span className="text-emerald-400 font-bold">0% Fees Forever</span>
+                        <span className="text-brand-yellow font-bold">0% Fees Forever</span>
                     </div>
 
                     {/* Main Headline */}
                     <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-950 leading-[1.1]">
                         Clone Any Winning Store <br className="hidden sm:inline" />
-                        <span className="text-emerald-600">
+                        <span className="text-brand-500">
                             In 60 Seconds.
                         </span>
                     </h1>
@@ -51,9 +51,9 @@ export default function Hero() {
 
                     {/* The 1-Click Clone URL Bar */}
                     <form onSubmit={handleCloneSubmit} className="mt-8 sm:mt-10 max-w-2xl mx-auto">
-                        <div className="flex flex-col sm:flex-row items-center gap-2 p-1.5 bg-slate-50 border-2 border-slate-200 rounded-2xl sm:rounded-full shadow-lg shadow-slate-900/5 focus-within:border-emerald-600 focus-within:bg-white transition-all">
+                        <div className="flex flex-col sm:flex-row items-center gap-2 p-1.5 bg-slate-50 border-2 border-slate-200 rounded-2xl sm:rounded-full shadow-lg shadow-slate-900/5 focus-within:border-brand-500 focus-within:bg-white transition-all">
                             <div className="flex items-center gap-3 w-full px-4 py-2 sm:py-0">
-                                <Sparkles size={18} className="text-emerald-600 shrink-0" />
+                                <Sparkles size={18} className="text-brand-500 shrink-0" />
                                 <input 
                                     type="url"
                                     placeholder="Paste any Shopify, TikTok, or Instagram store URL..."
@@ -65,7 +65,7 @@ export default function Hero() {
                             </div>
                             <button 
                                 type="submit"
-                                className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl sm:rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-sm shadow-md shadow-emerald-600/30 transition-all"
+                                className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl sm:rounded-full bg-brand-500 hover:bg-brand-600 active:scale-98 text-white font-bold text-sm shadow-md shadow-brand-500/30 transition-all"
                             >
                                 <Zap size={16} className="fill-white" />
                                 <span>Clone Store Free</span>
@@ -76,13 +76,13 @@ export default function Hero() {
                     {/* Trust Proof Points */}
                     <div className="mt-5 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs sm:text-sm text-slate-500 font-medium">
                         <span className="flex items-center gap-1.5">
-                            <Check size={16} className="text-emerald-600 font-bold" /> Free Forever ($0/month)
+                            <Check size={16} className="text-brand-500 font-bold" /> Free Forever ($0/month)
                         </span>
                         <span className="flex items-center gap-1.5">
-                            <Check size={16} className="text-emerald-600 font-bold" /> Zero Shopify App Subscriptions
+                            <Check size={16} className="text-brand-500 font-bold" /> Zero Shopify App Subscriptions
                         </span>
                         <span className="flex items-center gap-1.5">
-                            <Check size={16} className="text-emerald-600 font-bold" /> White-Labeled Checkout
+                            <Check size={16} className="text-brand-500 font-bold" /> White-Labeled Checkout
                         </span>
                     </div>
 
@@ -107,7 +107,7 @@ export default function Hero() {
                                     onClick={() => setPreviewTab('gumshop')}
                                     className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
                                         previewTab === 'gumshop'
-                                            ? 'bg-emerald-600 text-white shadow-xs'
+                                            ? 'bg-brand-500 text-white shadow-xs'
                                             : 'text-slate-400 hover:text-white'
                                     }`}
                                 >
@@ -126,8 +126,8 @@ export default function Hero() {
                                 </button>
                             </div>
 
-                            <div className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-400 font-mono">
-                                <span className="size-2 rounded-full bg-emerald-500 animate-ping" />
+                            <div className="hidden sm:flex items-center gap-1.5 text-xs text-brand-300 font-mono">
+                                <span className="size-2 rounded-full bg-brand-500 animate-ping" />
                                 <span>Live Demo</span>
                             </div>
                         </div>
@@ -137,9 +137,9 @@ export default function Hero() {
                             <div className="p-6 sm:p-10 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
                                 {/* Cloned Store Details */}
                                 <div className="md:col-span-2 space-y-4">
-                                    <div className="p-6 rounded-2xl bg-gradient-to-r from-emerald-950/80 to-slate-900 border border-emerald-500/30 text-white">
+                                    <div className="p-6 rounded-2xl bg-gradient-to-r from-brand-900/80 to-slate-900 border border-brand-500/30 text-white">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-xs uppercase font-extrabold tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                                            <span className="text-xs uppercase font-extrabold tracking-wider px-2.5 py-0.5 rounded-full bg-brand-500/20 text-brand-300 border border-brand-500/30">
                                                 Extracted in 42s
                                             </span>
                                             <span className="text-xs text-slate-400">100% White-Labeled</span>
@@ -151,7 +151,7 @@ export default function Hero() {
                                     <div className="grid grid-cols-3 gap-3">
                                         <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700/60 text-center">
                                             <p className="text-xs text-slate-400 font-medium">Monthly Cost</p>
-                                            <p className="text-xl font-black text-emerald-400 mt-1">$0.00</p>
+                                            <p className="text-xl font-black text-brand-400 mt-1">$0.00</p>
                                         </div>
                                         <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700/60 text-center">
                                             <p className="text-xs text-slate-400 font-medium">Checkout Flow</p>
@@ -159,7 +159,7 @@ export default function Hero() {
                                         </div>
                                         <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700/60 text-center">
                                             <p className="text-xs text-slate-400 font-medium">Load Latency</p>
-                                            <p className="text-xl font-black text-teal-400 mt-1">&lt; 200ms</p>
+                                            <p className="text-xl font-black text-brand-yellow mt-1">&lt; 200ms</p>
                                         </div>
                                     </div>
                                 </div>
@@ -167,23 +167,23 @@ export default function Hero() {
                                 {/* Mobile In-Bio Card */}
                                 <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 flex flex-col justify-between shadow-xl">
                                     <div className="flex items-center gap-3">
-                                        <div className="size-11 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-white text-sm">
+                                        <div className="size-11 rounded-full bg-brand-500 flex items-center justify-center font-bold text-white text-sm">
                                             AT
                                         </div>
                                         <div>
                                             <p className="text-sm font-bold text-white">@auratrends</p>
-                                            <p className="text-[11px] text-emerald-400 font-medium">Verified Pioneer Store</p>
+                                            <p className="text-[11px] text-brand-300 font-medium">Verified Pioneer Store</p>
                                         </div>
                                     </div>
                                     
                                     <div className="mt-4 p-3 rounded-xl bg-slate-900 border border-slate-800">
                                         <p className="text-xs font-semibold text-slate-200">Crystal Hair Eraser (Viral)</p>
-                                        <p className="text-sm font-bold text-emerald-400 mt-1">$52.99 <span className="line-through text-slate-500 text-xs">$69.99</span></p>
+                                        <p className="text-sm font-bold text-brand-400 mt-1">$52.99 <span className="line-through text-slate-500 text-xs">$69.99</span></p>
                                     </div>
 
                                     <div className="mt-4">
-                                        <button className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 font-bold text-slate-950 text-xs shadow-md transition flex items-center justify-center gap-1.5 active:scale-95">
-                                            <Zap size={14} className="fill-slate-950" /> ⚡ Buy Now ($52.99)
+                                        <button className="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-600 font-bold text-white text-xs shadow-md transition flex items-center justify-center gap-1.5 active:scale-95">
+                                            <Zap size={14} className="fill-white" /> ⚡ Buy Now ($52.99)
                                         </button>
                                     </div>
                                 </div>

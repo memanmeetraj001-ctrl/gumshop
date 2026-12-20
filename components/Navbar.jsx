@@ -161,12 +161,12 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
     };
 
     return (
-        <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+        <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-brand-200/80 shadow-xs">
             {/* Top Announcement Bar */}
-            <div className="bg-slate-900 text-white text-[11px] font-semibold py-1.5 px-4 text-center">
+            <div className="bg-brand-500 text-white text-[11px] font-semibold py-1.5 px-4 text-center">
                 <div className="max-w-7xl mx-auto flex items-center justify-between">
-                    <div className="hidden sm:flex items-center gap-2 text-slate-400">
-                        <Truck size={13} className="text-emerald-400" />
+                    <div className="hidden sm:flex items-center gap-2 text-white/90">
+                        <Truck size={13} className="text-brand-yellow" />
                         <span>Tracked Worldwide Express Delivery</span>
                     </div>
 
@@ -175,29 +175,29 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                         className="mx-auto sm:mx-0 flex items-center gap-2 cursor-pointer hover:opacity-90 transition group select-none py-0.5"
                         title="Click to copy & activate 20% OFF"
                     >
-                        <span className="text-emerald-400 font-extrabold uppercase tracking-wider">⚡ FLASH DEALS:</span>
+                        <span className="bg-brand-yellow text-slate-950 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">⚡ FLASH DEALS</span>
                         <span>Extra 20% OFF Everything With Code</span>
-                        <span className="bg-emerald-500/20 text-emerald-300 font-mono font-bold px-2 py-0.5 rounded border border-emerald-500/40 group-hover:bg-emerald-500/40 group-hover:scale-105 transition flex items-center gap-1.5 shadow-xs">
+                        <span className="bg-white/20 text-white font-mono font-bold px-2 py-0.5 rounded border border-white/40 group-hover:bg-white/30 group-hover:scale-105 transition flex items-center gap-1.5 shadow-xs">
                             SAVE20
                             {copiedFlashDeal ? (
-                                <Check size={11} className="text-emerald-300" />
+                                <Check size={11} className="text-brand-yellow" />
                             ) : (
-                                <Copy size={11} className="opacity-70 group-hover:opacity-100" />
+                                <Copy size={11} className="opacity-80 group-hover:opacity-100" />
                             )}
                         </span>
                     </div>
 
-                    <div className="hidden md:flex items-center gap-3 text-slate-500 text-[11px]">
+                    <div className="hidden md:flex items-center gap-3 text-white/90 text-[11px]">
                         <span className="flex items-center gap-1">
-                            <ShieldCheck size={13} className="text-emerald-400" /> Buyer Protection
+                            <ShieldCheck size={13} className="text-brand-yellow" /> Buyer Protection
                         </span>
                         <span>•</span>
                         {mounted && isOwner ? (
-                            <Link prefetch={false} href="/dashboard" className="text-emerald-400 hover:underline font-bold flex items-center gap-1">
+                            <Link prefetch={false} href="/dashboard" className="text-brand-yellow hover:underline font-bold flex items-center gap-1">
                                 <Store size={12} /> HQ Dashboard
                             </Link>
                         ) : (
-                            <Link prefetch={false} href="/track" className="hover:text-slate-200 transition">
+                            <Link prefetch={false} href="/track" className="hover:text-brand-yellow transition">
                                 📦 Track Order
                             </Link>
                         )}
@@ -211,16 +211,14 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                     
                     {/* Brand Logo & Stores Switcher */}
                     <div className="flex items-center gap-3">
-                        <Link prefetch={false} href="/" className="flex items-center gap-2.5 shrink-0 group">
-                            <div className="size-10 rounded-2xl bg-slate-900 flex items-center justify-center text-white shadow-md shadow-slate-900/10 group-hover:bg-emerald-600 transition-colors">
-                                <Zap size={20} className="fill-white" />
-                            </div>
+                        <Link prefetch={false} href="/" className="flex items-center gap-2.5 shrink-0 group bg-brand-500 hover:bg-brand-600 px-3 py-1.5 rounded-xl shadow-xs transition">
+                            <img src="/rubber-couch-logo.png" alt="Rubber Couch Logo" className="size-9 rounded-full object-cover bg-brand-yellow border-2 border-white shrink-0" />
                             <div className="flex flex-col">
-                                <span className="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-none">
-                                    GUM<span className="text-emerald-600">SHOP</span>
+                                <span className="text-sm sm:text-base font-black tracking-tight text-brand-yellow leading-none uppercase">
+                                    Rubber Couch
                                 </span>
-                                <span className="text-[10px] font-bold text-slate-500 tracking-wider uppercase mt-0.5">
-                                    Super Store
+                                <span className="text-[9.5px] font-bold text-white tracking-wider uppercase mt-0.5">
+                                    Official Store
                                 </span>
                             </div>
                         </Link>
@@ -230,12 +228,12 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                                 <button
                                     type="button"
                                     onClick={() => setStoresMenuOpen(!storesMenuOpen)}
-                                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/80 text-slate-700 text-xs font-bold transition active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
+                                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 text-xs font-bold transition active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
                                     title="Explore multiple stores"
                                 >
-                                    <Store size={12} className="text-emerald-600" />
+                                    <Store size={12} className="text-brand-500" />
                                     <span>Stores ({availableStores.length})</span>
-                                    <ChevronDown size={11} className="text-slate-400" />
+                                    <ChevronDown size={11} className="text-brand-400" />
                                 </button>
                                 {storesMenuOpen && (
                                     <div className="absolute left-0 mt-2 w-60 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 p-2 space-y-1">
@@ -277,7 +275,7 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                                 placeholder="Search by product name, category, or trend..."
                                 value={searchInput}
                                 onChange={handleSearch}
-                                className="w-full pl-10 pr-4 py-2.5 bg-slate-100 hover:bg-slate-100/80 focus:bg-white border border-transparent focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-full text-xs font-medium text-slate-800 outline-none transition"
+                                className="w-full pl-10 pr-4 py-2.5 bg-slate-100 hover:bg-slate-100/80 focus:bg-white border border-transparent focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 rounded-full text-xs font-medium text-slate-800 outline-none transition"
                             />
                             {searchInput && (
                                 <button
@@ -292,14 +290,14 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                     </form>
 
                     {/* Quick Category Navigation Links */}
-                    <nav className="hidden lg:flex items-center gap-6 text-xs font-bold text-slate-600">
-                        <Link prefetch={false} href="/#catalog" className="hover:text-emerald-600 transition">
+                    <nav className="hidden lg:flex items-center gap-6 text-xs font-bold text-slate-700 uppercase">
+                        <Link prefetch={false} href="/#catalog" className="hover:text-brand-500 transition">
                             All Products
                         </Link>
-                        <Link prefetch={false} href="/#special-deals" className="hover:text-emerald-600 transition flex items-center gap-1 text-rose-600 font-extrabold">
+                        <Link prefetch={false} href="/#special-deals" className="hover:text-brand-600 transition flex items-center gap-1 text-brand-500 font-extrabold">
                             🔥 Special Deals
                         </Link>
-                        <Link prefetch={false} href="/track" className="hover:text-emerald-600 transition">
+                        <Link prefetch={false} href="/track" className="hover:text-brand-500 transition">
                             📦 Track Order
                         </Link>
                     </nav>
@@ -309,13 +307,13 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                         {/* Wishlist Button */}
                         <button
                             onClick={onOpenWishlist || (() => router.push('/shop'))}
-                            className="relative p-2.5 text-slate-600 hover:text-rose-600 hover:bg-slate-100 rounded-full transition outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer"
+                            className="relative p-2.5 text-slate-600 hover:text-brand-500 hover:bg-brand-50 rounded-full transition outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
                             title="View Wishlist"
                             aria-label={`View Wishlist${mounted && wishlistCount > 0 ? ` (${wishlistCount} items)` : ''}`}
                         >
                             <Heart size={20} />
                             {mounted && wishlistCount > 0 && (
-                                <span className="absolute top-1 right-1 size-4 bg-rose-500 text-white text-[10px] font-black rounded-full flex items-center justify-center animate-in zoom-in">
+                                <span className="absolute top-1 right-1 size-4 bg-brand-500 text-white text-[10px] font-black rounded-full flex items-center justify-center animate-in zoom-in">
                                     {wishlistCount}
                                 </span>
                             )}
@@ -324,14 +322,14 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                         {/* Cart Drawer Trigger Button */}
                         <button
                             onClick={onOpenCart || (() => router.push('/cart'))}
-                            className="relative p-2.5 sm:px-4 sm:py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full flex items-center gap-2 shadow-sm transition active:scale-98 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
+                            className="relative p-2.5 sm:px-4 sm:py-2.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl flex items-center gap-2 shadow-sm shadow-brand-500/20 transition active:scale-98 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
                             title="Open Cart"
                             aria-label={`Open Cart${mounted && cartCount > 0 ? ` (${cartCount} items)` : ''}`}
                         >
                             <ShoppingBag size={18} />
-                            <span className="hidden sm:inline text-xs font-bold">Cart</span>
+                            <span className="hidden sm:inline text-xs font-extrabold uppercase">Cart</span>
                             {mounted && cartCount > 0 && (
-                                <span className="size-4 sm:size-5 bg-emerald-500 text-white text-[10px] font-black rounded-full flex items-center justify-center">
+                                <span className="size-4 sm:size-5 bg-brand-yellow text-slate-950 text-[10px] font-black rounded-full flex items-center justify-center">
                                     {cartCount}
                                 </span>
                             )}
@@ -340,7 +338,7 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                         {/* Owner Quick Access */}
                         {mounted && isOwner && (
                             <Link prefetch={false} href="/dashboard"
-                                className="hidden sm:inline-flex p-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-full transition outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                                className="hidden sm:inline-flex p-2.5 bg-brand-50 hover:bg-brand-100 text-brand-700 rounded-full transition outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                                 title="Store HQ / Cloner"
                                 aria-label="Open Master Fleet Dashboard"
                             >
@@ -390,10 +388,8 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                             {/* Drawer Header */}
                             <div className="flex items-center justify-between pb-5 border-b border-slate-100">
                                 <div className="flex items-center gap-2">
-                                    <div className="size-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs">
-                                        <Zap size={16} className="fill-white" />
-                                    </div>
-                                    <span className="font-extrabold text-base text-slate-900">GumShop</span>
+                                    <img src="/rubber-couch-logo.png" alt="Rubber Couch" className="size-8 rounded-full object-cover bg-brand-yellow border border-brand-200" />
+                                    <span className="font-extrabold text-base text-slate-900">Rubber Couch</span>
                                 </div>
                                 <button 
                                     onClick={() => setMobileMenuOpen(false)} 
@@ -414,10 +410,10 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                                 </Link>
                                 <Link prefetch={false} href="/#special-deals" 
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="p-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold transition flex items-center justify-between"
+                                    className="p-3 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-extrabold transition flex items-center justify-between"
                                 >
                                     <span>🔥 Special Deals</span>
-                                    <span className="text-[10px] bg-rose-200/80 text-rose-800 px-2 py-0.5 rounded-full font-bold">Limited</span>
+                                    <span className="text-[10px] bg-brand-200 text-brand-800 px-2 py-0.5 rounded-full font-bold">Limited</span>
                                 </Link>
                                 <Link prefetch={false} href="/shop" 
                                     onClick={() => setMobileMenuOpen(false)}
@@ -461,7 +457,7 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                                                 className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition text-xs font-bold text-slate-700"
                                             >
                                                 <div className="flex items-center gap-2 truncate">
-                                                    <Store size={14} className="text-emerald-600 shrink-0" />
+                                                    <Store size={14} className="text-brand-500 shrink-0" />
                                                     <span className="truncate">{store.name}</span>
                                                 </div>
                                                 <span className="text-[10px] text-slate-400 font-mono">/shop</span>
@@ -484,7 +480,7 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                             {isOwner ? (
                                 <Link prefetch={false} href="/dashboard"
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-sm transition"
+                                    className="w-full py-3 bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-sm transition"
                                 >
                                     <Store size={15} />
                                     <span>Enter Owner HQ</span>

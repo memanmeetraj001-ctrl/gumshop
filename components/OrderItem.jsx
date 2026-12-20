@@ -49,7 +49,7 @@ const OrderItem = ({ order }) => {
                                         <div className="mt-1">
                                             {ratings.find(rating => order.id === rating.orderId && prodId === rating.productId)
                                                 ? <Rating value={ratings.find(rating => order.id === rating.orderId && prodId === rating.productId).rating} />
-                                                : <button onClick={() => setRatingModal({ orderId: order.id, productId: prodId })} className={`text-emerald-600 hover:text-emerald-700 text-xs font-semibold transition ${order.status !== "DELIVERED" && 'hidden'}`}>Rate Product</button>
+                                                : <button onClick={() => setRatingModal({ orderId: order.id, productId: prodId })} className={`text-brand-500 hover:text-brand-600 text-xs font-semibold transition ${order.status !== "DELIVERED" && 'hidden'}`}>Rate Product</button>
                                             }
                                         </div>
                                     </div>
@@ -86,7 +86,7 @@ const OrderItem = ({ order }) => {
                                 (order.status || '').toUpperCase() === 'PROCESSING' || (order.status || '').toUpperCase() === 'SHIPPED'
                                 ? 'text-yellow-600 bg-yellow-100'
                                 : (order.status || '').toUpperCase() === 'DELIVERED' || (order.status || '').toUpperCase() === 'COMPLETED'
-                                    ? 'text-emerald-600 bg-emerald-100'
+                                    ? 'text-brand-500 bg-brand-100'
                                     : 'text-slate-600 bg-slate-100'
                                 }`}
                         >
@@ -112,7 +112,7 @@ const OrderItem = ({ order }) => {
                         <span className={`px-4 py-1 rounded-full font-bold text-xs capitalize ${
                             order.isPaid === false || order.paymentStatus === 'CHECKOUT_STARTED'
                                 ? 'bg-amber-100 text-amber-800'
-                                : 'bg-emerald-100 text-emerald-700'
+                                : 'bg-brand-100 text-brand-600'
                         }`}>
                             {order.isPaid === false || order.paymentStatus === 'CHECKOUT_STARTED'
                                 ? 'Unpaid (Pending)'

@@ -1,6 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+@theme {
+    --color-brand-50: #fdf2f8;
+    --color-brand-100: #fce7f3;
+    --color-brand-200: #f5cbe0;
+    --color-brand-300: #f472b6;
+    --color-brand-400: #e0529d;
+    --color-brand-500: #ce3a87;
+    --color-brand-600: #b82d76;
+    --color-brand-700: #9d2262;
+    --color-brand-800: #831843;
+    --color-brand-900: #500724;
+    --color-brand-yellow: #f6eb14;
+}
+
 @layer base {
     html, body {
         max-width: 100%;
@@ -14,7 +28,7 @@
         cursor: pointer;
     }
     :focus-visible {
-        outline: 2px solid #10b981;
+        outline: 2px solid #ce3a87;
         outline-offset: 2px;
     }
     * {

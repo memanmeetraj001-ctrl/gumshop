@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Sparkles, MessageCircle, X, Send, ShoppingBag, Zap, ArrowRight, ShieldCheck, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-export default function AiShoppingAssistant({ products = [], storeName = 'Store', themeColor = '#10B981', onSelectProduct }) {
+export default function AiShoppingAssistant({ products = [], storeName = 'Store', themeColor = '#CE3A87', onSelectProduct }) {
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState([
         {
@@ -109,7 +109,7 @@ export default function AiShoppingAssistant({ products = [], storeName = 'Store'
                         <Sparkles size={14} className="animate-spin-slow" />
                     </span>
                     <span className="text-xs font-bold tracking-tight">Ask Store AI</span>
-                    <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="size-2 rounded-full bg-brand-400 animate-pulse" />
                 </button>
             )}
 
@@ -129,8 +129,8 @@ export default function AiShoppingAssistant({ products = [], storeName = 'Store'
                             </span>
                             <div>
                                 <h4 className="text-xs font-extrabold tracking-tight text-white">{storeName} Assistant</h4>
-                                <p className="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
-                                    <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                <p className="text-[10px] text-brand-400 font-medium flex items-center gap-1">
+                                    <span className="size-1.5 rounded-full bg-brand-400 animate-pulse" />
                                     <span>Online • Instant Answers</span>
                                 </p>
                             </div>
@@ -162,8 +162,8 @@ export default function AiShoppingAssistant({ products = [], storeName = 'Store'
 
                                     {/* Coupon Pill Generator */}
                                     {msg.couponCode && (
-                                        <div className="mt-2.5 p-2 bg-emerald-50 rounded-xl border border-dashed border-emerald-300 flex items-center justify-between gap-2">
-                                            <span className="font-mono font-bold text-emerald-800 text-[11px]">{msg.couponCode}</span>
+                                        <div className="mt-2.5 p-2 bg-brand-50 rounded-xl border border-dashed border-brand-300 flex items-center justify-between gap-2">
+                                            <span className="font-mono font-bold text-brand-700 text-[11px]">{msg.couponCode}</span>
                                             <button
                                                 onClick={() => {
                                                     navigator.clipboard.writeText(msg.couponCode);
@@ -172,7 +172,7 @@ export default function AiShoppingAssistant({ products = [], storeName = 'Store'
                                                     }
                                                     toast.success(`Coupon ${msg.couponCode} copied & active!`);
                                                 }}
-                                                className="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-md hover:bg-emerald-700 transition"
+                                                className="text-[10px] font-bold bg-brand-500 text-white px-2 py-0.5 rounded-md hover:bg-brand-600 transition"
                                             >
                                                 Apply Code
                                             </button>
@@ -194,7 +194,7 @@ export default function AiShoppingAssistant({ products = [], storeName = 'Store'
                                                     />
                                                     <div className="min-w-0 flex-1">
                                                         <p className="font-bold text-slate-900 truncate text-[11px]">{p.name}</p>
-                                                        <p className="text-[10px] font-black text-emerald-600">
+                                                        <p className="text-[10px] font-black text-brand-500">
                                                             {parseFloat(p.price) === 0 ? 'Free' : `$${parseFloat(p.price || 0).toFixed(2)}`}
                                                         </p>
                                                     </div>

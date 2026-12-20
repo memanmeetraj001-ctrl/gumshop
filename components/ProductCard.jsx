@@ -140,10 +140,10 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
                         />
                     </Link>
 
-                    {/* Single Purposeful Discount Badge */}
+                    {/* Circular Magenta Discount Badge */}
                     {discountPercent > 0 && (
                         <div className="absolute top-3 left-3 z-10 pointer-events-none">
-                            <span className="bg-slate-900/90 text-white text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full shadow-xs backdrop-blur-xs">
+                            <span className="size-10 rounded-full bg-brand-500 text-white text-[11px] font-black flex items-center justify-center shadow-md shadow-brand-500/30">
                                 -{discountPercent}%
                             </span>
                         </div>
@@ -168,7 +168,7 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
                                 setShowQuickView(true);
                             }}
                             aria-label="Quick View"
-                            className="size-8 rounded-full bg-white/90 hover:bg-white text-slate-500 hover:text-slate-900 flex items-center justify-center shadow-sm backdrop-blur-md transition outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
+                            className="size-8 rounded-full bg-white/90 hover:bg-white text-slate-500 hover:text-brand-600 flex items-center justify-center shadow-sm backdrop-blur-md transition outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
                             title="Quick View"
                         >
                             <Eye size={14} />
@@ -188,7 +188,7 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
                                 }
                             }}
                             aria-label={hasMultipleOptions ? "Select Options" : "Add to Cart"}
-                            className="w-full py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl shadow-md flex items-center justify-center gap-1.5 transition active:scale-98 outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
+                            className="w-full py-2.5 px-3 bg-brand-500 hover:bg-brand-600 text-white font-semibold text-xs rounded-xl shadow-md shadow-brand-500/20 flex items-center justify-center gap-1.5 transition active:scale-98 outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
                         >
                             <ShoppingBag size={14} />
                             <span>{hasMultipleOptions ? 'Select Options' : 'Add to Cart'}</span>
@@ -207,7 +207,7 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
                                 <Link 
                                     href={`/shop/${product.storeSlug || product.storeId?.replace(/^store_/, '')}`}
                                     onClick={(e) => e.stopPropagation()}
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-medium transition hover:text-emerald-700 max-w-[130px] truncate"
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-brand-50 text-slate-700 text-[10px] font-medium transition hover:text-brand-600 max-w-[130px] truncate"
                                     title={`Visit ${product.storeName || product.storeSlug}`}
                                 >
                                     <Store size={10} className="shrink-0 text-slate-400" />
@@ -233,7 +233,7 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
                         </div>
 
                         <Link href={`/product/${product.id}`}>
-                            <h3 className="font-semibold text-slate-900 text-sm mt-1.5 line-clamp-2 hover:text-emerald-600 transition leading-snug">
+                            <h3 className="font-bold text-brand-500 text-sm mt-1.5 line-clamp-2 hover:text-brand-700 transition leading-snug">
                                 {product.name}
                             </h3>
                         </Link>
@@ -265,7 +265,7 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
                                             handleAddToCart(e);
                                         }
                                     }}
-                                    className="size-8 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white active:scale-95 text-slate-700 flex items-center justify-center transition outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
+                                    className="size-8 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-95 text-white flex items-center justify-center transition outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer shadow-xs"
                                     title={hasMultipleOptions ? "Select Options" : "Add to Cart"}
                                     aria-label={hasMultipleOptions ? "Select Options" : "Add to Cart"}
                                 >
@@ -287,7 +287,7 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
                                     }
                                 }}
                                 aria-label={hasMultipleOptions ? "Select Options" : "Add to Cart"}
-                                className="w-full py-2 bg-slate-900 hover:bg-slate-800 active:scale-98 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer shadow-xs"
+                                className="w-full py-2 bg-brand-500 hover:bg-brand-600 active:scale-98 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer shadow-xs"
                             >
                                 <ShoppingBag size={13} />
                                 <span>{hasMultipleOptions ? 'Select Options' : 'Add to Cart'}</span>

@@ -131,7 +131,7 @@ export default function ProductClient({ initialProduct, productId: propProductId
                 <p className="text-sm text-slate-500 mt-1 max-w-sm">
                     This item may have sold out or is no longer listed in this store catalog.
                 </p>
-                <Link href="/" className="mt-6 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-emerald-600 text-white font-semibold text-xs shadow-md hover:bg-emerald-500 transition">
+                <Link href="/" className="mt-6 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-brand-500 text-white font-semibold text-xs shadow-md hover:bg-brand-500 transition">
                     <ArrowLeft size={16} />
                     <span>Return to Store</span>
                 </Link>
@@ -149,13 +149,13 @@ export default function ProductClient({ initialProduct, productId: propProductId
                 {isOwner && (
                     <div className="mt-4 p-3 rounded-2xl bg-slate-900 text-white flex items-center justify-between text-xs border border-slate-800 shadow-md">
                         <div className="flex items-center gap-2">
-                            <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+                            <span className="size-2 rounded-full bg-brand-400 animate-pulse" />
                             <span className="font-bold text-slate-200">Merchant Controls:</span>
                             <span className="text-slate-400 hidden sm:inline">You are viewing this product live on your storefront.</span>
                         </div>
                         <Link
                             href={`/store/edit-product/${product.id}`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-white transition shadow-sm"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-500 font-bold text-white transition shadow-sm"
                         >
                             <Edit3 size={13} />
                             <span>Edit Product</span>
@@ -165,9 +165,9 @@ export default function ProductClient({ initialProduct, productId: propProductId
 
                 {/* Breadcrumbs */}
                 <div className="text-slate-500 text-xs sm:text-sm mt-4 mb-6 flex items-center gap-1.5 font-medium">
-                    <Link href="/" className="hover:text-emerald-600 transition">Home</Link>
+                    <Link href="/" className="hover:text-brand-500 transition">Home</Link>
                     <span>/</span>
-                    <Link href={`/shop/${storeSlug}`} className="hover:text-emerald-600 transition">{storeName}</Link>
+                    <Link href={`/shop/${storeSlug}`} className="hover:text-brand-500 transition">{storeName}</Link>
                     <span>/</span>
                     <span className="text-slate-800 line-clamp-1">{product.name}</span>
                 </div>

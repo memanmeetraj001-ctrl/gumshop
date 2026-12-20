@@ -80,7 +80,7 @@ export default function PackageTrackingPage() {
                 {/* Tracking Box */}
                 <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200 shadow-sm">
                     <div className="text-center mb-8">
-                        <div className="size-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3">
+                        <div className="size-14 rounded-2xl bg-brand-100 text-brand-500 flex items-center justify-center mx-auto mb-3">
                             <Truck size={28} />
                         </div>
                         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
@@ -101,7 +101,7 @@ export default function PackageTrackingPage() {
                                 placeholder="e.g. ord_179103... or Gumroad Order #"
                                 value={orderId}
                                 onChange={(e) => setOrderId(e.target.value)}
-                                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:border-emerald-500 focus:bg-white transition"
+                                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:border-brand-500 focus:bg-white transition"
                             />
                         </div>
 
@@ -114,14 +114,14 @@ export default function PackageTrackingPage() {
                                 placeholder="you@example.com"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:border-emerald-500 focus:bg-white transition"
+                                className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:border-brand-500 focus:bg-white transition"
                             />
                         </div>
 
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/30 flex items-center justify-center gap-2 transition disabled:opacity-50"
+                            className="w-full py-3.5 px-6 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-98 text-white font-bold text-xs sm:text-sm shadow-md shadow-brand-500/30 flex items-center justify-center gap-2 transition disabled:opacity-50"
                         >
                             <Search size={16} />
                             <span>{loading ? "Searching..." : "Track Package"}</span>
@@ -133,7 +133,7 @@ export default function PackageTrackingPage() {
                         <div className="mt-10 pt-8 border-t border-slate-100 animate-in fade-in">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+                                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-brand-100 text-brand-700">
                                         Order Found
                                     </span>
                                     <h3 className="text-lg font-bold text-slate-900 mt-1">
@@ -158,9 +158,9 @@ export default function PackageTrackingPage() {
                                         <div key={step.id} className="flex items-start gap-4">
                                             <div className={`size-8 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
                                                 state === 'completed'
-                                                    ? 'bg-emerald-600 text-white'
+                                                    ? 'bg-brand-500 text-white'
                                                     : state === 'current'
-                                                        ? 'bg-emerald-100 text-emerald-700 ring-4 ring-emerald-50'
+                                                        ? 'bg-brand-100 text-brand-600 ring-4 ring-brand-50'
                                                         : 'bg-slate-100 text-slate-400'
                                             }`}>
                                                 {state === 'completed' ? (
@@ -183,16 +183,16 @@ export default function PackageTrackingPage() {
                             </div>
 
                             {orderData.trackingNumber && (
-                                <div className="mt-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200/60 flex items-center justify-between text-xs">
+                                <div className="mt-6 p-4 rounded-2xl bg-brand-50 border border-brand-200/60 flex items-center justify-between text-xs">
                                     <div>
-                                        <p className="font-bold text-emerald-900">Tracking Code:</p>
-                                        <p className="font-mono text-emerald-700 font-semibold">{orderData.trackingNumber}</p>
+                                        <p className="font-bold text-brand-800">Tracking Code:</p>
+                                        <p className="font-mono text-brand-600 font-semibold">{orderData.trackingNumber}</p>
                                     </div>
                                     <a
                                         href={`https://parcelsapp.com/en/tracking/${encodeURIComponent(orderData.trackingNumber)}`}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="text-emerald-700 hover:text-emerald-900 font-bold underline flex items-center gap-1"
+                                        className="text-brand-600 hover:text-brand-800 font-bold underline flex items-center gap-1"
                                     >
                                         <span>Courier Live Tracking</span>
                                         <ExternalLink size={12} />

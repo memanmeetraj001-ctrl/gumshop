@@ -49,7 +49,7 @@ const ProductDetails = ({ product, storeInfo }) => {
         if (lower.includes('tan') || lower.includes('sand') || lower.includes('desert')) return '#d97706';
         if (lower.includes('green') || lower.includes('camo')) return '#15803d';
         if (lower.includes('gold') || lower.includes('yellow')) return '#eab308';
-        return '#10b981';
+        return '#CE3A87';
     };
 
     const availableColors = useMemo(() => {
@@ -496,7 +496,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                                     key={idx}
                                     onClick={() => setMainImage(img)}
                                     className={`size-20 rounded-2xl overflow-hidden border-2 shrink-0 transition ${
-                                        mainImage === img ? 'border-emerald-600 ring-2 ring-emerald-500/20' : 'border-slate-200 hover:border-slate-300'
+                                        mainImage === img ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-slate-200 hover:border-slate-300'
                                     }`}
                                 >
                                     <img 
@@ -538,7 +538,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                                 <h4 className="font-bold text-sm text-slate-900 mb-4 flex items-center justify-between">
                                     <span className="flex items-center gap-2">
                                         <span>Customer Reviews</span>
-                                        <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                        <span className="text-[11px] font-bold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200">
                                             {validReviews.length} Verified
                                         </span>
                                     </span>
@@ -548,9 +548,9 @@ const ProductDetails = ({ product, storeInfo }) => {
                                         <div key={idx} className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex flex-col justify-between">
                                             <div>
                                                 <div className="flex items-center justify-between">
-                                                    <div className="flex items-center gap-1 text-emerald-500">
+                                                    <div className="flex items-center gap-1 text-brand-500">
                                                         {Array(Math.min(5, Math.max(1, rev.rating))).fill('').map((_, i) => (
-                                                            <Star key={i} size={13} className="fill-emerald-500" />
+                                                            <Star key={i} size={13} className="fill-brand-500" />
                                                         ))}
                                                     </div>
                                                     <span className="text-[10px] text-slate-400 font-medium">{rev.date}</span>
@@ -564,13 +564,13 @@ const ProductDetails = ({ product, storeInfo }) => {
                                                     {rev.avatar ? (
                                                         <img src={rev.avatar} alt="" className="size-5 rounded-full object-cover" />
                                                     ) : (
-                                                        <span className="size-5 rounded-full bg-emerald-100 text-emerald-700 font-black text-[10px] flex items-center justify-center">
+                                                        <span className="size-5 rounded-full bg-brand-100 text-brand-600 font-black text-[10px] flex items-center justify-center">
                                                             {rev.author.charAt(0)}
                                                         </span>
                                                     )}
                                                     <span>{rev.author}</span>
                                                 </div>
-                                                <span className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
+                                                <span className="text-[10px] text-brand-500 font-semibold flex items-center gap-1">
                                                     <span>✓</span> Verified Buyer
                                                 </span>
                                             </div>
@@ -602,8 +602,8 @@ const ProductDetails = ({ product, storeInfo }) => {
                         </div>
 
                         <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs">
-                            <span className="size-2 rounded-full bg-emerald-500"></span>
-                            <span className="text-emerald-700 font-semibold">{product.inStock !== false ? 'In Stock' : 'Pre-Order'}</span>
+                            <span className="size-2 rounded-full bg-brand-500"></span>
+                            <span className="text-brand-600 font-semibold">{product.inStock !== false ? 'In Stock' : 'Pre-Order'}</span>
                         </div>
                     </div>
 
@@ -668,7 +668,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                                     Out of Stock
                                 </span>
                             ) : (
-                                <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                                <span className="text-xs font-bold text-brand-600 bg-brand-100 px-2.5 py-0.5 rounded-full">
                                     ✓ In Stock • Ships within 48 hours
                                 </span>
                             )}
@@ -704,7 +704,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                                     <div key={optIdx} className="space-y-2">
                                         <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                                             <span className="uppercase tracking-wider text-[11px] text-slate-500">{opt.name}</span>
-                                            <span className="text-emerald-600 font-extrabold">{selectedVal}</span>
+                                            <span className="text-brand-500 font-extrabold">{selectedVal}</span>
                                         </div>
                                         <div className="flex flex-wrap gap-2.5 items-center">
                                             {opt.values.map((val, vIdx) => {
@@ -723,9 +723,9 @@ const ProductDetails = ({ product, storeInfo }) => {
                                                         type="button"
                                                         aria-pressed={isSelected}
                                                         onClick={() => setSelectedOptions(prev => ({ ...prev, [opt.name]: val }))}
-                                                        className={`group relative flex items-center gap-2 px-3.5 py-2 rounded-xl border-2 transition text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer ${
+                                                        className={`group relative flex items-center gap-2 px-3.5 py-2 rounded-xl border-2 transition text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer ${
                                                             isSelected
-                                                                ? 'border-emerald-600 bg-emerald-50/70 text-slate-900 shadow-xs ring-1 ring-emerald-500/20'
+                                                                ? 'border-brand-500 bg-brand-50/70 text-slate-900 shadow-xs ring-1 ring-brand-500/20'
                                                                 : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
                                                         }`}
                                                     >
@@ -746,7 +746,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                                                             </span>
                                                         )}
                                                         {isSelected && !isColorLike && (
-                                                            <span className="size-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                                            <span className="size-4 rounded-full bg-brand-500 text-white flex items-center justify-center shrink-0">
                                                                 <Check size={10} className="stroke-[3]" />
                                                             </span>
                                                         )}
@@ -764,7 +764,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                                     <div className="space-y-2">
                                         <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                                             <span className="uppercase tracking-wider text-[11px] text-slate-500">Color / Finish</span>
-                                            <span className="text-emerald-600 font-extrabold">{selectedColor?.name}</span>
+                                            <span className="text-brand-500 font-extrabold">{selectedColor?.name}</span>
                                         </div>
                                         <div className="flex flex-wrap gap-2.5 items-center">
                                             {availableColors.map((col, idx) => (
@@ -773,15 +773,15 @@ const ProductDetails = ({ product, storeInfo }) => {
                                                     type="button"
                                                     aria-pressed={selectedColor?.name === col.name}
                                                     onClick={() => setSelectedColor(col)}
-                                                    className={`group relative flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 transition text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer ${
+                                                    className={`group relative flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 transition text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer ${
                                                         selectedColor?.name === col.name
-                                                            ? 'border-emerald-600 bg-emerald-50/60 text-slate-900 shadow-xs'
+                                                            ? 'border-brand-500 bg-brand-50/60 text-slate-900 shadow-xs'
                                                             : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
                                                     }`}
                                                 >
                                                     <span 
                                                         className="size-4 rounded-full border border-slate-300/80 shadow-xs shrink-0 flex items-center justify-center"
-                                                        style={{ backgroundColor: col.hex || '#10b981' }}
+                                                        style={{ backgroundColor: col.hex || '#CE3A87' }}
                                                     >
                                                         {selectedColor?.name === col.name && (
                                                             <Check size={10} className={col.hex === '#ffffff' || col.hex === '#fff' ? 'text-slate-900 stroke-[3]' : 'text-white stroke-[3]'} />
@@ -799,7 +799,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                                     <div className="space-y-2">
                                         <div className="flex items-center justify-between text-xs font-bold text-slate-700">
                                             <span className="uppercase tracking-wider text-[11px] text-slate-500">Edition / Package</span>
-                                            <span className="text-emerald-600 font-extrabold">{selectedSize?.name}</span>
+                                            <span className="text-brand-500 font-extrabold">{selectedSize?.name}</span>
                                         </div>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                             {availableSizes.map((sz, idx) => {
@@ -812,22 +812,22 @@ const ProductDetails = ({ product, storeInfo }) => {
                                                         type="button"
                                                         aria-pressed={isSelected}
                                                         onClick={() => setSelectedSize(sz)}
-                                                        className={`p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer ${
+                                                        className={`p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer ${
                                                             isSelected
-                                                                ? 'border-emerald-600 bg-emerald-50/70 shadow-xs ring-1 ring-emerald-500/20'
+                                                                ? 'border-brand-500 bg-brand-50/70 shadow-xs ring-1 ring-brand-500/20'
                                                                 : 'border-slate-200 bg-white hover:border-slate-300'
                                                         }`}
                                                     >
                                                         <div className="flex items-start justify-between gap-1.5">
                                                             <span className="text-xs font-bold text-slate-900 leading-snug">{sz.name}</span>
                                                             {isSelected && (
-                                                                <span className="size-4 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                                                                <span className="size-4 rounded-full bg-brand-500 text-white flex items-center justify-center shrink-0 mt-0.5">
                                                                     <Check size={10} className="stroke-[3]" />
                                                                 </span>
                                                             )}
                                                         </div>
                                                         <div className="text-[11px] font-semibold mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between">
-                                                            <span className="text-emerald-700 font-black font-mono">
+                                                            <span className="text-brand-600 font-black font-mono">
                                                                 ${cardEffectivePrice.toFixed(2)}
                                                             </span>
                                                             <span>
@@ -869,15 +869,15 @@ const ProductDetails = ({ product, storeInfo }) => {
                                             setSelectedQuantity(tier.qty);
                                         }
                                     }}
-                                    className={`p-3.5 rounded-2xl border-2 cursor-pointer flex items-center justify-between transition-all outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 select-none ${
+                                    className={`p-3.5 rounded-2xl border-2 cursor-pointer flex items-center justify-between transition-all outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 select-none ${
                                         selectedQuantity === tier.qty
-                                            ? 'border-emerald-600 bg-emerald-50/50 shadow-sm'
+                                            ? 'border-brand-500 bg-brand-50/50 shadow-sm'
                                             : 'border-slate-200 hover:border-slate-300 bg-white'
                                     }`}
                                 >
                                     <div className="flex items-center gap-3">
                                         <div className={`size-5 rounded-full border-2 flex items-center justify-center ${
-                                            selectedQuantity === tier.qty ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300'
+                                            selectedQuantity === tier.qty ? 'border-brand-500 bg-brand-500 text-white' : 'border-slate-300'
                                         }`}>
                                             {selectedQuantity === tier.qty && <Check size={12} className="stroke-[3]" />}
                                         </div>
@@ -889,7 +889,7 @@ const ProductDetails = ({ product, storeInfo }) => {
 
                                     <div className="text-right">
                                         {tier.badge && (
-                                            <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-600 text-white mb-1 inline-block">
+                                            <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-brand-500 text-white mb-1 inline-block">
                                                 {tier.badge}
                                             </span>
                                         )}
@@ -969,10 +969,10 @@ const ProductDetails = ({ product, storeInfo }) => {
                         <button
                             onClick={handleInstantBuyNow}
                             disabled={isCheckingOut || isOutOfStock}
-                            className={`w-full py-4 px-6 rounded-2xl font-black text-base flex items-center justify-center gap-2 transition focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${
+                            className={`w-full py-4 px-6 rounded-2xl font-black text-base flex items-center justify-center gap-2 transition focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${
                                 isOutOfStock
                                     ? 'bg-slate-300 text-slate-500 cursor-not-allowed shadow-none'
-                                    : 'bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white shadow-xl shadow-emerald-600/30 hover:scale-[1.01] cursor-pointer'
+                                    : 'bg-brand-500 hover:bg-brand-600 active:scale-98 text-white shadow-xl shadow-brand-500/30 hover:scale-[1.01] cursor-pointer'
                             }`}
                         >
                             <span>
@@ -1002,15 +1002,15 @@ const ProductDetails = ({ product, storeInfo }) => {
                     {/* Trust & Security Guarantee Seals Strip */}
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 grid grid-cols-3 gap-2 text-center text-slate-700">
                         <div className="flex flex-col items-center">
-                            <Lock size={18} className="text-emerald-600 mb-1" />
+                            <Lock size={18} className="text-brand-500 mb-1" />
                             <span className="text-[10px] font-bold leading-tight">256-Bit SSL Encrypted</span>
                         </div>
                         <div className="flex flex-col items-center">
-                            <Truck size={18} className="text-emerald-600 mb-1" />
+                            <Truck size={18} className="text-brand-500 mb-1" />
                             <span className="text-[10px] font-bold leading-tight">Tracked Delivery</span>
                         </div>
                         <div className="flex flex-col items-center">
-                            <RotateCcw size={18} className="text-emerald-600 mb-1" />
+                            <RotateCcw size={18} className="text-brand-500 mb-1" />
                             <span className="text-[10px] font-bold leading-tight">Buyer Protection</span>
                         </div>
                     </div>
@@ -1026,7 +1026,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                             <ul className="space-y-1.5 pt-2 border-t border-slate-100 text-xs font-medium text-slate-700">
                                 {(product.bullets || product.bulletPoints).map((b, idx) => (
                                     <li key={idx} className="flex items-start gap-2">
-                                        <Check size={14} className="text-emerald-600 shrink-0 mt-0.5" />
+                                        <Check size={14} className="text-brand-500 shrink-0 mt-0.5" />
                                         <span>{b}</span>
                                     </li>
                                 ))}
@@ -1079,7 +1079,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                         <div className="min-w-0 flex-1">
                             <p className="text-[11px] font-bold text-slate-900 truncate leading-tight">{product.name}</p>
                             <div className="flex items-center gap-1.5 leading-none mt-0.5">
-                                <span className="text-xs sm:text-sm font-black text-emerald-600 font-mono tracking-tight">${(currentTier.totalPrice + protectionFee).toFixed(2)}</span>
+                                <span className="text-xs sm:text-sm font-black text-brand-500 font-mono tracking-tight">${(currentTier.totalPrice + protectionFee).toFixed(2)}</span>
                                 {(compareAtPrice * currentTier.qty) > (currentTier.totalPrice + protectionFee) && (
                                     <span className="text-[10px] text-slate-400 line-through">
                                         ${(compareAtPrice * currentTier.qty).toFixed(2)}
@@ -1101,7 +1101,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                         <button
                             onClick={handleInstantBuyNow}
                             disabled={isCheckingOut || isOutOfStock}
-                            className="h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-xs shadow-sm shadow-emerald-600/30 flex items-center justify-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0"
+                            className="h-8 px-3 rounded-lg bg-brand-500 hover:bg-brand-500 active:scale-95 text-white font-extrabold text-xs shadow-sm shadow-brand-500/30 flex items-center justify-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0"
                         >
                             <Zap size={12} className="fill-white shrink-0" />
                             <span>Instant Buy</span>

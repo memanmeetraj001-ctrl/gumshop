@@ -33,7 +33,7 @@ export default function GlobalError({ error, reset }) {
                         onClick={() => {
                             try { reset(); } catch { handleHardReload(); }
                         }}
-                        className="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                        className="flex-1 py-3 px-4 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                     >
                         <RefreshCw size={14} />
                         <span>Reload Page</span>
