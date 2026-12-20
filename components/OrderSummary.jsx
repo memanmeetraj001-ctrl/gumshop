@@ -335,7 +335,7 @@ const OrderSummary = ({ totalPrice, items }) => {
                 className='w-full bg-emerald-600 hover:bg-emerald-500 active:scale-98 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-50'
             >
                 <Zap size={18} className="fill-white" />
-                <span>{isCheckingOut ? "Loading Checkout..." : `⚡ Buy Now • ${currency}${finalSubtotal.toFixed(2)}`}</span>
+                <span>{isCheckingOut ? "Loading Checkout..." : `Buy Now • ${currency}${finalSubtotal.toFixed(2)}`}</span>
             </button>
 
             {/* Trust Guarantee Badges */}

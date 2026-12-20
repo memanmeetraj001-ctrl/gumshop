@@ -52,7 +52,7 @@ export async function GET() {
         return NextResponse.json({
             ...result,
             homepageMode: (cookieMode === 'all' || cookieMode === 'custom') ? cookieMode : 'single',
-            selectedStores: Array.isArray(selectedStores) && selectedStores.length > 0 ? selectedStores : ['rubber-couch-toys-official-store', 'phantompaws-headless-horseman-pet-costume'],
+            selectedStores: Array.isArray(selectedStores) && selectedStores.length > 0 ? selectedStores : (result.homepageSlug ? [result.homepageSlug] : []),
             products
         }, { status: result.status || 200, headers: NO_CACHE_HEADERS });
     } catch (e) {
@@ -112,7 +112,7 @@ export async function POST(req) {
                 homepageSlug: current.homepageSlug,
                 homepageStore: current.homepageStore,
                 totalStores: current.totalStores,
-                selectedStores: incomingStores || ['rubber-couch-toys-official-store', 'phantompaws-headless-horseman-pet-costume'],
+                selectedStores: incomingStores || [],
                 products,
                 message: 'All shops combined marketplace mode enabled for homepage'
             }, { status: 200, headers: NO_CACHE_HEADERS });

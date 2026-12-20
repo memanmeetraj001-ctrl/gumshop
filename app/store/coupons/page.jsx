@@ -54,7 +54,7 @@ export default function StoreCoupons() {
                 currentStore = localStores.find(s => (s.username || s.slug || s.id || '').toLowerCase().replace(/^store_/, '') === cleanSlug);
                 if (!currentStore) {
                     try {
-                        const res = await fetch(`/api/store/data?slug=${encodeURIComponent(cleanSlug)}`, { cache: 'no-store' });
+                        const res = await fetch(`/api/store/data?slug=${encodeURIComponent(cleanSlug)}&fresh=true`, { cache: 'no-store' });
                         if (res.ok) {
                             const data = await res.json();
                             if (data.success && data.store) currentStore = data.store;
@@ -78,7 +78,7 @@ export default function StoreCoupons() {
                 setProducts(storeProducts || [])
             }
 
-            const data = await getAllCoupons()
+            const data = await getAllCoupons(currentStore.id || currentStore.username || '')
             const cleanCurId = (currentStore.id || currentStore.username || '').toLowerCase().replace(/^store_/, '');
             setCoupons((data || []).filter(c => {
                 const cSid = (c.storeId || '').toLowerCase().replace(/^store_/, '');
@@ -158,7 +158,7 @@ export default function StoreCoupons() {
     const handleDeleteCoupon = async (code) => {
         if (!confirm(`Delete coupon "${code}"?`)) return;
         try {
-            await dbDeleteCoupon(code);
+            await dbDeleteCoupon(code, store?.id || store?.username || '');
             setCoupons(prev => prev.filter(c => c.code !== code));
             toast.success("Coupon removed!");
         } catch {

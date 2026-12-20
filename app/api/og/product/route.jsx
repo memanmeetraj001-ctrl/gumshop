@@ -2,7 +2,29 @@ import { ImageResponse } from 'next/og';
 import { getProductById } from '@/lib/db/products';
 import { resolveAbsoluteMediaUrl } from '@/lib/feedUtils';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const SUPPORTED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/gif']);
+
+async function fetchOgImageDataUri(url) {
+    if (!url) return '';
+    try {
+        const res = await fetch(url, {
+            headers: { Accept: 'image/png, image/jpeg, image/gif' },
+            signal: AbortSignal.timeout(3000)
+        });
+        if (!res.ok) return '';
+        const ct = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+        if (!SUPPORTED_IMAGE_TYPES.has(ct)) return '';
+        const buf = await res.arrayBuffer();
+        if (!buf.byteLength || buf.byteLength > 3 * 1024 * 1024) return '';
+        const mime = ct === 'image/jpg' ? 'image/jpeg' : ct;
+        return `data:${mime};base64,${Buffer.from(buf).toString('base64')}`;
+    } catch {
+        return '';
+    }
+}
 
 export async function GET(req) {
     try {
@@ -14,14 +36,16 @@ export async function GET(req) {
             product = await getProductById(id).catch(() => null);
         }
 
-        const title = product?.name || product?.title || 'Featured Viral Deal & Creator Product';
+        const rawTitle = product?.name || product?.title || 'Featured Viral Deal & Creator Product';
+        const title = rawTitle.length > 72 ? `${rawTitle.slice(0, 69)}...` : rawTitle;
         const price = product?.price ? `$${Number(product.price).toFixed(2)}` : '$52.99';
         const compareAtPrice = product?.compareAtPrice ? `$${Number(product.compareAtPrice).toFixed(2)}` : null;
         const storeName = product?.storeName || 'GumShop Super Store';
-        const rawImg = product?.image || (Array.isArray(product?.images) && product?.images[0]) || '';
-        const image = rawImg ? resolveAbsoluteMediaUrl(rawImg) : '';
+        const rawImg = product?.image || (Array.isArray(product?.images) && product.images[0]) || '';
+        const imageUrl = rawImg ? resolveAbsoluteMediaUrl(rawImg) : '';
+        const image = await fetchOgImageDataUri(imageUrl);
 
-        return new ImageResponse(
+        const imageResponse = new ImageResponse(
             (
                 <div
                     style={{
@@ -33,7 +57,7 @@ export async function GET(req) {
                         backgroundColor: '#090d16',
                         backgroundImage: 'radial-gradient(circle at 25% 25%, #10b98125 0%, transparent 50%), radial-gradient(circle at 75% 75%, #06b6d420 0%, transparent 50%)',
                         padding: '60px',
-                        fontFamily: 'system-ui, -apple-system, sans-serif'
+                        fontFamily: 'sans-serif'
                     }}
                 >
                     {/* Top Header */}
@@ -48,12 +72,12 @@ export async function GET(req) {
                                     height: '44px',
                                     borderRadius: '12px',
                                     backgroundColor: '#10b981',
-                                    color: '#020617',
-                                    fontSize: '24px',
-                                    fontWeight: '900'
+                                    color: '#020617'
                                 }}
                             >
-                                ⚡
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="#020617" />
+                                </svg>
                             </div>
                             <span style={{ color: '#ffffff', fontSize: '28px', fontWeight: '800', letterSpacing: '-0.5px' }}>
                                 GumShop.online
@@ -73,7 +97,10 @@ export async function GET(req) {
                                 fontWeight: '700'
                             }}
                         >
-                            ✓ Verified Merchant Store
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M20 6L9 17l-5-5" stroke="#34d399" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                            <span>Verified Merchant Store</span>
                         </div>
                     </div>
 
@@ -104,10 +131,7 @@ export async function GET(req) {
                                     fontWeight: '900',
                                     lineHeight: '1.2',
                                     marginTop: '8px',
-                                    display: '-webkit-box',
-                                    WebkitLineClamp: 2,
-                                    WebkitBoxOrient: 'vertical',
-                                    overflow: 'hidden'
+                                    display: 'flex'
                                 }}
                             >
                                 {title}
@@ -152,9 +176,9 @@ export async function GET(req) {
                             fontWeight: '600'
                         }}
                     >
-                        <span>🔒 256-Bit SSL Gumroad Checkout</span>
-                        <span>📦 Free Worldwide Shipping Over $50</span>
-                        <span>🛡️ 30-Day Buyer Guarantee</span>
+                        <span>256-Bit SSL Gumroad Checkout</span>
+                        <span>Free Worldwide Shipping Over $50</span>
+                        <span>30-Day Buyer Guarantee</span>
                     </div>
                 </div>
             ),
@@ -163,6 +187,15 @@ export async function GET(req) {
                 height: 630
             }
         );
+
+        const pngBuffer = await imageResponse.arrayBuffer();
+        return new Response(pngBuffer, {
+            status: 200,
+            headers: {
+                'Content-Type': 'image/png',
+                'Cache-Control': 'public, max-age=3600, s-maxage=3600'
+            }
+        });
     } catch (e) {
         return new Response(`Failed to generate social preview: ${e.message}`, { status: 500 });
     }

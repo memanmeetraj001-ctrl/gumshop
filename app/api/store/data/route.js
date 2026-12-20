@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { clearDbCache, normalizeStoreSlug } from '@/lib/db/index';
+import { invalidateHomepageCache } from '@/lib/serverDb';
 import { 
     serverGetStore, 
     serverGetAllStores, 
@@ -35,10 +38,12 @@ export async function GET(req) {
         const { searchParams } = new URL(req.url);
         const slug = searchParams.get('slug') || searchParams.get('username') || searchParams.get('id');
         const isFresh = searchParams.get('fresh') === 'true';
+        const includeArchived = searchParams.get('includeArchived') === 'true';
         const responseHeaders = isFresh ? NO_CACHE_HEADERS : EDGE_CACHE_HEADERS;
 
         if (!slug) {
-            const allStores = await serverGetAllStores();
+            if (isFresh) clearDbCache();
+            const allStores = await serverGetAllStores({ bypassCache: isFresh, includeArchived });
             return NextResponse.json({
                 success: true,
                 isSupabase: isSupabaseConfigured(),
@@ -46,10 +51,12 @@ export async function GET(req) {
             }, { headers: responseHeaders });
         }
 
+        if (isFresh) clearDbCache();
         const store = await serverGetStore(slug);
-        let products = (Array.isArray(store?.products) && store.products.length > 0)
-            ? store.products
-            : (store && store.id ? await serverGetProducts(store.id) : []);
+        const dbProds = store && store.id ? await serverGetProducts(store.id, { bypassCache: isFresh }) : [];
+        let products = dbProds.length > 0
+            ? dbProds
+            : (Array.isArray(store?.products) ? store.products : []);
 
         // De-duplicate products: return lean store without duplicate products array inside store object
         const leanStore = store ? { ...store, products: [] } : null;
@@ -130,7 +137,15 @@ export async function DELETE(req) {
 
         const productId = searchParams.get('productId');
         if (productId) {
-            await serverDeleteProduct(productId);
+            const deleted = await serverDeleteProduct(productId);
+            if (!deleted) {
+                return NextResponse.json({ success: false, error: 'Failed to delete product' }, { status: 500, headers: NO_CACHE_HEADERS });
+            }
+            try {
+                revalidatePath('/');
+                revalidatePath('/shop');
+                revalidatePath(`/product/${productId}`);
+            } catch {}
             return NextResponse.json({
                 success: true,
                 isSupabase: isSupabaseConfigured(),
@@ -140,11 +155,45 @@ export async function DELETE(req) {
 
         const id = searchParams.get('id');
         const slug = searchParams.get('slug') || searchParams.get('username');
+        if (!id && !slug) {
+            return NextResponse.json({ success: false, error: 'Store id or slug is required' }, { status: 400, headers: NO_CACHE_HEADERS });
+        }
 
-        await serverDeleteStore(id, slug);
+        const deleted = await serverDeleteStore(id, slug);
+        if (!deleted) {
+            return NextResponse.json({ success: false, error: 'Store deletion failed or was blocked by database permissions' }, { status: 500, headers: NO_CACHE_HEADERS });
+        }
+
+        const cleanSlug = normalizeStoreSlug(slug || id);
+        try {
+            const cookieStore = await cookies();
+            const hpSlug = normalizeStoreSlug(cookieStore.get('gumshop_homepage_store')?.value || '');
+            if (hpSlug && hpSlug === cleanSlug) {
+                cookieStore.delete('gumshop_homepage_store');
+            }
+            const rawList = cookieStore.get('gumshop_homepage_stores')?.value;
+            if (rawList) {
+                const parsed = JSON.parse(rawList);
+                if (Array.isArray(parsed)) {
+                    const filtered = parsed.filter(s => normalizeStoreSlug(s) !== cleanSlug);
+                    cookieStore.set('gumshop_homepage_stores', JSON.stringify(filtered), { path: '/' });
+                }
+            }
+        } catch {}
+
+        try {
+            revalidatePath('/');
+            revalidatePath('/shop');
+            if (cleanSlug) {
+                revalidatePath(`/shop/${cleanSlug}`);
+                revalidatePath(`/creator/${cleanSlug}`);
+                revalidatePath(`/${cleanSlug}`);
+            }
+        } catch {}
 
         return NextResponse.json({
             success: true,
+            deletedSlug: cleanSlug,
             isSupabase: isSupabaseConfigured()
         }, { headers: NO_CACHE_HEADERS });
     } catch (e) {

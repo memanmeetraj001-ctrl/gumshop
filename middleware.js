@@ -14,9 +14,19 @@ export function middleware(request) {
     const host = request.headers.get('host') || '';
     const cleanHost = host.split(':')[0].toLowerCase();
 
-    // 0. Canonical apex domain enforcement: permanently redirect www -> apex
-    if (cleanHost === 'www.gumshop.online') {
-        url.host = 'gumshop.online';
+    const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0].trim().toLowerCase();
+    const isHttp = forwardedProto === 'http' || (!forwardedProto && url.protocol === 'http:');
+    const isLocalHost = cleanHost === 'localhost' || cleanHost === '127.0.0.1' || cleanHost.endsWith('.localhost');
+
+    // 0. Canonical HTTPS & apex domain enforcement: permanently redirect www / HTTP -> https://
+    if (
+        !isLocalHost &&
+        (cleanHost === 'www.gumshop.online' ||
+            (isHttp && (cleanHost === 'gumshop.online' || cleanHost.endsWith('.gumshop.online'))))
+    ) {
+        if (cleanHost === 'www.gumshop.online') {
+            url.host = 'gumshop.online';
+        }
         url.protocol = 'https:';
         url.port = '';
         return NextResponse.redirect(url, 301);

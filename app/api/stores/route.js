@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { dbGetAllStores, dbCreateStore, dbDeleteStore } from '@/lib/supabase';
+import { clearDbCache } from '@/lib/db/client';
+import { invalidateHomepageCache } from '@/lib/serverDb';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -22,9 +25,11 @@ export async function GET(req) {
   try {
     const { searchParams } = new URL(req?.url || 'http://localhost/api/stores');
     const isFresh = searchParams.get('fresh') === 'true';
+    const includeArchived = searchParams.get('includeArchived') === 'true';
     const responseHeaders = isFresh ? NO_CACHE_HEADERS : EDGE_CACHE_HEADERS;
 
-    const stores = await dbGetAllStores();
+    if (isFresh) clearDbCache();
+    const stores = await dbGetAllStores({ bypassCache: isFresh, includeArchived });
     return NextResponse.json({ success: true, stores }, { headers: responseHeaders });
   } catch (err) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500, headers: NO_CACHE_HEADERS });
@@ -51,8 +56,14 @@ export async function DELETE(req) {
     if (!storeId) {
       return NextResponse.json({ success: false, error: 'Store ID or slug required' }, { status: 400 });
     }
+    clearDbCache();
+    invalidateHomepageCache();
     const success = await dbDeleteStore(storeId);
-    return NextResponse.json({ success });
+    if (!success) {
+      return NextResponse.json({ success: false, error: 'Failed to delete store' }, { status: 500, headers: NO_CACHE_HEADERS });
+    }
+    try { revalidatePath('/'); revalidatePath('/shop'); } catch {}
+    return NextResponse.json({ success: true }, { headers: NO_CACHE_HEADERS });
   } catch (err) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }

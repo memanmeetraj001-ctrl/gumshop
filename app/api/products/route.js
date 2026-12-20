@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { dbGetProducts, dbCreateProduct, dbUpdateProduct, dbUpsertProductsBulk, dbDeleteProduct } from '@/lib/supabase';
+import { clearDbCache } from '@/lib/db/client';
 import { getAllProductsWithStores } from '@/lib/db/products';
 
 export const dynamic = 'force-dynamic';
@@ -94,8 +96,8 @@ export async function PATCH(req) {
       // 2. Synchronize parent store's products array in ONE single atomic PATCH!
       if (storeSlug) {
         try {
-          const { dbGetStoreBySlug, dbUpdateStore } = await import('@/lib/db/stores.js');
-          const store = await dbGetStoreBySlug(storeSlug);
+          const { getStoreBySlug, updateStore } = await import('@/lib/db/stores.js');
+          const store = await getStoreBySlug(storeSlug);
           if (store && Array.isArray(store.products)) {
             const updatesMap = new Map();
             items.forEach(i => { if (i?.id) updatesMap.set(i.id, i.updates || i); });
@@ -113,7 +115,7 @@ export async function PATCH(req) {
                 customBundles: u.customBundles || p.customBundles
               };
             });
-            await dbUpdateStore(storeSlug, { products: updatedProducts });
+            await updateStore(storeSlug, { products: updatedProducts });
           }
         } catch (e) {
           console.warn('Batch store array sync notice:', e.message);
@@ -145,8 +147,13 @@ export async function DELETE(req) {
     if (!id) {
       return NextResponse.json({ success: false, error: 'Product ID required' }, { status: 400, headers: NO_CACHE_HEADERS });
     }
+    clearDbCache();
     const success = await dbDeleteProduct(id);
-    return NextResponse.json({ success }, { headers: NO_CACHE_HEADERS });
+    if (!success) {
+      return NextResponse.json({ success: false, error: 'Failed to delete product' }, { status: 500, headers: NO_CACHE_HEADERS });
+    }
+    try { revalidatePath('/'); revalidatePath('/shop'); revalidatePath(`/product/${id}`); } catch {}
+    return NextResponse.json({ success: true }, { headers: NO_CACHE_HEADERS });
   } catch (err) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500, headers: NO_CACHE_HEADERS });
   }

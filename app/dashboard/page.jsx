@@ -65,74 +65,21 @@ const checkHasLocalSession = () => {
 
 const getInitialDashboardStores = () => {
     if (typeof window !== 'undefined') {
+        if (localStorage.getItem('gumshop_stores_cleared') === 'true') return [];
         try {
             const cached = localStorage.getItem('gumshop_cached_dashboard_stores');
             if (cached) {
                 const parsed = JSON.parse(cached);
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                    return parsed.map(s => {
-                        const slug = (s.username || s.slug || s.id || '').toLowerCase().replace(/^store_/, '');
-                        const isRubber = slug === 'rubber-couch-toys-official-store';
-                        const isPhantom = slug === 'phantompaws-headless-horseman-pet-costume';
-                        return {
-                            ...s,
-                            logo: s.logo || (isRubber ? 'https://theluckylk.com/cdn/shop/files/30kb.webp?crop=center&height=32&v=1792057646&width=32' : (isPhantom ? 'https://cdn.shopify.com/s/files/1/0680/7997/6546/files/1_1c648c33-92f0-4ba2-a0ec-487472836950.png?v=1790669403' : '')),
-                            avatar: s.avatar || s.logo || (isRubber ? 'https://theluckylk.com/cdn/shop/files/30kb.webp?crop=center&height=32&v=1792057646&width=32' : (isPhantom ? 'https://cdn.shopify.com/s/files/1/0680/7997/6546/files/1_1c648c33-92f0-4ba2-a0ec-487472836950.png?v=1790669403' : '')),
-                            productsCount: (typeof s.productsCount === 'number' && s.productsCount > 0)
-                                ? s.productsCount
-                                : (isRubber ? 174 : (isPhantom ? 1 : (Array.isArray(s.products) ? s.products.length : 0)))
-                        };
+                if (Array.isArray(parsed)) {
+                    return parsed.filter(st => {
+                        const slug = (st?.username || st?.slug || st?.id || '').toLowerCase().replace(/^store_/, '');
+                        return slug && !isStoreDeleted(st?.id) && !isStoreDeleted(slug) && !slug.includes('test');
                     });
                 }
             }
         } catch {}
-        try {
-            const local = getAllLocalStores();
-            if (Array.isArray(local) && local.length > 0) {
-                const filtered = local.filter(s => {
-                    const slug = (s.username || s.slug || s.id || '').toLowerCase();
-                    return !isStoreDeleted(s.id) && !isStoreDeleted(slug) && !slug.includes('test');
-                });
-                if (filtered.length > 0) return filtered;
-            }
-        } catch {}
     }
-    return [
-        {
-            id: 'store_rubber-couch-toys-official-store',
-            name: 'Rubber Couch Toys Official Store',
-            username: 'rubber-couch-toys-official-store',
-            description: 'We Sell Gel Ball Launcher (Toy Guns) which is a superior alternative to Airsoft.',
-            theme: 'viral_lander',
-            themeColor: '#10B981',
-            logo: 'https://theluckylk.com/cdn/shop/files/30kb.webp?crop=center&height=32&v=1792057646&width=32',
-            avatar: 'https://theluckylk.com/cdn/shop/files/30kb.webp?crop=center&height=32&v=1792057646&width=32',
-            status: 'active',
-            hasGumroad: false,
-            gumroadToken: '',
-            gumroadProductUrl: '',
-            productsCount: 174,
-            products: [],
-            createdAt: '2026-10-15T00:00:00.000Z'
-        },
-        {
-            id: 'store_phantompaws-headless-horseman-pet-costume',
-            name: 'PhantomPaws Headless Horseman Pet Costume',
-            username: 'phantompaws-headless-horseman-pet-costume',
-            description: "A headless horseman rider with a glowing jack-o'-lantern that straps onto your cat or small dog in seconds. Free tracked US shipping.",
-            theme: 'clean_beauty',
-            themeColor: '#F43F5E',
-            logo: 'https://cdn.shopify.com/s/files/1/0680/7997/6546/files/1_1c648c33-92f0-4ba2-a0ec-487472836950.png?v=1790669403',
-            avatar: 'https://cdn.shopify.com/s/files/1/0680/7997/6546/files/1_1c648c33-92f0-4ba2-a0ec-487472836950.png?v=1790669403',
-            status: 'active',
-            hasGumroad: true,
-            gumroadToken: '',
-            gumroadProductUrl: '',
-            productsCount: 1,
-            products: [],
-            createdAt: '2026-10-15T00:00:00.000Z'
-        }
-    ];
+    return [];
 };
 
 export default function MasterDashboardPage() {
@@ -272,8 +219,23 @@ export default function MasterDashboardPage() {
         setLoadingOrders(true);
         try {
             const ordersMap = new Map();
-            // Local edge orders
-            if (typeof window !== 'undefined') {
+            let serverLoaded = false;
+            // Authoritative Supabase server orders via /api/store/orders
+            try {
+                const res = await fetch(`/api/store/orders?_t=${Date.now()}`, { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json().catch(() => ({}));
+                    if (data.success && Array.isArray(data.orders)) {
+                        serverLoaded = true;
+                        data.orders.forEach(o => {
+                            if (o && o.id) ordersMap.set(o.id, o);
+                        });
+                    }
+                }
+            } catch {}
+
+            // Local edge fallback only if server was unreachable
+            if (!serverLoaded && typeof window !== 'undefined') {
                 const rawGen = localStorage.getItem('gumshop_recent_orders');
                 if (rawGen) {
                     try {
@@ -283,32 +245,7 @@ export default function MasterDashboardPage() {
                         }
                     } catch {}
                 }
-                for (let i = 0; i < localStorage.length; i++) {
-                    const k = localStorage.key(i);
-                    if (k && (k.startsWith('gumshop_recent_orders_') || k.startsWith('gumshop_db_orders/'))) {
-                        try {
-                            const parsed = JSON.parse(localStorage.getItem(k) || 'null');
-                            if (Array.isArray(parsed)) {
-                                parsed.forEach(o => { if (o && o.id) ordersMap.set(o.id, o); });
-                            } else if (parsed && parsed.id) {
-                                ordersMap.set(parsed.id, parsed);
-                            }
-                        } catch {}
-                    }
-                }
             }
-            // Supabase server orders via fast /api/store/orders
-            try {
-                const res = await fetch('/api/store/orders');
-                if (res.ok) {
-                    const data = await res.json().catch(() => ({}));
-                    if (Array.isArray(data.orders)) {
-                        data.orders.forEach(o => {
-                            if (o && o.id && !ordersMap.has(o.id)) ordersMap.set(o.id, o);
-                        });
-                    }
-                }
-            } catch {}
 
             const sorted = Array.from(ordersMap.values()).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
             setOrders(sorted);
@@ -327,36 +264,33 @@ export default function MasterDashboardPage() {
             const found = [];
             const seenSlugs = new Set();
 
-            // Clear any stale suppression flags in browser
-            if (typeof window !== 'undefined') {
-                localStorage.removeItem('gumshop_stores_cleared');
-                localStorage.removeItem('gumshop_empty_dashboard_ack');
-            }
-
             const fetchOpts = { cache: 'no-store', headers: { 'Pragma': 'no-cache' } };
             let rawStores = [];
+            let serverAnswered = false;
 
-            // 1. Fetch complete store data in a single fast call (/api/store/data)
+            // 1. Fetch fresh, uncached store list directly from Supabase via /api/store/data
             try {
-                const apiRes = await fetch(`/api/store/data?t=${Date.now()}`, fetchOpts).catch(() => null);
+                const apiRes = await fetch(`/api/store/data?includeArchived=true&fresh=true&t=${Date.now()}`, fetchOpts).catch(() => null);
                 if (apiRes && apiRes.ok) {
                     const apiData = await apiRes.json().catch(() => ({}));
-                    if (Array.isArray(apiData.stores) && apiData.stores.length > 0) {
+                    if (apiData.success && Array.isArray(apiData.stores)) {
                         rawStores = apiData.stores;
+                        serverAnswered = true;
                     }
                 }
             } catch (err) {
                 console.warn("Server store/data fetch warning:", err);
             }
 
-            // 2. Fallback to /api/stores only if /api/store/data returned no stores
-            if (rawStores.length === 0) {
+            // 2. Fallback to /api/stores only if /api/store/data failed to respond
+            if (!serverAnswered) {
                 try {
-                    const storesRes = await fetch(`/api/stores?t=${Date.now()}`, fetchOpts).catch(() => null);
+                    const storesRes = await fetch(`/api/stores?includeArchived=true&fresh=true&t=${Date.now()}`, fetchOpts).catch(() => null);
                     if (storesRes && storesRes.ok) {
                         const storesData = await storesRes.json().catch(() => ({}));
-                        if (Array.isArray(storesData.stores) && storesData.stores.length > 0) {
+                        if (storesData.success && Array.isArray(storesData.stores)) {
                             rawStores = storesData.stores;
+                            serverAnswered = true;
                         }
                     }
                 } catch (err) {
@@ -364,8 +298,8 @@ export default function MasterDashboardPage() {
                 }
             }
 
-            // 3. Fallback to local edge stores if network failed
-            if (rawStores.length === 0 && typeof window !== 'undefined') {
+            // 3. Only fall back to local edge stores if both server APIs were unreachable
+            if (!serverAnswered && typeof window !== 'undefined') {
                 rawStores = getAllLocalStores();
             }
 
@@ -391,16 +325,10 @@ export default function MasterDashboardPage() {
                 ) continue;
 
                 seenSlugs.add(slug);
-                const isRubber = slug === 'rubber-couch-toys-official-store';
-                const isPhantom = slug === 'phantompaws-headless-horseman-pet-costume';
                 const prods = Array.isArray(sStore.products) ? sStore.products : [];
-                let prodsCount = typeof sStore.productsCount === 'number' && sStore.productsCount > 0
+                const prodsCount = typeof sStore.productsCount === 'number' && sStore.productsCount > 0
                     ? sStore.productsCount 
                     : prods.length;
-                if (prodsCount === 0) {
-                    if (isRubber) prodsCount = 174;
-                    if (isPhantom) prodsCount = 1;
-                }
                 const hasGumroad = Boolean(
                     sStore.gumroadToken || 
                     sStore.gumroadProductUrl || 
@@ -415,11 +343,7 @@ export default function MasterDashboardPage() {
                     (typeof sStore.theme === 'object' ? sStore.theme?.primary : null) || 
                     '#10B981';
 
-                let storeDp = sStore.bioProfile?.avatar || sStore.avatar || sStore.logo || sStore.logo_url || (Array.isArray(sStore.products) && sStore.products[0]?.image) || '';
-                if (!storeDp) {
-                    if (isRubber) storeDp = 'https://theluckylk.com/cdn/shop/files/30kb.webp?crop=center&height=32&v=1792057646&width=32';
-                    if (isPhantom) storeDp = 'https://cdn.shopify.com/s/files/1/0680/7997/6546/files/1_1c648c33-92f0-4ba2-a0ec-487472836950.png?v=1790669403';
-                }
+                const storeDp = sStore.bioProfile?.avatar || sStore.avatar || sStore.logo || sStore.logo_url || (Array.isArray(sStore.products) && sStore.products[0]?.image) || '';
 
                 found.push({
                     id: sStore.id || `store_${slug}`,
@@ -440,48 +364,14 @@ export default function MasterDashboardPage() {
                 });
             }
 
-            // Guaranteed safety net: if found is still empty, populate the 2 authoritative stores
-            if (found.length === 0) {
-                found.push({
-                    id: 'store_rubber-couch-toys-official-store',
-                    name: 'Rubber Couch Toys Official Store',
-                    username: 'rubber-couch-toys-official-store',
-                    description: 'We Sell Gel Ball Launcher (Toy Guns) which is a superior alternative to Airsoft.',
-                    theme: 'viral_lander',
-                    themeColor: '#10B981',
-                    logo: 'https://theluckylk.com/cdn/shop/files/30kb.webp?crop=center&height=32&v=1792057646&width=32',
-                    avatar: 'https://theluckylk.com/cdn/shop/files/30kb.webp?crop=center&height=32&v=1792057646&width=32',
-                    status: 'active',
-                    hasGumroad: false,
-                    gumroadToken: '',
-                    gumroadProductUrl: '',
-                    productsCount: 174,
-                    products: [],
-                    createdAt: new Date().toISOString()
-                });
-                found.push({
-                    id: 'store_phantompaws-headless-horseman-pet-costume',
-                    name: 'PhantomPaws Headless Horseman Pet Costume',
-                    username: 'phantompaws-headless-horseman-pet-costume',
-                    description: "A headless horseman rider with a glowing jack-o'-lantern that straps onto your cat or small dog in seconds. Free tracked US shipping.",
-                    theme: 'clean_beauty',
-                    themeColor: '#F43F5E',
-                    logo: 'https://cdn.shopify.com/s/files/1/0680/7997/6546/files/1_1c648c33-92f0-4ba2-a0ec-487472836950.png?v=1790669403',
-                    avatar: 'https://cdn.shopify.com/s/files/1/0680/7997/6546/files/1_1c648c33-92f0-4ba2-a0ec-487472836950.png?v=1790669403',
-                    status: 'active',
-                    hasGumroad: true,
-                    gumroadToken: '',
-                    gumroadProductUrl: '',
-                    productsCount: 1,
-                    products: [],
-                    createdAt: new Date().toISOString()
-                });
-            }
-
             setShops(found);
-            if (typeof window !== 'undefined' && found.length > 0) {
+            if (typeof window !== 'undefined') {
                 try {
                     localStorage.setItem('gumshop_cached_dashboard_stores', JSON.stringify(found));
+                    if (found.length > 0) {
+                        localStorage.removeItem('gumshop_stores_cleared');
+                        localStorage.removeItem('gumshop_empty_dashboard_ack');
+                    }
                 } catch {}
             }
 
@@ -772,42 +662,69 @@ export default function MasterDashboardPage() {
         const displayLabel = shopSlug || shopId || 'this store';
         if (!confirm(`Permanently delete store "${displayLabel}"? All products and store data will be deleted.`)) return;
 
-        // 1. Immediately register tombstone so no background routine or seeder can resurrect it
-        if (shopSlug) markStoreDeleted(shopSlug);
-        if (shopId) markStoreDeleted(shopId);
+        try {
+            // 1. Authoritative server deletion (Supabase cascade + cache purge + verification)
+            await deleteStore(shopId, shopSlug);
 
-        // 2. Await deep deletion (Firebase, collection map, products cascade, local/session storage)
-        await deleteStore(shopId, shopSlug);
+            // 2. Register session tombstone only after server deletion confirmed
+            if (shopSlug) markStoreDeleted(shopSlug);
+            if (shopId) markStoreDeleted(shopId);
 
-        // 3. Filter shops state
-        const cleanSlug = (shopSlug || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
-        const cleanId = (shopId || '').toLowerCase();
-        const remaining = shops.filter(s => {
-            const sSlug = (s.username || s.name || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
-            const sId = (s.id || '').toLowerCase();
-            return sSlug !== cleanSlug && sId !== cleanId && s.id !== shopId && s.username !== shopSlug;
-        });
-        setShops(remaining);
+            // 3. Filter shops state and update dashboard localStorage cache
+            const cleanSlug = (shopSlug || '').toLowerCase().replace(/^store_/, '').replace(/[^a-z0-9-]+/g, '-');
+            const cleanId = (shopId || '').toLowerCase();
+            const remaining = shops.filter(s => {
+                const sSlug = (s.username || s.name || '').toLowerCase().replace(/^store_/, '').replace(/[^a-z0-9-]+/g, '-');
+                const sId = (s.id || '').toLowerCase();
+                return sSlug !== cleanSlug && sId !== cleanId && s.id !== shopId && s.username !== shopSlug;
+            });
+            setShops(remaining);
 
-        if (activeStore && (activeStore.username === shopSlug || activeStore.id === shopId || (cleanSlug && activeStore.username === cleanSlug))) {
-            const nextActive = remaining[0] || null;
-            setActiveStore(nextActive);
-            if (nextActive) setActiveStoreSlug(nextActive);
-            else if (typeof window !== 'undefined') {
-                localStorage.removeItem('gumshop_active_store');
-                localStorage.removeItem('active_store_cache');
-                localStorage.removeItem('active_store_slug');
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('gumshop_cached_dashboard_stores', JSON.stringify(remaining));
+                [
+                    `store_${cleanSlug}`,
+                    `cloned_store_${cleanSlug}`,
+                    `cached_store_${cleanSlug}`,
+                    `gumroad_token_${cleanSlug}`,
+                    `gumroad_token_store_${cleanSlug}`,
+                    `gumroad_url_${cleanSlug}`,
+                    `gumshop_recent_orders_${cleanSlug}`,
+                    `gumshop_recent_orders_store_${cleanSlug}`
+                ].forEach(k => localStorage.removeItem(k));
+                if (remaining.length === 0) {
+                    localStorage.setItem('gumshop_empty_dashboard_ack', 'true');
+                    localStorage.setItem('gumshop_stores_cleared', 'true');
+                }
             }
+
+            if (activeStore && (activeStore.username === shopSlug || activeStore.id === shopId || (cleanSlug && activeStore.username === cleanSlug))) {
+                const nextActive = remaining[0] || null;
+                setActiveStore(nextActive);
+                if (nextActive) setActiveStoreSlug(nextActive);
+                else if (typeof window !== 'undefined') {
+                    localStorage.removeItem('gumshop_active_store');
+                    localStorage.removeItem('active_store_cache');
+                    localStorage.removeItem('active_store_slug');
+                    localStorage.removeItem('active_store_data');
+                }
+            }
+            if (homepageStoreSlug && (homepageStoreSlug === shopSlug || homepageStoreSlug === shopId || homepageStoreSlug === cleanSlug)) {
+                const nextHome = remaining[0]?.username || '';
+                setHomepageStoreSlug(nextHome);
+                setHomepageStoreSlugState(nextHome);
+            }
+            if (selectedHomepageStores.includes(cleanSlug)) {
+                const nextSelected = selectedHomepageStores.filter(x => x !== cleanSlug);
+                setSelectedHomepageStores(nextSelected);
+                await setHomepageSelectedStores(nextSelected);
+            }
+
+            toast.success(`Store "${displayLabel}" permanently deleted.`);
+        } catch (err) {
+            console.error('Delete store failed:', err);
+            toast.error(err?.message || `Failed to permanently delete "${displayLabel}".`);
         }
-        if (homepageStoreSlug && (homepageStoreSlug === shopSlug || homepageStoreSlug === shopId || homepageStoreSlug === cleanSlug)) {
-            const nextHome = remaining[0]?.username || '';
-            setHomepageStoreSlug(nextHome);
-            setHomepageStoreSlugState(nextHome);
-        }
-        if (remaining.length === 0 && typeof window !== 'undefined') {
-            localStorage.setItem('gumshop_empty_dashboard_ack', 'true');
-        }
-        toast.success(`Store "${displayLabel}" permanently deleted.`);
     };
 
     // Set Active Store
@@ -977,19 +894,38 @@ export default function MasterDashboardPage() {
         }
     };
 
-    // Store Archive / Unarchive
-    const handleToggleArchive = (shop) => {
-        const nextStatus = shop.status === 'archived' ? 'active' : 'archived';
-        setShops(prev => prev.map(s => s.id === shop.id ? { ...s, status: nextStatus } : s));
+    // Store Archive / Unarchive (persisted to Supabase)
+    const handleToggleArchive = async (shop) => {
+        const prevStatus = shop.status || 'active';
+        const nextStatus = prevStatus === 'archived' ? 'active' : 'archived';
+        const updatedShops = shops.map(st => st.id === shop.id ? { ...st, status: nextStatus } : st);
+        setShops(updatedShops);
 
-        if (typeof window !== 'undefined') {
-            const cleanSlug = shop.username;
-            const updated = { ...shop, status: nextStatus };
-            localStorage.setItem(`store_${cleanSlug}`, JSON.stringify(updated));
-            localStorage.setItem(`cloned_store_${cleanSlug}`, JSON.stringify(updated));
+        try {
+            const res = await fetch('/api/store/data', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    store: {
+                        id: shop.id,
+                        username: shop.username,
+                        name: shop.name,
+                        status: nextStatus
+                    }
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || 'Failed to update store status');
+            }
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('gumshop_cached_dashboard_stores', JSON.stringify(updatedShops));
+            }
+            toast.success(nextStatus === 'archived' ? `Store "${shop.name}" archived.` : `Store "${shop.name}" restored.`);
+        } catch (err) {
+            setShops(prev => prev.map(st => st.id === shop.id ? { ...st, status: prevStatus } : st));
+            toast.error(err?.message || 'Failed to update store archive status');
         }
-
-        toast.success(nextStatus === 'archived' ? `Store "${shop.name}" archived.` : `Store "${shop.name}" restored.`);
     };
 
     // Open Duplication Modal

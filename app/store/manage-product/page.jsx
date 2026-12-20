@@ -115,7 +115,7 @@ export default function StoreManageProducts() {
             if (targetSlug) {
                 try {
                     const cleanSlug = targetSlug.toLowerCase().replace(/^store_/, '');
-                    const res = await fetch(`/api/store/data?slug=${encodeURIComponent(cleanSlug)}`, { cache: 'no-store' });
+                    const res = await fetch(`/api/store/data?slug=${encodeURIComponent(cleanSlug)}&fresh=true`, { cache: 'no-store' });
                     if (res.ok) {
                         const data = await res.json();
                         if (data.success && data.store) {

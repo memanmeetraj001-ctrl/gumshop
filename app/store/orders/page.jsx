@@ -126,7 +126,7 @@ export default function StoreOrders() {
                 if (targetSlug) {
                     try {
                         const cleanSlug = targetSlug.toLowerCase().replace(/^store_/, '');
-                        const res = await fetch(`/api/store/data?slug=${encodeURIComponent(cleanSlug)}`, { cache: 'no-store' });
+                        const res = await fetch(`/api/store/data?slug=${encodeURIComponent(cleanSlug)}&fresh=true`, { cache: 'no-store' });
                         if (res.ok) {
                             const data = await res.json();
                             if (data.success && data.store) {
@@ -147,26 +147,28 @@ export default function StoreOrders() {
                 const storeSlug = store?.username || targetSlug || '';
                 const cleanSid = (storeId || storeSlug).toLowerCase().replace(/^store_/, '');
 
-                // 1. Fetch server-persisted completed orders directly from API bridge
+                // 1. Fetch server-persisted orders directly from authoritative API bridge
                 let serverOrders = [];
+                let serverLoaded = false;
                 try {
                     const queryParam = storeSlug || cleanSid || storeId;
-                    const res = await fetch(`/api/store/orders?store=${encodeURIComponent(queryParam)}&storeId=${encodeURIComponent(storeId)}`, {
+                    const res = await fetch(`/api/store/orders?store=${encodeURIComponent(queryParam)}&storeId=${encodeURIComponent(storeId)}&_t=${Date.now()}`, {
                         cache: 'no-store'
                     });
                     if (res.ok) {
                         const data = await res.json().catch(() => ({}));
                         if (data.success && Array.isArray(data.orders)) {
                             serverOrders = data.orders;
+                            serverLoaded = true;
                         }
                     }
                 } catch (e) {
                     console.warn("Server orders API bridge notice:", e);
                 }
 
-                // 3. Fetch from localStorage: check store-scoped orders first, then filter general orders
+                // 3. Only use localStorage fallback if server API was unreachable (prevents deleted orders coming back)
                 let localOrders = [];
-                if (typeof window !== 'undefined') {
+                if (!serverLoaded && typeof window !== 'undefined') {
                     try {
                         const storeScopedRaw = localStorage.getItem(`gumshop_recent_orders_${storeId}`) || 
                                                localStorage.getItem(`gumshop_recent_orders_store_${cleanSid}`) ||

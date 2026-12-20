@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { getAllStores } from '@/lib/db/stores.js';
 import { getAllProductsWithStores } from '@/lib/db/products.js';
+import { getCanonicalBaseUrl, resolveAbsoluteMediaUrl } from '@/lib/feedUtils.js';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 3600;
 
 export async function GET() {
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
+        const baseUrl = getCanonicalBaseUrl();
         const stores = await getAllStores().catch(() => []);
         const products = await getAllProductsWithStores().catch(() => []);
 
@@ -45,7 +46,7 @@ export async function GET() {
                 productUrl: `${baseUrl}/product/${p.id}`,
                 storeName: p.storeName || p.storeSlug,
                 storeSlug: p.storeSlug,
-                image: p.image || (Array.isArray(p.images) && p.images[0]) || '',
+                image: resolveAbsoluteMediaUrl(p.image || (Array.isArray(p.images) && p.images[0]), baseUrl),
                 features: Array.isArray(p.bulletPoints) ? p.bulletPoints : (Array.isArray(p.bullets) ? p.bullets : []),
                 bundles: Array.isArray(p.customBundles) ? p.customBundles.map(b => ({
                     quantity: b.qty,

@@ -82,12 +82,14 @@ export default function Cart() {
         createCartArray();
     }, [cartItems, cartProducts, products]);
 
+    const totalItems = cartArray.reduce((sum, item) => sum + (parseInt(item.quantity, 10) || 0), 0);
+
     return cartArray.length > 0 ? (
         <div className="min-h-screen mx-6 text-slate-800">
 
             <div className="max-w-7xl mx-auto ">
                 {/* Title */}
-                <PageTitle heading="My Cart" text="items in your cart" linkText="Add more" />
+                <PageTitle heading="My Cart" text={`${totalItems} ${totalItems === 1 ? 'item' : 'items'} in your cart`} linkText="Add more" />
 
                 <div className="flex items-start justify-between gap-5 max-lg:flex-col">
 
