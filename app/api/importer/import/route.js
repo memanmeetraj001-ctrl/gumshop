@@ -186,13 +186,15 @@ export async function POST(req) {
             const effectiveRatio = (anchorVarPrice > 0 && price > 0) ? (price / anchorVarPrice) : 1;
 
             const unsortedVariants = rawVariants.map(v => {
+                const matchedImage = v.image ? upgradeShopifyImageUrl(v.image) : '';
                 if (allVariantsShareSamePrice) {
                     return {
                         ...v,
                         price: price,
                         priceDelta: 0,
                         compareAtPrice: finalCompareAt,
-                        effectivePrice: price
+                        effectivePrice: price,
+                        image: matchedImage
                     };
                 }
                 const vRawPrice = parseFloat(v.price || 0);
@@ -209,7 +211,8 @@ export async function POST(req) {
                     price: vEffPrice || price,
                     priceDelta: vDelta,
                     compareAtPrice: vScaledCompare,
-                    effectivePrice: vEffPrice || price
+                    effectivePrice: vEffPrice || price,
+                    image: matchedImage
                 };
             });
             const processedVariants = [
@@ -223,7 +226,8 @@ export async function POST(req) {
                     return {
                         ...s,
                         priceDelta: matchedVar ? matchedVar.priceDelta : (allVariantsShareSamePrice ? 0 : (parseFloat(s.priceDelta) || 0)),
-                        effectivePrice: matchedVar ? matchedVar.price : (allVariantsShareSamePrice ? price : (price + (parseFloat(s.priceDelta) || 0)))
+                        effectivePrice: matchedVar ? matchedVar.price : (allVariantsShareSamePrice ? price : (price + (parseFloat(s.priceDelta) || 0))),
+                        image: s.image || matchedVar?.image || ''
                     };
                 })
                 : (processedVariants.length > 0
@@ -232,7 +236,8 @@ export async function POST(req) {
                         name: v.name,
                         sku: v.sku,
                         priceDelta: v.priceDelta,
-                        effectivePrice: v.price
+                        effectivePrice: v.price,
+                        image: v.image || ''
                     }))
                     : []);
 
@@ -266,6 +271,7 @@ export async function POST(req) {
                 sizes: processedSizes,
                 variants: processedVariants,
                 options: Array.isArray(p.options) ? p.options : [],
+                optionImages: p.optionImages || Object.fromEntries(processedVariants.filter(v => v.image).map(v => [v.name, v.image])),
                 faqs: Array.isArray(p.faqs) ? p.faqs : [],
                 badges: Array.isArray(p.badges) ? p.badges : [],
                 reviews: normalizedReviews,
@@ -276,8 +282,12 @@ export async function POST(req) {
                 compareAtPrice: finalCompareAt,
                 currency: autoConvertCurrency ? 'USD' : (p.currency || 'USD'),
                 category: p.category || 'Featured',
-                image: p.image || '',
-                images: Array.isArray(p.images) && p.images.length > 0 ? p.images : [p.image].filter(Boolean),
+                image: p.image || processedVariants[0]?.image || '',
+                images: Array.from(new Set([
+                    ...(Array.isArray(p.images) ? p.images : []),
+                    p.image,
+                    ...processedVariants.map(v => v.image)
+                ].filter(Boolean).map(u => upgradeShopifyImageUrl(u)))).slice(0, 50),
                 tags: Array.isArray(p.tags) ? p.tags : [],
                 sku: p.sku || '',
                 inStock: p.inStock !== false,

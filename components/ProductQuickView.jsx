@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useMemo, useEffect } from 'react';
-import { normalizeProductOptions, getProductVariantPricing } from '@/lib/productOptions';
+import { normalizeProductOptions, getProductVariantPricing, resolveVariantImage, getMergedProductImages } from '@/lib/productOptions';
 import { useDispatch } from 'react-redux';
 import { addToCart } from '@/lib/features/cart/cartSlice';
 import { X, Star, ShoppingBag, Zap, ShieldCheck, Truck, Check, Heart } from 'lucide-react';
@@ -21,30 +21,40 @@ export default function ProductQuickView({ product, isOpen, onClose, onOpenCart 
     const optionInfo = useMemo(() => normalizeProductOptions(product), [product]);
     const [selectedOption, setSelectedOption] = useState('');
 
+    const images = useMemo(() => getMergedProductImages(
+        product,
+        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600'
+    ), [product]);
+
     useEffect(() => {
         if (optionInfo?.optionsList?.length > 0) {
-            setSelectedOption(optionInfo.optionsList[0]);
+            const firstOpt = optionInfo.optionsList[0];
+            setSelectedOption(firstOpt);
+            const firstImg = resolveVariantImage(product, firstOpt, '');
+            const idx = firstImg ? images.indexOf(firstImg) : -1;
+            setActiveImageIndex(idx >= 0 ? idx : 0);
         } else {
             setSelectedOption('');
+            setActiveImageIndex(0);
         }
         setQuantity(1);
-        setActiveImageIndex(0);
-    }, [product?.id, optionInfo]);
+    }, [product?.id, optionInfo, images]);
 
     if (!isOpen || !product) return null;
 
     const isWishlisted = has(product.id);
-    const images = product.images?.length > 0 ? product.images : [product.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600'];
     
-    // Dynamic variant pricing
+    // Dynamic variant pricing & image
     const pricing = getProductVariantPricing(product, selectedOption);
     const price = pricing.effectivePrice || parseFloat(product.price !== undefined && product.price !== null ? product.price : 52.99);
+    const activeOptImg = pricing.matchedImage || resolveVariantImage(product, selectedOption, '');
     const compareAtPrice = parseFloat(product.compareAtPrice || (price === 52.99 ? 69.99 : Math.round(price * 1.35 * 100) / 100));
     const discountPercent = compareAtPrice > price ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100) : 0;
 
     const handleAddToCart = () => {
         const itemPayload = {
             ...product,
+            image: activeOptImg || images[activeImageIndex] || images[0],
             price,
             selectedOption: selectedOption || null,
             variantName: selectedOption || null
@@ -224,18 +234,28 @@ export default function ProductQuickView({ product, isOpen, onClose, onOpenCart 
                                     <div className="flex flex-wrap gap-2">
                                         {optionInfo.optionsList.map(opt => {
                                             const isSelected = (selectedOption || optionInfo.optionsList[0]) === opt;
+                                            const optImg = resolveVariantImage(product, opt, '');
                                             return (
                                                 <button
                                                     key={opt}
                                                     type="button"
-                                                    onClick={() => setSelectedOption(opt)}
-                                                    className={`px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer ${
+                                                    onClick={() => {
+                                                        setSelectedOption(opt);
+                                                        if (optImg) {
+                                                            const matchIdx = images.indexOf(optImg);
+                                                            if (matchIdx >= 0) setActiveImageIndex(matchIdx);
+                                                        }
+                                                    }}
+                                                    className={`px-3 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${
                                                         isSelected
                                                             ? 'bg-slate-900 text-white shadow-xs'
                                                             : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80'
                                                     }`}
                                                 >
-                                                    {opt}
+                                                    {optImg && (
+                                                        <img src={getSafeImageUrl(optImg)} alt={opt} className="size-5 rounded-md object-cover shrink-0" />
+                                                    )}
+                                                    <span>{opt}</span>
                                                 </button>
                                             );
                                         })}

@@ -50,6 +50,7 @@ import {
     getStoreAndCatalogSync 
 } from '@/lib/storePresets';
 import { getSafeImageUrl, handleImageError } from '@/lib/imageUtils';
+import { normalizeProductOptions, getProductVariantPricing, resolveVariantImage, getMergedProductImages } from '@/lib/productOptions';
 import { safeJsonLd, getSafeHttpUrl, isValidMetaPixelId, isValidTiktokPixelId } from '@/lib/sanitize';
 import LiveSalesToaster from '@/components/LiveSalesToaster';
 import toast from 'react-hot-toast';
@@ -138,122 +139,6 @@ function resolveCtaTheme(themeColor, isDarkSurface = false) {
         backgroundColor: effectiveBg,
         color: isLightBg ? '#020617' : '#ffffff',
         fillClass: isLightBg ? 'fill-slate-950' : 'fill-white'
-    };
-}
-
-function getProductVariantPricing(product, variantOrSizeName) {
-    const basePrice = parseFloat(product?.price !== undefined && product?.price !== null && product?.price !== '' ? product.price : 52.99);
-    if (!variantOrSizeName || !product) {
-        return { effectivePrice: basePrice, priceDelta: 0, matchedVariant: null };
-    }
-    const cleanName = String(variantOrSizeName).toLowerCase().trim();
-
-    const rawVariants = Array.isArray(product.variants) ? product.variants : [];
-    const allVariantsShareSamePrice = rawVariants.length > 0 && rawVariants.every(v => Math.abs(parseFloat(v.price || 0) - parseFloat(rawVariants[0]?.price || 0)) < 0.01);
-
-    // 1. Check product.variants
-    if (rawVariants.length > 0) {
-        const matched = rawVariants.find(v => {
-            if (!v) return false;
-            if (v.id && String(v.id) === String(variantOrSizeName)) return true;
-            const vName = String(v.name || v.label || v.title || '').toLowerCase().trim();
-            return vName === cleanName || vName.includes(cleanName) || cleanName.includes(vName);
-        });
-        if (matched) {
-            const vPrice = parseFloat(matched.price || 0);
-            const baseV0Price = parseFloat(rawVariants[0]?.price || 0);
-            let priceDelta = 0;
-
-            if (allVariantsShareSamePrice) {
-                priceDelta = 0;
-            } else if (baseV0Price > 0 && vPrice > baseV0Price) {
-                const discountRatio = (baseV0Price > 0 && basePrice < baseV0Price) ? (basePrice / baseV0Price) : 1;
-                priceDelta = Math.round((vPrice - baseV0Price) * discountRatio * 100) / 100;
-            } else if (matched.priceDelta !== undefined && matched.priceDelta !== null && !isNaN(parseFloat(matched.priceDelta))) {
-                const rawDelta = Math.max(0, parseFloat(matched.priceDelta));
-                if (Math.abs((basePrice + rawDelta) - vPrice) < 0.01 && vPrice > basePrice && (baseV0Price === vPrice || allVariantsShareSamePrice)) {
-                    priceDelta = 0;
-                } else {
-                    priceDelta = rawDelta;
-                }
-            } else if (matched.effectivePrice && parseFloat(matched.effectivePrice) > basePrice && !allVariantsShareSamePrice) {
-                priceDelta = Math.max(0, Math.round((parseFloat(matched.effectivePrice) - basePrice) * 100) / 100);
-            }
-
-            return {
-                effectivePrice: Math.round((basePrice + priceDelta) * 100) / 100,
-                priceDelta,
-                matchedVariant: matched
-            };
-        }
-    }
-
-    // 2. Check product.sizes
-    if (Array.isArray(product.sizes) && product.sizes.length > 0) {
-        const rawSizes = product.sizes;
-        const allSizesShareSamePrice = rawSizes.every(s => Math.abs(parseFloat(s.priceDelta || 0) - parseFloat(rawSizes[0]?.priceDelta || 0)) < 0.01);
-        const matched = rawSizes.find(s => {
-            if (!s) return false;
-            const sName = String(s.name || s.label || '').toLowerCase().trim();
-            return sName === cleanName || sName.includes(cleanName) || cleanName.includes(sName);
-        });
-        if (matched) {
-            let priceDelta = parseFloat(matched.priceDelta) || 0;
-            if (allSizesShareSamePrice || allVariantsShareSamePrice) {
-                priceDelta = 0;
-            }
-            return {
-                effectivePrice: Math.round((basePrice + priceDelta) * 100) / 100,
-                priceDelta,
-                matchedVariant: matched
-            };
-        }
-    }
-
-    return { effectivePrice: basePrice, priceDelta: 0, matchedVariant: null };
-}
-
-function normalizeProductOptions(product) {
-    if (!product) return { hasOptions: false, optionsList: [], hasBundles: false, rawVariants: [] };
-
-    // 1. Check custom variants (excluding single dummy "Default Title")
-    const rawVariants = Array.isArray(product.variants) ? product.variants.filter(v => {
-        if (!v) return false;
-        const vTitle = String(v.name || v.title || v.label || '').trim().toLowerCase();
-        return vTitle && vTitle !== 'default title';
-    }) : [];
-
-    // 2. Check wearable / custom sizes
-    const rawSizes = Array.isArray(product.sizes) ? product.sizes : [];
-
-    // 3. Check Shopify options: [{ name: 'Color', values: ['Pink', 'White'] }]
-    let rawOptionsList = [];
-    if (Array.isArray(product.options) && product.options.length > 0) {
-        product.options.forEach(opt => {
-            if (Array.isArray(opt?.values)) {
-                rawOptionsList.push(...opt.values);
-            } else if (typeof opt === 'string' && opt.toLowerCase() !== 'title' && opt.toLowerCase() !== 'default title') {
-                rawOptionsList.push(opt);
-            }
-        });
-    }
-
-    // Candidate list of labels
-    const candidateList = rawVariants.length > 0
-        ? rawVariants.map(v => typeof v === 'string' ? v : (v.name || v.label || v.title || String(v)))
-        : (rawSizes.length > 0
-            ? rawSizes.map(s => typeof s === 'string' ? s : (s.name || s.label || s.title || String(s)))
-            : rawOptionsList);
-
-    const uniqueOptions = Array.from(new Set(candidateList.filter(Boolean)));
-    const hasBundleOptions = Array.isArray(product.customBundles) && product.customBundles.length > 1;
-    const hasOptions = uniqueOptions.length > 1 || (uniqueOptions.length >= 1 && hasBundleOptions) || hasBundleOptions;
-
-    return {
-        hasOptions,
-        optionsList: uniqueOptions,
-        hasBundles: hasBundleOptions,
-        rawVariants
     };
 }
 
@@ -489,7 +374,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
     // High-Conversion Sales States
     const [showStickyBar, setShowStickyBar] = useState(false);
     const [selectedPackIndex, setSelectedPackIndex] = useState(0);
-    const [selectedSize, setSelectedSize] = useState('Medium (M)');
+    const [selectedSize, setSelectedSize] = useState('');
 
     // Scroll listener for sticky floating buy bar (throttled with RAF & boolean gating for 60fps smooth scrolling)
     useEffect(() => {
@@ -685,15 +570,11 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
         }
     }, []);
 
-    // Resolve hero product's gallery images for automatic carousel
+    // Resolve hero product's gallery images including all variant photos
     const heroItemForCarousel = (products && products.length > 0) ? products[0] : null;
     const heroGalleryImages = useMemo(() => {
         if (!heroItemForCarousel) return [];
-        if (Array.isArray(heroItemForCarousel.images) && heroItemForCarousel.images.length > 0) {
-            return heroItemForCarousel.images.filter(img => typeof img === 'string' && img.trim().length > 0);
-        }
-        if (heroItemForCarousel.image) return [heroItemForCarousel.image];
-        return [];
+        return getMergedProductImages(heroItemForCarousel);
     }, [heroItemForCarousel]);
 
     // Auto-advance hero photo carousel every 3.5s (pausing on hover / interaction)
@@ -1897,15 +1778,18 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                             ] : [])));
 
                                                 const heroSizes = rawSizes.map(s => {
-                                                    if (typeof s === 'string') return { name: s, label: s };
+                                                    if (typeof s === 'string') return { name: s, label: s, image: resolveVariantImage(heroItem, s, '') };
+                                                    const sName = s.name || s.title || s.label || String(s);
                                                     return {
-                                                        name: s.name || s.title || s.label || String(s),
-                                                        label: s.label || s.name || s.title || String(s),
-                                                        popular: Boolean(s.popular)
+                                                        name: sName,
+                                                        label: s.label || sName,
+                                                        popular: Boolean(s.popular),
+                                                        image: s.image || resolveVariantImage(heroItem, sName, '')
                                                     };
                                                 });
 
-                                                const activeSizeName = selectedSize || heroSizes[1]?.name || heroSizes[0]?.name || '';
+                                                const defaultHeroSize = hasWearableSizes ? (heroSizes[1]?.name || heroSizes[0]?.name || '') : (heroSizes[0]?.name || '');
+                                                const activeSizeName = selectedSize || defaultHeroSize;
                                                 const sizePricing = getProductVariantPricing(heroItem, activeSizeName);
                                                 const sizePriceDelta = sizePricing.priceDelta;
                                                 const effectiveHeroPrice = sizePricing.effectivePrice;
@@ -1963,6 +1847,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
 
                                                 const heroItemWithVariant = {
                                                     ...heroItem,
+                                                    image: sizePricing.matchedImage || resolveVariantImage(heroItem, activeSizeName, heroItem.image),
                                                     variant: activeSizeName,
                                                     selectedVariantId: sizePricing.matchedVariant?.id || '',
                                                     price: activeBundle.pricePerUnit || effectiveHeroPrice
@@ -2013,20 +1898,28 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                         <span>{hasWearableSizes ? '📏 Fit Guide' : '🛡️ Specs'}</span>
                                                                     </button>
                                                                 </div>
-                                                                <div className={`grid gap-1.5 ${heroSizes.length === 4 ? 'grid-cols-4' : (heroSizes.length <= 3 ? 'grid-cols-3' : 'grid-cols-4')}`}>
+                                                                <div className={`grid gap-1.5 ${heroSizes.length === 4 ? 'grid-cols-4' : (heroSizes.length <= 3 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3')}`}>
                                                                     {heroSizes.map((sz, sIdx) => {
                                                                         const sName = String(sz.name || sz.label || '');
-                                                                        const isSelected = activeSizeName === sName || (!selectedSize && (sz.popular || sIdx === 1));
+                                                                        const isSelected = activeSizeName === sName;
                                                                         const matchParen = sName.match(/\(([^)]+)\)/);
-                                                                        const shortLabel = sz.short || (matchParen ? matchParen[1] : (sName.length <= 4 ? sName : sName.slice(0, 3)));
-                                                                        const subLabel = sName.includes('(') ? sName.split('(')[0].trim() : sName;
+                                                                        const shortLabel = sz.short || (hasWearableSizes ? (matchParen ? matchParen[1] : (sName.length <= 4 ? sName : sName.slice(0, 3))) : '');
+                                                                        const subLabel = sName.includes('(') && hasWearableSizes ? sName.split('(')[0].trim() : sName;
                                                                         const isPopular = sz.popular || sName.includes('(M)') || sName.toLowerCase().startsWith('med');
+                                                                        const szImg = sz.image || resolveVariantImage(heroItem, sName, '');
                                                                         return (
                                                                             <button
                                                                                 key={sName}
                                                                                 type="button"
-                                                                                onClick={() => setSelectedSize(sName)}
-                                                                                className={`relative py-2 px-1.5 rounded-xl text-center cursor-pointer transition-all duration-150 touch-manipulation select-none active:scale-95 border-2 ${
+                                                                                onClick={() => {
+                                                                                    setSelectedSize(sName);
+                                                                                    setIsHoveredHeroPhoto(true);
+                                                                                    if (szImg) {
+                                                                                        const matchIdx = heroGalleryImages.indexOf(szImg);
+                                                                                        if (matchIdx >= 0) setActiveHeroPhotoIndex(matchIdx);
+                                                                                    }
+                                                                                }}
+                                                                                className={`relative py-2 px-2 rounded-xl text-left cursor-pointer transition-all duration-150 touch-manipulation select-none active:scale-95 border-2 flex items-center gap-2 ${
                                                                                     isSelected
                                                                                         ? 'border-slate-950 bg-slate-950 text-white shadow-sm ring-1 ring-slate-950'
                                                                                         : 'border-slate-200 bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50'
@@ -2039,10 +1932,27 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                                         Popular
                                                                                     </span>
                                                                                 )}
-                                                                                <span className="block text-xs font-black leading-none">{shortLabel}</span>
-                                                                                <span className={`block text-[8.5px] font-medium leading-none mt-1 truncate ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>
-                                                                                    {subLabel}
-                                                                                </span>
+                                                                                {szImg && (
+                                                                                    <img
+                                                                                        src={getSafeImageUrl(szImg)}
+                                                                                        alt={sName}
+                                                                                        className="size-7 rounded-lg object-cover border border-white/20 shrink-0"
+                                                                                    />
+                                                                                )}
+                                                                                <div className="min-w-0 flex-1">
+                                                                                    {shortLabel ? (
+                                                                                        <>
+                                                                                            <span className="block text-xs font-black leading-none">{shortLabel}</span>
+                                                                                            <span className={`block text-[8.5px] font-medium leading-none mt-1 truncate ${isSelected ? 'text-slate-300' : 'text-slate-400'}`}>
+                                                                                                {subLabel}
+                                                                                            </span>
+                                                                                        </>
+                                                                                    ) : (
+                                                                                        <span className="block text-[11px] font-bold leading-snug line-clamp-2">
+                                                                                            {sName}
+                                                                                        </span>
+                                                                                    )}
+                                                                                </div>
                                                                             </button>
                                                                         );
                                                                     })}
@@ -3258,9 +3168,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
 
                         {/* Product Photo Gallery & Dynamic Pricing Engine */}
                         {(() => {
-                            const galleryImages = Array.isArray(quickViewProduct.images) && quickViewProduct.images.length > 0
-                                ? quickViewProduct.images
-                                : (quickViewProduct.image ? [quickViewProduct.image] : ['/placeholder.png']);
+                            const galleryImages = getMergedProductImages(quickViewProduct, '/placeholder.png');
                             const activePhoto = galleryImages[quickViewActivePhoto] || galleryImages[0];
                             
                             const qvBasePrice = parseFloat(quickViewProduct.price || 0);
@@ -3308,6 +3216,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
 
                             const productWithVariant = {
                                 ...quickViewProduct,
+                                image: variantPricing.matchedImage || activePhoto,
                                 variant: activeOptionName,
                                 selectedVariantId: variantPricing.matchedVariant?.id || '',
                                 price: activeBundle.pricePerUnit || variantBasePrice
@@ -3387,13 +3296,23 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                     const isSelected = activeOptionName === opt;
                                                     const optPricing = getProductVariantPricing(quickViewProduct, opt);
                                                     const optDelta = optPricing.priceDelta;
+                                                    const optImg = optPricing.matchedImage || resolveVariantImage(quickViewProduct, opt, '');
                                                     return (
                                                         <button
                                                             key={opt}
                                                             type="button"
-                                                            onClick={() => setQuickViewSelectedVariant(opt)}
+                                                            onClick={() => {
+                                                                setQuickViewSelectedVariant(opt);
+                                                                if (optImg) {
+                                                                    const mIdx = galleryImages.indexOf(optImg);
+                                                                    if (mIdx >= 0) setQuickViewActivePhoto(mIdx);
+                                                                }
+                                                            }}
                                                             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border flex items-center gap-1.5 ${isSelected ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`}
                                                         >
+                                                            {optImg && (
+                                                                <img src={getSafeImageUrl(optImg)} alt={opt} className="size-5 rounded-md object-cover shrink-0" />
+                                                            )}
                                                             <span>{opt}</span>
                                                             {optDelta > 0 && (
                                                                 <span className={`text-[10px] ${isSelected ? 'text-amber-300' : 'text-amber-600'}`}>

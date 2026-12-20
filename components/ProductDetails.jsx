@@ -21,6 +21,7 @@ import GumroadIframeModal from "./GumroadIframeModal";
 import LiveSalesToaster from "./LiveSalesToaster";
 import ProductShare from "./ProductShare";
 import { getSafeImageUrl, handleImageError } from "@/lib/imageUtils";
+import { resolveVariantImage, getMergedProductImages } from "@/lib/productOptions";
 import { trackEvent } from "./AnalyticsTracker";
 
 const ProductDetails = ({ product, storeInfo }) => {
@@ -226,9 +227,10 @@ const ProductDetails = ({ product, storeInfo }) => {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    const images = (product.images && product.images.length > 0) 
-        ? product.images 
-        : [product.image || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800'];
+    const images = useMemo(() => getMergedProductImages(
+        product,
+        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800'
+    ), [product]);
     
     const [mainImage, setMainImage] = useState(images[0]);
 
@@ -236,18 +238,6 @@ const ProductDetails = ({ product, storeInfo }) => {
     useEffect(() => {
         if (images && images.length > 0) {
             setMainImage(images[0]);
-        }
-    }, [product?.id]);
-
-    // Track product view for analytics
-    useEffect(() => {
-        if (product && product.id) {
-            trackEvent('product_view', {
-                productId: product.id,
-                productName: product.name,
-                storeId: product.storeId || storeInfo?.id,
-                storeSlug: storeInfo?.username || (product.storeId ? String(product.storeId).replace(/^store_/, '') : '')
-            });
         }
     }, [product?.id]);
 
@@ -275,6 +265,19 @@ const ProductDetails = ({ product, storeInfo }) => {
     const activeVariantLabel = activeVariant?.name 
         || (hasProductOptions && Object.values(selectedOptions).length > 0 ? Object.values(selectedOptions).join(' / ') : null)
         || `${selectedColor && !selectedSize?.name?.toLowerCase().includes(selectedColor.name.toLowerCase()) ? selectedColor.name + ' • ' : ''}${selectedSize?.name || 'Standard Edition'}`;
+
+    const resolvedActiveImage = useMemo(() => resolveVariantImage(
+        product,
+        activeVariant || activeVariantLabel || selectedColor?.name || '',
+        ''
+    ), [product, activeVariant, activeVariantLabel, selectedColor?.name]);
+
+    // Switch main gallery photo automatically whenever customer selects a variant / option
+    useEffect(() => {
+        if (resolvedActiveImage) {
+            setMainImage(resolvedActiveImage);
+        }
+    }, [resolvedActiveImage]);
 
     // Quantity Tier Breaks: Prefer authentic product-specific customBundles if available, scaling if size variant has priceDelta
     const baseItemName = product.name ? product.name.split(' ')[0] : 'Item';
@@ -323,6 +326,18 @@ const ProductDetails = ({ product, storeInfo }) => {
 
     const currentTier = quantityTiers.find(t => t.qty === selectedQuantity) || quantityTiers[0];
 
+    // Track product view for analytics
+    useEffect(() => {
+        if (product && product.id) {
+            trackEvent('product_view', {
+                productId: product.id,
+                productName: product.name,
+                storeId: product.storeId || storeInfo?.id,
+                storeSlug: storeInfo?.username || (product.storeId ? String(product.storeId).replace(/^store_/, '') : '')
+            });
+        }
+    }, [product?.id]);
+
     const handleAddToCart = () => {
         const itemKey = activeVariantLabel ? `${productId}__${activeVariantLabel}` : productId;
         dispatch(addToCart({ 
@@ -332,7 +347,7 @@ const ProductDetails = ({ product, storeInfo }) => {
             product: {
                 ...product,
                 name: `${product.name} (${activeVariantLabel})`,
-                image: images[0],
+                image: resolvedActiveImage || mainImage || images[0],
                 price: currentTier.pricePerUnit,
                 variant: activeVariantLabel,
                 selectedColor: selectedColor?.name,
@@ -717,20 +732,31 @@ const ProductDetails = ({ product, storeInfo }) => {
                                                     return candidateVals.every(cv => vNorm.includes(cv));
                                                 }) : null;
                                                 const candDelta = candVariant ? getVariantPricing(candVariant).priceDelta : 0;
+                                                const candImg = resolveVariantImage(product, candVariant || val, '');
 
                                                 return (
                                                     <button
                                                         key={vIdx}
                                                         type="button"
                                                         aria-pressed={isSelected}
-                                                        onClick={() => setSelectedOptions(prev => ({ ...prev, [opt.name]: val }))}
-                                                        className={`group relative flex items-center gap-2 px-3.5 py-2 rounded-xl border-2 transition text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer ${
+                                                        onClick={() => {
+                                                            setSelectedOptions(prev => ({ ...prev, [opt.name]: val }));
+                                                            if (candImg) setMainImage(candImg);
+                                                        }}
+                                                        className={`group relative flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 transition text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer ${
                                                             isSelected
                                                                 ? 'border-brand-500 bg-brand-50/70 text-slate-900 shadow-xs ring-1 ring-brand-500/20'
                                                                 : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
                                                         }`}
                                                     >
-                                                        {isColorLike && (
+                                                        {candImg ? (
+                                                            <img
+                                                                src={getSafeImageUrl(candImg)}
+                                                                alt={val}
+                                                                className="size-6 rounded-lg object-cover border border-slate-200 shrink-0"
+                                                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                                            />
+                                                        ) : isColorLike && (
                                                             <span 
                                                                 className="size-3.5 rounded-full border border-slate-300/80 shadow-xs shrink-0 flex items-center justify-center"
                                                                 style={{ backgroundColor: getColorHex(val) }}
