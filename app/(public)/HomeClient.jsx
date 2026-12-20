@@ -422,9 +422,9 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
 
                         {/* Bold Main Headline */}
                         <h1 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-950 leading-tight sm:leading-none">
-                            GumShop <br />
+                            The Official <br />
                             <span className="text-brand-500">
-                                Super Store.
+                                Gumshop Super Store
                             </span>
                         </h1>
 
