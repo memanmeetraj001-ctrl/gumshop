@@ -348,9 +348,14 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                     slug,
                     name: p.storeName || slug,
                     avatar: p.storeAvatar || null,
+                    description: p.storeDescription || '',
                     themeColor: p.storeTheme || null,
                     products: []
                 });
+            } else {
+                const g = map.get(slug);
+                if (!g.avatar && p.storeAvatar) g.avatar = p.storeAvatar;
+                if (!g.description && p.storeDescription) g.description = p.storeDescription;
             }
             map.get(slug).products.push(p);
         });
@@ -710,11 +715,23 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                 <div key={storeGroup.slug} className="space-y-6">
                                     {/* Store Showcase Header Banner */}
                                     <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-white p-5 sm:p-6 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 border border-slate-800">
-                                        <div className="flex items-center gap-3.5">
-                                            <div className="size-12 rounded-2xl bg-brand-500/20 border border-brand-500/40 text-brand-400 font-black text-lg flex items-center justify-center shrink-0">
+                                        <div className="flex items-center gap-4 min-w-0">
+                                            {storeGroup.avatar ? (
+                                                <img
+                                                    src={storeGroup.avatar}
+                                                    alt={storeGroup.name}
+                                                    className="size-14 rounded-2xl object-cover bg-white border-2 border-brand-500/50 shadow-md shrink-0"
+                                                    onError={(e) => {
+                                                        e.currentTarget.style.display = 'none';
+                                                        const fb = e.currentTarget.nextElementSibling;
+                                                        if (fb) fb.classList.remove('hidden');
+                                                    }}
+                                                />
+                                            ) : null}
+                                            <div className={`${storeGroup.avatar ? 'hidden ' : ''}size-14 rounded-2xl bg-brand-500/20 border border-brand-500/40 text-brand-400 font-black text-xl flex items-center justify-center shrink-0`}>
                                                 {storeGroup.name.charAt(0).toUpperCase()}
                                             </div>
-                                            <div>
+                                            <div className="min-w-0">
                                                 <div className="flex items-center gap-2 flex-wrap">
                                                     <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
                                                         {storeGroup.name}
@@ -726,8 +743,8 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                                         {storeGroup.products.length} {storeGroup.products.length === 1 ? 'item' : 'items'}
                                                     </span>
                                                 </div>
-                                                <p className="text-xs text-slate-300 mt-1">
-                                                    Direct creator storefront with instant Gumroad checkout.
+                                                <p className="text-xs text-slate-300 mt-1 line-clamp-2 max-w-xl">
+                                                    {storeGroup.description || 'Direct creator storefront with instant Gumroad checkout.'}
                                                 </p>
                                             </div>
                                         </div>
