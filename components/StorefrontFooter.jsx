@@ -154,7 +154,7 @@ export default function StorefrontFooter({ store }) {
             <div className="bg-black text-neutral-400 py-5 px-4 sm:px-6 lg:px-8 border-t border-white/10">
                 <div className="max-w-7xl mx-auto flex flex-col items-center gap-3 text-[11px]">
                     <div className="flex flex-wrap justify-center gap-2">
-                        {['VISA', 'stripe', 'MasterCard', 'AMEX', 'G Pay', 'Maestro'].map((card, i) => (
+                        {['VISA', 'Mastercard', 'AMEX', 'Discover', 'Apple Pay', 'Google Pay', 'PayPal'].map((card, i) => (
                             <span key={i} className="px-2.5 py-1 rounded bg-neutral-800 text-[10px] font-bold text-neutral-300">
                                 {card}
                             </span>
@@ -177,7 +177,7 @@ export default function StorefrontFooter({ store }) {
                             Terms
                         </Link>
                     </div>
-                    <p className="text-neutral-500">Copyright {year} © <strong className="text-neutral-200">{storeName}</strong></p>
+                    <p className="text-neutral-500">© {year} {storeName}. All rights reserved.</p>
                 </div>
             </div>
         </footer>

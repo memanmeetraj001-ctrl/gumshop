@@ -211,14 +211,16 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                     
                     {/* Brand Logo & Stores Switcher */}
                     <div className="flex items-center gap-3">
-                        <Link prefetch={false} href="/" className="flex items-center gap-2.5 shrink-0 group bg-brand-500 hover:bg-brand-600 px-3 py-1.5 rounded-xl shadow-xs transition">
-                            <img src="/rubber-couch-logo.png" alt="Rubber Couch Logo" className="size-9 rounded-full object-cover bg-brand-yellow border-2 border-white shrink-0" />
+                        <Link prefetch={false} href="/" className="flex items-center gap-2.5 shrink-0 group">
+                            <div className="size-10 rounded-2xl bg-brand-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20 group-hover:bg-brand-600 transition-colors">
+                                <Zap size={20} className="fill-brand-yellow text-brand-yellow" />
+                            </div>
                             <div className="flex flex-col">
-                                <span className="text-sm sm:text-base font-black tracking-tight text-brand-yellow leading-none uppercase">
-                                    Rubber Couch
+                                <span className="text-lg sm:text-xl font-black tracking-tight text-slate-900 leading-none">
+                                    GUM<span className="text-brand-500">SHOP</span>
                                 </span>
-                                <span className="text-[9.5px] font-bold text-white tracking-wider uppercase mt-0.5">
-                                    Official Store
+                                <span className="text-[10px] font-bold text-slate-500 tracking-wider uppercase mt-0.5">
+                                    Super Store
                                 </span>
                             </div>
                         </Link>
@@ -290,7 +292,7 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                     </form>
 
                     {/* Quick Category Navigation Links */}
-                    <nav className="hidden lg:flex items-center gap-6 text-xs font-bold text-slate-700 uppercase">
+                    <nav className="hidden lg:flex items-center gap-6 text-xs font-bold text-slate-600">
                         <Link prefetch={false} href="/#catalog" className="hover:text-brand-500 transition">
                             All Products
                         </Link>
@@ -388,8 +390,10 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                             {/* Drawer Header */}
                             <div className="flex items-center justify-between pb-5 border-b border-slate-100">
                                 <div className="flex items-center gap-2">
-                                    <img src="/rubber-couch-logo.png" alt="Rubber Couch" className="size-8 rounded-full object-cover bg-brand-yellow border border-brand-200" />
-                                    <span className="font-extrabold text-base text-slate-900">Rubber Couch</span>
+                                    <div className="size-8 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-xs">
+                                        <Zap size={16} className="fill-brand-yellow text-brand-yellow" />
+                                    </div>
+                                    <span className="font-extrabold text-base text-slate-900">GumShop</span>
                                 </div>
                                 <button 
                                     onClick={() => setMobileMenuOpen(false)} 

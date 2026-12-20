@@ -57,20 +57,22 @@ export default function Footer() {
                     
                     {/* Brand Column */}
                     <div className="col-span-2 md:col-span-1">
-                        <Link prefetch={false} href="/" className="inline-flex items-center gap-2.5 mb-3">
-                            <img src="/rubber-couch-logo.png" alt="Rubber Couch" className="size-9 rounded-full object-cover bg-brand-yellow border-2 border-white shadow-xs" />
-                            <span className="text-base font-black text-white tracking-tight uppercase">
-                                Rubber <span className="text-brand-yellow">Couch</span>
+                        <Link prefetch={false} href="/" className="flex items-center gap-2 mb-3">
+                            <div className="size-8 bg-brand-yellow rounded-xl flex items-center justify-center text-slate-950 shadow-xs">
+                                <Zap size={16} className="fill-slate-950" />
+                            </div>
+                            <span className="text-base font-black text-white tracking-tight">
+                                GUM<span className="text-brand-yellow">SHOP</span>
                             </span>
                         </Link>
                         <p className="text-white/90 text-xs leading-relaxed max-w-xs">
-                            Gel Ball Blasters, viral toys &amp; lifestyle essentials delivered with fast, tracked worldwide shipping and 30-day buyer protection.
+                            Curated high-converting viral gadgets, sound aesthetics, and modern lifestyle tech delivered with express worldwide shipping.
                         </p>
                     </div>
 
-                    {/* Quick Links */}
+                    {/* Shop Links */}
                     <div>
-                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-3">Quick Links</h4>
+                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-3">Shop Collections</h4>
                         <ul className="space-y-2 text-white/90">
                             <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/#catalog" className="hover:text-brand-yellow transition">All Products</Link></li>
                             <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/#special-deals" className="hover:text-brand-yellow transition font-bold">🔥 Special Deals</Link></li>
@@ -91,9 +93,9 @@ export default function Footer() {
                         </ul>
                     </div>
 
-                    {/* Info & Policies */}
+                    {/* Trust & Legal */}
                     <div>
-                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-3">Info</h4>
+                        <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-3">Trust &amp; Legal</h4>
                         <ul className="space-y-2 text-white/90">
                             <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/privacy" className="hover:text-brand-yellow transition flex items-center gap-1.5"><ShieldCheck size={13} className="text-brand-yellow" /><span>Privacy Policy</span></Link></li>
                             <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/terms" className="hover:text-brand-yellow transition flex items-center gap-1.5"><Lock size={13} className="text-brand-yellow" /><span>Terms of Service</span></Link></li>
@@ -115,24 +117,23 @@ export default function Footer() {
 
             {/* Bottom Solid Black Copyright & Payment Bar */}
             <div className="bg-black text-neutral-400 py-5 px-4 sm:px-6 lg:px-8 border-t border-white/10">
-                <div className="max-w-7xl mx-auto flex flex-col items-center gap-3 text-[11px]">
-                    <div className="flex flex-wrap items-center justify-center gap-2">
-                        {['VISA', 'stripe', 'MasterCard', 'AMEX', 'G Pay', 'Maestro'].map((badge) => (
-                            <span key={badge} className="px-2.5 py-1 rounded bg-neutral-800 text-neutral-300 font-bold text-[10px] tracking-wide">
-                                {badge}
-                            </span>
-                        ))}
-                    </div>
-                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-neutral-400 uppercase text-[10px] font-semibold tracking-wider">
+                <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-[11px]">
+                    <p className="text-neutral-400">© {new Date().getFullYear()} GumShop Super Store. All rights reserved.</p>
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-neutral-300">
                         <Link prefetch={false} href="/policies/privacy" className="hover:text-white transition">Privacy Policy</Link>
+                        <span>•</span>
                         <Link prefetch={false} href="/policies/terms" className="hover:text-white transition">Terms of Service</Link>
+                        <span>•</span>
                         <Link prefetch={false} href="/policies/refund" className="hover:text-white transition">Refund Policy</Link>
-                        <Link prefetch={false} href="/policies/shipping" className="hover:text-white transition">Shipping Info</Link>
+                        <span>•</span>
+                        <Link prefetch={false} href="/policies/shipping" className="hover:text-white transition">Shipping Policy</Link>
+                        <span>•</span>
                         <Link prefetch={false} href="/contact" className="hover:text-white transition">Contact Us</Link>
                     </div>
-                    <p className="text-neutral-500">
-                        Copyright {new Date().getFullYear()} © <strong className="text-neutral-200">Rubber Couch Toys Official Store</strong> · GumShop.online
-                    </p>
+                    <div className="flex items-center gap-1 text-neutral-400">
+                        <span>Engineered with</span>
+                        <Heart size={12} className="text-brand-400 fill-brand-400" />
+                    </div>
                 </div>
             </div>
         </footer>
