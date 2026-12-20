@@ -39,7 +39,7 @@ import {
     RefreshCw
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { setActiveStoreSlug, setHomepageStoreSlug, getAllLocalStores } from '@/lib/activeStore';
+import { setActiveStoreSlug, setHomepageStoreSlug, getAllLocalStores, syncLocalStoresCache } from '@/lib/activeStore';
 import { isStoreDeleted } from '@/lib/firebaseDb';
 import { normalizeProductPrice, applyPriceSlash } from '@/lib/importer/priceNormalizer.js';
 import { parseCatalogFile } from '@/lib/importer/fileImporter.js';
@@ -134,29 +134,13 @@ export default function StoreImportPage() {
     useEffect(() => {
         loadImportHistory();
         const loadStores = async () => {
-            const local = getAllLocalStores().filter(s => s && !isStoreDeleted(s.id) && !isStoreDeleted(s.username));
-            const map = new Map();
-            local.forEach(s => {
-                const slug = (s.username || s.id || '').toLowerCase();
-                if (slug) map.set(slug, s);
-            });
-
+            let storesList = [];
             try {
-                const res = await fetch('/api/store/data').catch(() => null);
+                const res = await fetch('/api/store/data', { cache: 'no-store' }).catch(() => null);
                 if (res && res.ok) {
                     const data = await res.json().catch(() => ({}));
                     if (Array.isArray(data.stores)) {
-                        data.stores.forEach(s => {
-                            const slug = (s.username || s.name || s.id || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
-                            if (slug && !isStoreDeleted(slug) && !isStoreDeleted(s.id) && !map.has(slug)) {
-                                map.set(slug, {
-                                    id: s.id || `store_${slug}`,
-                                    name: s.name || slug,
-                                    username: slug,
-                                    gumroadProductUrl: s.gumroadProductUrl || ''
-                                });
-                            }
-                        });
+                        storesList = syncLocalStoresCache(data.stores);
                         const connectedUrl = data.stores.map(s => s.gumroadProductUrl || s.gumroadUrl).find(u => Boolean(u && String(u).trim()));
                         if (connectedUrl) {
                             setAvailableGumroadUrl(connectedUrl);
@@ -166,7 +150,10 @@ export default function StoreImportPage() {
                 }
             } catch {}
 
-            const storesList = Array.from(map.values());
+            if (storesList.length === 0) {
+                storesList = getAllLocalStores();
+            }
+
             setExistingStores(storesList);
             if (storesList.length > 0) {
                 setSelectedExistingStoreId(storesList[0].username || storesList[0].id);

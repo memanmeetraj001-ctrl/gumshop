@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/lib/AuthContext";
 import { toast } from "react-hot-toast";
 import { updateStore, updateUser } from "@/lib/firebaseDb";
-import { getActiveStore, getActiveStoreSync, getAllLocalStores, setActiveStoreSlug } from "@/lib/activeStore";
+import { getActiveStore, getActiveStoreSync, getAllLocalStores, setActiveStoreSlug, upsertLocalStoreCache } from "@/lib/activeStore";
 const database = null;
 const ref = () => null;
 const update = () => Promise.resolve();
@@ -237,6 +237,7 @@ export default function StoreSettings() {
 
                 // Sync active store session without bloated duplicate database copies
                 if (typeof window !== 'undefined') {
+                    upsertLocalStoreCache(payload, localStorage.getItem('active_store_slug') || '');
                     localStorage.setItem('active_store_slug', cleanSlug);
                     if (storeInfo.gumroadProductUrl) localStorage.setItem(`gumroad_url_${cleanSlug}`, storeInfo.gumroadProductUrl);
                     if (storeInfo.gumroadToken) localStorage.setItem(`gumroad_token_${cleanSlug}`, storeInfo.gumroadToken);
@@ -562,6 +563,7 @@ export default function StoreSettings() {
                 if (payloadToSave.socials) {
                     localStorage.setItem(`gumshop_socials_${cleanSlug}`, JSON.stringify(payloadToSave.socials));
                 }
+                upsertLocalStoreCache(payloadToSave, localStorage.getItem('active_store_slug') || '');
                 localStorage.setItem('active_store_slug', cleanSlug);
                 window.dispatchEvent(new Event('active_store_changed'));
                 window.dispatchEvent(new Event('products_updated'));

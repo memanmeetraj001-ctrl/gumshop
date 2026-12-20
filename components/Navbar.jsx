@@ -20,7 +20,7 @@ import {
 import toast from 'react-hot-toast';
 import { useSelector } from 'react-redux';
 import { useWishlist } from '@/lib/wishlist';
-import { getAllLocalStores } from '@/lib/activeStore';
+import { getAllLocalStores, syncLocalStoresCache } from '@/lib/activeStore';
 import { isStoreDeleted } from '@/lib/firebaseDb';
 
 export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, searchTerm = '' }) {
@@ -86,47 +86,20 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
         }
 
         const loadStores = async () => {
-            const isTestStore = (s) => {
-                if (!s) return true;
-                const id = String(s.id || '').toLowerCase();
-                const user = String(s.username || s.slug || '').toLowerCase();
-                const name = String(s.name || '').toLowerCase();
-                return id.includes('test') || user.includes('test') || name.includes('test') ||
-                       id.startsWith('store_m2_hp_') || user.startsWith('m2-hp-') ||
-                       id.startsWith('system_') || user.startsWith('system-');
-            };
-
-            const local = getAllLocalStores().filter(s => s && !isTestStore(s) && !isStoreDeleted(s.id) && !isStoreDeleted(s.username));
-            const map = new Map();
-            local.forEach(s => {
-                const slug = (s.username || s.id || '').toLowerCase();
-                if (slug && !isTestStore(s)) map.set(slug, s);
-            });
-
             try {
-                const res = await fetch('/api/store/data').catch(() => null);
+                const res = await fetch('/api/store/data', { cache: 'no-store' }).catch(() => null);
                 if (res && res.ok) {
                     const data = await res.json().catch(() => ({}));
                     if (Array.isArray(data.stores)) {
-                        data.stores.forEach(s => {
-                            if (isTestStore(s)) return;
-                            const slug = (s.username || s.name || s.id || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
-                            const logo = s.bioProfile?.avatar || s.avatar || s.logo || s.logo_url || (Array.isArray(s.products) && s.products[0]?.image) || '';
-                            if (slug && !isStoreDeleted(slug) && !isStoreDeleted(s.id) && !map.has(slug)) {
-                                map.set(slug, {
-                                    id: s.id || `store_${slug}`,
-                                    name: s.name || slug,
-                                    username: slug,
-                                    logo,
-                                    avatar: logo
-                                });
-                            }
-                        });
+                        const serverStores = syncLocalStoresCache(data.stores);
+                        setAvailableStores(serverStores);
+                        return;
                     }
                 }
             } catch {}
 
-            setAvailableStores(Array.from(map.values()));
+            // Fallback to local cache only if the live server request failed
+            setAvailableStores(getAllLocalStores());
         };
 
         loadStores();
@@ -137,7 +110,11 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
+        window.addEventListener('active_store_changed', loadStores);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            window.removeEventListener('active_store_changed', loadStores);
+        };
     }, []);
 
     const handleSearch = (e) => {

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useState, useEffect, useRef } from "react"
 import { Zap, LogOut, ExternalLink, ShieldCheck, Layers, Smartphone, Copy, Store, ChevronDown, Star } from "lucide-react"
 import toast from "react-hot-toast"
-import { getAllLocalStores, setActiveStoreSlug, getHomepageStoreSlug, setHomepageStoreSlug } from "@/lib/activeStore"
+import { getAllLocalStores, setActiveStoreSlug, getHomepageStoreSlug, setHomepageStoreSlug, syncLocalStoresCache, normalizeStoresList } from "@/lib/activeStore"
 import { isStoreDeleted } from "@/lib/firebaseDb"
 
 const StoreNavbar = ({ storeInfo }) => {
@@ -17,65 +17,32 @@ const StoreNavbar = ({ storeInfo }) => {
     const dropdownRef = useRef(null)
 
     const loadAllStoresData = async () => {
-        const isTestStore = (s) => {
-            if (!s) return true;
-            const id = String(s.id || '').toLowerCase();
-            const user = String(s.username || s.slug || '').toLowerCase();
-            const name = String(s.name || '').toLowerCase();
-            return id.includes('test') || user.includes('test') || name.includes('test') ||
-                   id.startsWith('store_m2_hp_') || user.startsWith('m2-hp-') ||
-                   id.startsWith('system_') || user.startsWith('system-');
-        };
-
-        const local = getAllLocalStores().filter(s => s && !isTestStore(s) && !isStoreDeleted(s.id) && !isStoreDeleted(s.username));
-        const map = new Map();
-        local.forEach(s => {
-            const slug = (s.username || s.id || '').toLowerCase();
-            if (slug && !isTestStore(s)) map.set(slug, s);
-        });
-
         try {
             const fetchOpts = { cache: 'no-store' };
-            const storesRes = await fetch(`/api/stores?t=${Date.now()}`, fetchOpts).catch(() => null);
-            if (storesRes && storesRes.ok) {
-                const storesData = await storesRes.json().catch(() => ({}));
-                if (Array.isArray(storesData.stores)) {
-                    storesData.stores.forEach(s => {
-                        if (isTestStore(s)) return;
-                        const slug = (s.username || s.name || s.id || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
-                        if (slug && !isStoreDeleted(slug) && !isStoreDeleted(s.id) && !map.has(slug)) {
-                            map.set(slug, {
-                                id: s.id || `store_${slug}`,
-                                name: s.name || slug,
-                                username: slug,
-                                theme: s.theme || 'viral_lander'
-                            });
-                        }
-                    });
-                }
-            }
-
             const res = await fetch(`/api/store/data?t=${Date.now()}`, fetchOpts).catch(() => null);
             if (res && res.ok) {
                 const data = await res.json().catch(() => ({}));
                 if (Array.isArray(data.stores)) {
-                    data.stores.forEach(s => {
-                        if (isTestStore(s)) return;
-                        const slug = (s.username || s.name || s.id || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
-                        if (slug && !isStoreDeleted(slug) && !isStoreDeleted(s.id) && !map.has(slug)) {
-                            map.set(slug, {
-                                id: s.id || `store_${slug}`,
-                                name: s.name || slug,
-                                username: slug,
-                                theme: s.theme || 'viral_lander'
-                            });
-                        }
-                    });
+                    setAllStores(syncLocalStoresCache(data.stores));
+                    const hpSlug = getHomepageStoreSlug();
+                    if (hpSlug) setHomepageStoreSlugState(hpSlug);
+                    return;
+                }
+            }
+
+            const storesRes = await fetch(`/api/stores?t=${Date.now()}`, fetchOpts).catch(() => null);
+            if (storesRes && storesRes.ok) {
+                const storesData = await storesRes.json().catch(() => ({}));
+                if (Array.isArray(storesData.stores)) {
+                    setAllStores(normalizeStoresList(storesData.stores));
+                    const hpSlug = getHomepageStoreSlug();
+                    if (hpSlug) setHomepageStoreSlugState(hpSlug);
+                    return;
                 }
             }
         } catch {}
 
-        setAllStores(Array.from(map.values()));
+        setAllStores(getAllLocalStores());
         const hpSlug = getHomepageStoreSlug();
         if (hpSlug) setHomepageStoreSlugState(hpSlug);
     };
