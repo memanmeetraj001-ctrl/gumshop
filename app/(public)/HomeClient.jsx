@@ -468,13 +468,6 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
                                     <span>📱 Stan Store / Bio Link</span>
                                 </Link>
                             )}
-                            <Link
-                                href="/dashboard"
-                                className="px-6 py-4 rounded-2xl bg-brand-yellow hover:bg-yellow-300 border border-yellow-300 text-slate-950 font-black text-sm flex items-center gap-2 transition shadow-xs"
-                            >
-                                <Store size={16} className="text-slate-950" />
-                                <span>Dashboard</span>
-                            </Link>
                         </div>
 
                         {/* Hero Trust Badges Strip (Honest & Factual) */}
