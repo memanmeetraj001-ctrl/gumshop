@@ -93,8 +93,10 @@ export default function StoreImportPage() {
     const [destStoreName, setDestStoreName] = useState('');
     const [destStoreSlug, setDestStoreSlug] = useState('');
     const [destTheme, setDestTheme] = useState('viral_lander');
-    const [destThemeColor, setDestThemeColor] = useState('#10B981');
+    const [destThemeColor, setDestThemeColor] = useState('#CE3A87');
     const [destDescription, setDestDescription] = useState('');
+    const [destGumroadUrl, setDestGumroadUrl] = useState('');
+    const [availableGumroadUrl, setAvailableGumroadUrl] = useState('');
     const [storeArchitecture, setStoreArchitecture] = useState('multi'); // 'multi' | 'single'
     const [importScope, setImportScope] = useState('multi'); // 'single' | 'multi'
     const [autoConvertCurrency, setAutoConvertCurrency] = useState(true);
@@ -150,10 +152,16 @@ export default function StoreImportPage() {
                                 map.set(slug, {
                                     id: s.id || `store_${slug}`,
                                     name: s.name || slug,
-                                    username: slug
+                                    username: slug,
+                                    gumroadProductUrl: s.gumroadProductUrl || ''
                                 });
                             }
                         });
+                        const connectedUrl = data.stores.map(s => s.gumroadProductUrl || s.gumroadUrl).find(u => Boolean(u && String(u).trim()));
+                        if (connectedUrl) {
+                            setAvailableGumroadUrl(connectedUrl);
+                            setDestGumroadUrl(prev => prev || connectedUrl);
+                        }
                     }
                 }
             } catch {}
@@ -199,12 +207,18 @@ export default function StoreImportPage() {
 
         const initialName = data.store?.name || 'Imported Store';
 
-        // Normalize initial product prices with preferred strategy
+        // Normalize initial product prices cleanly without double-dividing USD amounts
         const productsWithNormalizedPrices = (data.products || []).map(p => {
-            const rawPrice = normalizeProductPrice(p.price);
+            const rawPrice = normalizeProductPrice(p.price, {
+                currency: p.currency || 'USD',
+                alreadyNormalized: p.currency === 'USD'
+            });
             const roundedPrice = roundPriceStrategy(rawPrice, priceRounding);
-            const roundedCompare = p.compareAtPrice 
-                ? roundPriceStrategy(p.compareAtPrice, priceRounding) 
+            const rawCompare = p.compareAtPrice
+                ? normalizeProductPrice(p.compareAtPrice, { currency: p.currency || 'USD', alreadyNormalized: p.currency === 'USD' })
+                : 0;
+            const roundedCompare = rawCompare > 0
+                ? roundPriceStrategy(rawCompare, priceRounding)
                 : roundPriceStrategy(roundedPrice * 1.35, priceRounding);
 
             const baseItem = {
@@ -231,8 +245,13 @@ export default function StoreImportPage() {
         setDestStoreName(initialName);
         setDestStoreSlug(initialName.toLowerCase().replace(/[^a-z0-9-]+/g, '-'));
         setDestTheme(data.store?.theme || 'viral_lander');
-        setDestThemeColor(data.store?.themeColor || '#10B981');
-        setDestDescription(data.store?.description || `Curated catalog from ${initialName}.`);
+        setDestThemeColor(data.store?.themeColor || '#CE3A87');
+        const rawStoreDesc = (data.store?.description || '').trim();
+        setDestDescription(
+            rawStoreDesc.length > initialName.length + 6
+                ? rawStoreDesc
+                : `Official ${initialName} storefront — curated viral gear, fast tracked worldwide delivery, and 30-day buyer guarantee.`
+        );
 
         // Auto-select Single-Product Viral Lander if exactly 1 product is detected or single-page scope was chosen
         if (productsWithNormalizedPrices.length === 1 || importScope === 'single') {
@@ -652,6 +671,7 @@ export default function StoreImportPage() {
                 name: chosenExisting?.name || selectedExistingStoreId,
                 slug: chosenExisting?.username || selectedExistingStoreId,
                 sourceUrl: targetUrl.trim(),
+                gumroadProductUrl: destGumroadUrl.trim(),
                 singleProductStore: storeArchitecture === 'single'
             } : {
                 name: destStoreName.trim(),
@@ -662,6 +682,7 @@ export default function StoreImportPage() {
                 logo: importData.store?.logo || finalProducts[0]?.image || '',
                 heroBanner: cleanHeroUrl,
                 sourceUrl: targetUrl.trim(),
+                gumroadProductUrl: destGumroadUrl.trim(),
                 singleProductStore: storeArchitecture === 'single'
             };
 
@@ -1516,10 +1537,17 @@ export default function StoreImportPage() {
                                                                         type="number"
                                                                         step="0.01"
                                                                         value={displayPrice}
-                                                                        onChange={(e) => setEditedProducts(prev => ({
-                                                                            ...prev,
-                                                                            [prod.id]: { ...(prev[prod.id] || {}), price: parseFloat(e.target.value) || 0 }
-                                                                        }))}
+                                                                        onChange={(e) => {
+                                                                            const newP = parseFloat(e.target.value) || 0;
+                                                                            const origP = parseFloat(prod.price) || 0;
+                                                                            const origC = parseFloat(prod.compareAtPrice) || 0;
+                                                                            const ratio = (origP > 0 && origC > origP) ? (origC / origP) : 1.35;
+                                                                            const scaledCompare = newP > 0 ? roundPriceStrategy(newP * ratio, priceRounding) : 0;
+                                                                            setEditedProducts(prev => ({
+                                                                                ...prev,
+                                                                                [prod.id]: { ...(prev[prod.id] || {}), price: newP, compareAtPrice: scaledCompare }
+                                                                            }));
+                                                                        }}
                                                                         className="w-1/2 text-xs font-mono font-bold text-emerald-600 bg-white border border-slate-200 rounded-lg p-1.5 focus:outline-none focus:border-emerald-500"
                                                                     />
                                                                     <button
@@ -1673,10 +1701,17 @@ export default function StoreImportPage() {
                                                                                 type="number"
                                                                                 step="0.01"
                                                                                 value={displayPrice}
-                                                                                onChange={(e) => setEditedProducts(prev => ({
-                                                                                    ...prev,
-                                                                                    [prod.id]: { ...(prev[prod.id] || {}), price: parseFloat(e.target.value) || 0 }
-                                                                                }))}
+                                                                                onChange={(e) => {
+                                                                                    const newP = parseFloat(e.target.value) || 0;
+                                                                                    const origP = parseFloat(prod.price) || 0;
+                                                                                    const origC = parseFloat(prod.compareAtPrice) || 0;
+                                                                                    const ratio = (origP > 0 && origC > origP) ? (origC / origP) : 1.35;
+                                                                                    const scaledCompare = newP > 0 ? roundPriceStrategy(newP * ratio, priceRounding) : 0;
+                                                                                    setEditedProducts(prev => ({
+                                                                                        ...prev,
+                                                                                        [prod.id]: { ...(prev[prod.id] || {}), price: newP, compareAtPrice: scaledCompare }
+                                                                                    }));
+                                                                                }}
                                                                                 className="w-20 px-2 py-1 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold text-emerald-600 focus:outline-none focus:border-emerald-500 focus:bg-white"
                                                                             />
                                                                         </div>
@@ -2050,6 +2085,33 @@ export default function StoreImportPage() {
                                                 onChange={(e) => setDestDescription(e.target.value)}
                                                 className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-emerald-500 focus:bg-white resize-none"
                                             />
+                                        </div>
+
+                                        <div>
+                                            <div className="flex items-center justify-between mb-1">
+                                                <label className="block text-xs font-semibold text-slate-700">Gumroad Checkout Link</label>
+                                                {availableGumroadUrl && destGumroadUrl !== availableGumroadUrl && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setDestGumroadUrl(availableGumroadUrl)}
+                                                        className="text-[11px] font-bold text-brand-600 hover:underline cursor-pointer"
+                                                    >
+                                                        Use Connected Link
+                                                    </button>
+                                                )}
+                                            </div>
+                                            <input
+                                                type="url"
+                                                placeholder="https://yourstore.gumroad.com/l/storecheckout"
+                                                value={destGumroadUrl}
+                                                onChange={(e) => setDestGumroadUrl(e.target.value)}
+                                                className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-brand-500 focus:bg-white"
+                                            />
+                                            {!destGumroadUrl.trim() && (
+                                                <p className="text-[11px] text-amber-600 font-semibold mt-1">
+                                                    Connect a Gumroad product link before launching so live checkout works immediately.
+                                                </p>
+                                            )}
                                         </div>
                                     </>
                                 )}

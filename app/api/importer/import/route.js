@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/serverAuth';
 import { createStore, createProduct, createProductsBatch, recordImportHistory, getStore, getStoreByUsername } from '@/lib/firebaseDb';
 import { serverSaveStore, serverSaveProducts } from '@/lib/serverDb';
-import { normalizeProductPrice, applyPriceSlash } from '@/lib/importer/priceNormalizer.js';
+import { normalizeProductPrice, applyPriceSlash, upgradeShopifyImageUrl } from '@/lib/importer/priceNormalizer.js';
 import { generateContextualBundles } from '@/lib/importer/productEnhancer.js';
 import { getSeoCopyForProduct } from '@/lib/seoProductCopy.js';
 import { submitToIndexNow } from '@/app/api/indexnow/route.js';
@@ -56,13 +56,20 @@ export async function POST(req) {
 
         // 1. Prepare sanitized store record
         const rawHero = destinationStore.heroBanner || (selectedBanners && selectedBanners[0]) || '';
-        const cleanHeroBanner = typeof rawHero === 'string' ? rawHero : (rawHero?.image || rawHero?.url || '');
+        const cleanHeroBanner = upgradeShopifyImageUrl(typeof rawHero === 'string' ? rawHero : (rawHero?.image || rawHero?.url || ''));
         const cleanBanners = (selectedBanners || []).map(b => 
-            typeof b === 'string' ? b : (b?.image || b?.url || '')
+            upgradeShopifyImageUrl(typeof b === 'string' ? b : (b?.image || b?.url || ''))
         ).filter(Boolean);
         const cleanCategories = (selectedCategories || []).map(c => 
             typeof c === 'string' ? c : (c?.name || c?.title || c?.slug || c?.category || '')
         ).filter(Boolean);
+        const cleanStoreName = (destinationStore.name || cleanSlug).trim();
+        const rawStoreDesc = (destinationStore.description || '').trim();
+        const cleanStoreDesc = rawStoreDesc.length > cleanStoreName.length + 6
+            ? rawStoreDesc
+            : `Official ${cleanStoreName} storefront — curated viral gear, fast tracked worldwide delivery, and 30-day buyer guarantee.`;
+        const cleanLogoUrl = upgradeShopifyImageUrl(destinationStore.logo || selectedProducts[0]?.image || '');
+        const cleanGumroadUrl = (destinationStore.gumroadProductUrl || destinationStore.gumroadUrl || '').trim();
 
         let existingStore = null;
         if (destinationMode === 'append') {
@@ -78,21 +85,22 @@ export async function POST(req) {
                 : Boolean(existingStore.singleProductStore || selectedProducts.length === 1),
             categories: Array.from(new Set([...(existingStore.categories || []), ...cleanCategories])),
             banners: Array.from(new Set([...(existingStore.banners || []), ...cleanBanners])),
+            gumroadProductUrl: existingStore.gumroadProductUrl || cleanGumroadUrl || '',
             productsCount: (existingStore.productsCount ?? (Array.isArray(existingStore.products) ? existingStore.products.length : 0)) + selectedProducts.length,
             updatedAt: new Date().toISOString()
         } : {
             id: storeId,
             userId: storeId,
-            name: (destinationStore.name || cleanSlug).trim(),
+            name: cleanStoreName,
             username: cleanSlug,
-            description: destinationStore.description || `Official store for ${(destinationStore.name || cleanSlug).trim()}.`,
-            logo: destinationStore.logo || selectedProducts[0]?.image || '',
-            avatar: destinationStore.logo || selectedProducts[0]?.image || '',
+            description: cleanStoreDesc,
+            logo: cleanLogoUrl,
+            avatar: cleanLogoUrl,
             bioProfile: {
-                displayName: (destinationStore.name || cleanSlug).trim(),
+                displayName: cleanStoreName,
                 handle: cleanSlug,
-                avatar: destinationStore.logo || selectedProducts[0]?.image || '',
-                tagline: destinationStore.description || `Official store for ${(destinationStore.name || cleanSlug).trim()}.`,
+                avatar: cleanLogoUrl,
+                tagline: cleanStoreDesc,
                 themeColor: destinationStore.themeColor || '#CE3A87',
                 verified: true
             },
@@ -104,7 +112,7 @@ export async function POST(req) {
             theme: destinationStore.theme || 'viral_lander',
             themeColor: destinationStore.themeColor || '#CE3A87',
             status: 'active',
-            gumroadProductUrl: destinationStore.gumroadProductUrl || '',
+            gumroadProductUrl: cleanGumroadUrl,
             sourceUrl: destinationStore.sourceUrl || '',
             productsCount: selectedProducts.length,
             createdAt: new Date().toISOString(),
@@ -117,9 +125,15 @@ export async function POST(req) {
             const prodId = p.id && p.id.startsWith(`prod_${cleanSlug}_`) 
                 ? p.id 
                 : `prod_${cleanSlug}_${cleanProdSlug || idx}`;
-            const rawPrice = normalizeProductPrice(p.price, { isCents, autoConvert: autoConvertCurrency });
+            const normOpts = {
+                isCents,
+                autoConvert: autoConvertCurrency,
+                currency: p.currency || 'USD',
+                alreadyNormalized: p.currency === 'USD'
+            };
+            const rawPrice = normalizeProductPrice(p.price, normOpts);
             const rawCompareAt = p.compareAtPrice 
-                ? normalizeProductPrice(p.compareAtPrice, { isCents, autoConvert: autoConvertCurrency }) 
+                ? normalizeProductPrice(p.compareAtPrice, normOpts) 
                 : (rawPrice > 0 ? Math.round(rawPrice * 1.35 * 100) / 100 : 0);
 
             const numSlash = (p._preCalculated || p.isPricePreCalculated) ? 0 : (parseFloat(slashPercent) || 0);
@@ -136,11 +150,11 @@ export async function POST(req) {
                 ? generateContextualBundles(p.name || 'Featured Product', price, 'exact')
                 : existingBundles;
 
-            // Normalize reviews to guarantee both reviews and rating have clean polymorphic objects
-            const rawRevList = Array.isArray(p.reviews) && p.reviews.length > 0 
-                ? p.reviews 
+            // Keep authentic reviews only; normalize polymorphic review shapes
+            const rawRevList = Array.isArray(p.reviews) && p.reviews.length > 0
+                ? p.reviews
                 : (Array.isArray(p.rating) && p.rating.length > 0 ? p.rating : []);
-            
+
             const normalizedReviews = rawRevList.map(r => {
                 if (typeof r === 'string') {
                     return { comment: r, review: r, text: r, author: 'Verified Buyer', name: 'Verified Buyer', rating: 5, date: 'Recent', badge: 'Verified Purchase' };
@@ -161,38 +175,47 @@ export async function POST(req) {
                 };
             });
 
-            // Ensure variant prices scale with any store-wide slash discount or pre-calculated pricing
+            // Ensure variant prices scale relative to cheapest base variant and keep compareAtPrice proportional
             const rawVariants = Array.isArray(p.variants) ? p.variants : [];
+            const positiveVarPrices = rawVariants.map(v => parseFloat(v.price) || 0).filter(v => v > 0);
             const allVariantsShareSamePrice = rawVariants.length > 0 &&
                 rawVariants.every(v => Math.abs((parseFloat(v.price) || 0) - (parseFloat(rawVariants[0].price) || 0)) < 0.01);
 
-            const minVarPrice = rawVariants.length > 0 ? Math.min(...rawVariants.map(v => parseFloat(v.price) || 0)) : 0;
-            const discountRatio = (rawPrice > 0 && price > 0) ? (price / rawPrice) : 1;
-            const effectiveRatio = (discountRatio < 0.999 && discountRatio > 0)
-                ? discountRatio
-                : (minVarPrice > price && price > 0 ? (price / minVarPrice) : 1);
+            const minVarPrice = positiveVarPrices.length > 0 ? Math.min(...positiveVarPrices) : 0;
+            const anchorVarPrice = minVarPrice > 0 ? minVarPrice : rawPrice;
+            const effectiveRatio = (anchorVarPrice > 0 && price > 0) ? (price / anchorVarPrice) : 1;
 
-            const processedVariants = rawVariants.map(v => {
+            const unsortedVariants = rawVariants.map(v => {
                 if (allVariantsShareSamePrice) {
                     return {
                         ...v,
                         price: price,
                         priceDelta: 0,
+                        compareAtPrice: finalCompareAt,
                         effectivePrice: price
                     };
                 }
                 const vRawPrice = parseFloat(v.price || 0);
-                const vEffPrice = (effectiveRatio < 0.999 && effectiveRatio > 0 && vRawPrice > 0)
+                const vEffPrice = (effectiveRatio !== 1 && vRawPrice > 0)
                     ? Math.round(vRawPrice * effectiveRatio * 100) / 100
                     : vRawPrice;
                 const vDelta = Math.max(0, Math.round((vEffPrice - price) * 100) / 100);
+                const vRawCompare = parseFloat(v.compareAtPrice || 0);
+                const vScaledCompare = vRawCompare > 0
+                    ? Math.round(vRawCompare * effectiveRatio * 100) / 100
+                    : Math.round(vEffPrice * 1.35 * 100) / 100;
                 return {
                     ...v,
                     price: vEffPrice || price,
                     priceDelta: vDelta,
+                    compareAtPrice: vScaledCompare,
                     effectivePrice: vEffPrice || price
                 };
             });
+            const processedVariants = [
+                ...unsortedVariants.filter(v => (v.priceDelta || 0) === 0),
+                ...unsortedVariants.filter(v => (v.priceDelta || 0) > 0)
+            ];
 
             const processedSizes = (Array.isArray(p.sizes) && p.sizes.length > 0)
                 ? p.sizes.map(s => {

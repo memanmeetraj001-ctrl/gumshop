@@ -4,7 +4,8 @@ import { getProductById, getProductsByStore } from '@/lib/db/products.js';
 import { getSeoCopyForProduct } from '@/lib/seoProductCopy.js';
 import ProductClient from './ProductClient';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 const getCachedProduct = cache(async (id) => {
     return await getProductById(id);
