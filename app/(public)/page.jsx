@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata() {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
     const title = 'GumShop.online — The Best E-Commerce Store for Best Deals & Viral Products';
-    const description = 'Shop trending gifts, gel blasters, squishy crafts, and curated creator merch in the USA. Fast 3-7 day USPS/UPS delivery (FREE $50+), 30-day US returns, and secure Gumroad checkout.';
+    const description = 'Shop trending gifts, gel blasters, squishy crafts, and curated creator merch. Fast 3-7 day US & tracked worldwide delivery (FREE $50+), 30-day returns, and secure Gumroad checkout.';
 
     return {
         title,
@@ -111,11 +111,8 @@ export default async function HomePage() {
         name: 'GumShop.online',
         url: baseUrl,
         logo: `${baseUrl}/favicon.svg`,
-        description: 'Curated US creator marketplace and online store with fast USPS/UPS shipping and direct merchant checkout.',
-        areaServed: {
-            '@type': 'Country',
-            name: 'United States'
-        }
+        description: 'Curated US-first creator marketplace & online store with fast USPS/UPS domestic and tracked worldwide shipping.',
+        areaServed: ['United States', 'Worldwide']
     };
 
     // Structured Data: ItemList of Top Active Products
@@ -164,10 +161,10 @@ export default async function HomePage() {
             },
             {
                 '@type': 'Question',
-                name: 'How long does US shipping and delivery take?',
+                name: 'How long does US and worldwide shipping take?',
                 acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'Orders dispatch within 24 to 48 hours via USPS and UPS with live tracking numbers. Standard US delivery arrives in 3 to 7 business days ($4.99 standard, FREE over $50).'
+                    text: 'Orders dispatch within 24 to 48 hours with full tracking numbers. US delivery arrives in 3 to 7 business days (USPS/UPS), and worldwide delivery arrives in 5 to 12 business days ($4.99 standard, FREE over $50).'
                 }
             },
             {

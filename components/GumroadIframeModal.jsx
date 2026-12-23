@@ -455,7 +455,7 @@ export default function GumroadIframeModal({
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                                        Phone Number (For US SMS Tracking)
+                                        Phone Number (Optional · SMS Tracking)
                                     </label>
                                     <div className="relative">
                                         <Phone size={13} className="absolute left-3 top-3 text-slate-400" />
@@ -483,7 +483,11 @@ export default function GumroadIframeModal({
                                         <option value="Canada">Canada (CA)</option>
                                         <option value="United Kingdom">United Kingdom (UK)</option>
                                         <option value="Australia">Australia (AU)</option>
-                                        <option value="Other International">Other International</option>
+                                        <option value="Germany">Germany / EU</option>
+                                        <option value="France">France / EU</option>
+                                        <option value="New Zealand">New Zealand (NZ)</option>
+                                        <option value="Singapore">Singapore / Asia</option>
+                                        <option value="Worldwide / Other">Worldwide / Other Country</option>
                                     </select>
                                 </div>
                             </div>
@@ -623,9 +627,9 @@ export default function GumroadIframeModal({
                             </button>
 
                             <div className="pt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10.5px] font-semibold text-slate-500">
-                                <span>Tracked USPS / UPS Delivery</span>
+                                <span>Tracked US (3–7d) &amp; Worldwide Delivery</span>
                                 <span>•</span>
-                                <span>30-Day US Returns</span>
+                                <span>30-Day Returns</span>
                                 <span>•</span>
                                 <span>Apple Pay · Visa · Mastercard · PayPal</span>
                             </div>

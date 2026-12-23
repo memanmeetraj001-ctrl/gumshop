@@ -57,7 +57,7 @@ export default function ShippingPolicyPage() {
                                 Shipping & Delivery Policy
                             </h1>
                             <p className="text-xs text-slate-400 mt-0.5">
-                                Fast Tracked US Delivery (3–7 Business Days · Free $50+) • Dispatch within 24–48 Hours
+                                Fast Tracked US (3–7d) &amp; Worldwide Delivery (Free $50+) • Dispatch within 24–48 Hours
                             </p>
                         </div>
                     </div>
@@ -72,8 +72,8 @@ export default function ShippingPolicyPage() {
                             </div>
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                                 <Globe size={20} className="text-brand-500 mb-2" />
-                                <h3 className="font-bold text-slate-900 text-xs">All 50 U.S. States</h3>
-                                <p className="text-[11px] text-slate-500 mt-1">USPS / UPS tracked delivery in 3–7 business days ($4.99 Standard · FREE over $50).</p>
+                                <h3 className="font-bold text-slate-900 text-xs">US &amp; Worldwide Delivery</h3>
+                                <p className="text-[11px] text-slate-500 mt-1">3–7 business days across all 50 U.S. states (USPS/UPS) &amp; 120+ countries worldwide (FREE $50+).</p>
                             </div>
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                                 <Package size={20} className="text-brand-500 mb-2" />
@@ -115,6 +115,11 @@ export default function ShippingPolicyPage() {
                                             <td className="p-3 font-bold text-slate-900">Australia &amp; New Zealand</td>
                                             <td className="p-3 text-slate-700">6–10 Business Days</td>
                                             <td className="p-3 text-slate-500">Australia Post / Express Air</td>
+                                        </tr>
+                                        <tr>
+                                            <td className="p-3 font-bold text-slate-900">Rest of the World (120+ Countries)</td>
+                                            <td className="p-3 text-slate-700">7–14 Business Days</td>
+                                            <td className="p-3 text-slate-500">Tracked International Air / Local Post · FREE $50+</td>
                                         </tr>
                                     </tbody>
                                 </table>

@@ -21,7 +21,7 @@ export const metadata = {
         default: "GumShop.online — The Best E-Commerce Store for Best Deals & Viral Products | 1-Click Clone to Gumroad",
         template: "%s | GumShop — Best Deals & Viral Products"
     },
-    description: "Shop trending gifts, gel blasters, handmade squishies, and curated creator merch in the USA at GumShop.online. Fast 3-7 business day USPS & UPS tracked US delivery (FREE over $50), 30-day US returns, and secure Apple Pay & Gumroad checkout.",
+    description: "Shop trending gifts, gel blasters, handmade squishies, and curated creator merch at GumShop.online. Fast 3-7 business day US & tracked worldwide delivery (FREE over $50), 30-day returns, and secure Apple Pay & Gumroad checkout.",
     keywords: [
         "viral products USA",
         "trending gifts online store",
@@ -98,11 +98,8 @@ const jsonLdOrg = {
     "legalName": "GumShop.online",
     "url": "https://gumshop.online",
     "logo": "https://gumshop.online/favicon.svg",
-    "description": "Curated US creator marketplace offering verified viral gifts, gel blasters, and collectibles with fast USPS/UPS shipping and encrypted Gumroad checkout.",
-    "areaServed": {
-        "@type": "Country",
-        "name": "United States"
-    },
+    "description": "Curated creator marketplace offering verified viral gifts, gel blasters, and collectibles with fast US (3-7d) & tracked worldwide shipping.",
+    "areaServed": ["United States", "Worldwide"],
     "email": "support@gumshop.online",
     "contactPoint": [
         {
@@ -142,10 +139,10 @@ const jsonLdMarketplaceFaq = {
         },
         {
             "@type": "Question",
-            "name": "What are the US shipping costs and delivery times?",
+            "name": "What are the US and worldwide shipping costs and delivery times?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Orders dispatch in 24-48 hours with tracked USPS and UPS delivery across the United States in 3-7 business days ($4.99 standard, $9.99 express priority, and FREE shipping on US orders over $50)."
+                "text": "Orders dispatch in 24-48 hours with tracked US delivery (3-7 business days via USPS/UPS) and worldwide delivery (5-12 business days). Shipping is $4.99 standard, $9.99 express, and FREE on orders over $50."
             }
         }
     ]

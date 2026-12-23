@@ -280,15 +280,15 @@ function CartDrawerInner({ isOpen, onClose, products: propProducts, storeSlug: p
 
     let tierMessage = '';
     if (subtotal === 0) {
-        tierMessage = 'Add items to unlock FREE US Shipping ($50+)!';
+        tierMessage = 'Add items to unlock FREE US & Worldwide Shipping ($50+)!';
     } else if (subtotal < 50) {
-        tierMessage = `Add $${(50 - subtotal).toFixed(2)} more for FREE US Shipping!`;
+        tierMessage = `Add $${(50 - subtotal).toFixed(2)} more for FREE US & Worldwide Shipping!`;
     } else if (subtotal < 75) {
-        tierMessage = `🎉 FREE US Shipping unlocked! Add $${(75 - subtotal).toFixed(2)} for a Mystery Gift 🎁`;
+        tierMessage = `🎉 FREE US & Worldwide Shipping unlocked! Add $${(75 - subtotal).toFixed(2)} for a Mystery Gift 🎁`;
     } else if (subtotal < 100) {
         tierMessage = `🎁 Mystery Gift unlocked! Add $${(100 - subtotal).toFixed(2)} for Priority VIP Dispatch ⚡`;
     } else {
-        tierMessage = `🌟 Max VIP Perks Unlocked: FREE US Shipping + Mystery Gift + VIP Dispatch!`;
+        tierMessage = `🌟 Max VIP Perks Unlocked: FREE Shipping + Mystery Gift + VIP Dispatch!`;
     }
 
     // Auto-calculate discount dynamically via coupon lookup when couponCode or subtotal changes

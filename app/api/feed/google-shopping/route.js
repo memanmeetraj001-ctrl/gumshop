@@ -37,6 +37,33 @@ export async function GET() {
         <g:min_transit_time>3</g:min_transit_time>
         <g:max_transit_time>7</g:max_transit_time>
       </g:shipping>
+      <g:shipping>
+        <g:country>CA</g:country>
+        <g:service>Standard International Tracked</g:service>
+        <g:price>${usShippingPrice}</g:price>
+        <g:min_handling_time>1</g:min_handling_time>
+        <g:max_handling_time>2</g:max_handling_time>
+        <g:min_transit_time>5</g:min_transit_time>
+        <g:max_transit_time>9</g:max_transit_time>
+      </g:shipping>
+      <g:shipping>
+        <g:country>GB</g:country>
+        <g:service>Standard International Tracked</g:service>
+        <g:price>${usShippingPrice}</g:price>
+        <g:min_handling_time>1</g:min_handling_time>
+        <g:max_handling_time>2</g:max_handling_time>
+        <g:min_transit_time>5</g:min_transit_time>
+        <g:max_transit_time>10</g:max_transit_time>
+      </g:shipping>
+      <g:shipping>
+        <g:country>AU</g:country>
+        <g:service>Standard International Tracked</g:service>
+        <g:price>${usShippingPrice}</g:price>
+        <g:min_handling_time>1</g:min_handling_time>
+        <g:max_handling_time>2</g:max_handling_time>
+        <g:min_transit_time>6</g:min_transit_time>
+        <g:max_transit_time>10</g:max_transit_time>
+      </g:shipping>
       <g:custom_label_0>${isFreeShipping ? 'free_us_shipping' : 'standard_us_shipping'}</g:custom_label_0>
     </item>`;
         }).join('\n');

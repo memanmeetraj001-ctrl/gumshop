@@ -131,33 +131,62 @@ export default async function ProductPage({ params }) {
                     name: storeName,
                     url: `${baseUrl}/shop/${storeSlug}`
                 },
-                shippingDetails: {
-                    '@type': 'OfferShippingDetails',
-                    shippingRate: {
-                        '@type': 'MonetaryAmount',
-                        value: Number(price) >= 50 ? '0.00' : '4.99',
-                        currency: 'USD'
-                    },
-                    shippingDestination: {
-                        '@type': 'DefinedRegion',
-                        addressCountry: 'US'
-                    },
-                    deliveryTime: {
-                        '@type': 'ShippingDeliveryTime',
-                        handlingTime: {
-                            '@type': 'QuantitativeValue',
-                            minValue: 1,
-                            maxValue: 2,
-                            unitCode: 'd'
+                shippingDetails: [
+                    {
+                        '@type': 'OfferShippingDetails',
+                        shippingRate: {
+                            '@type': 'MonetaryAmount',
+                            value: Number(price) >= 50 ? '0.00' : '4.99',
+                            currency: 'USD'
                         },
-                        transitTime: {
-                            '@type': 'QuantitativeValue',
-                            minValue: 3,
-                            maxValue: 7,
-                            unitCode: 'd'
+                        shippingDestination: {
+                            '@type': 'DefinedRegion',
+                            addressCountry: 'US'
+                        },
+                        deliveryTime: {
+                            '@type': 'ShippingDeliveryTime',
+                            handlingTime: {
+                                '@type': 'QuantitativeValue',
+                                minValue: 1,
+                                maxValue: 2,
+                                unitCode: 'd'
+                            },
+                            transitTime: {
+                                '@type': 'QuantitativeValue',
+                                minValue: 3,
+                                maxValue: 7,
+                                unitCode: 'd'
+                            }
+                        }
+                    },
+                    {
+                        '@type': 'OfferShippingDetails',
+                        shippingRate: {
+                            '@type': 'MonetaryAmount',
+                            value: Number(price) >= 50 ? '0.00' : '4.99',
+                            currency: 'USD'
+                        },
+                        shippingDestination: {
+                            '@type': 'DefinedRegion',
+                            addressCountry: ['CA', 'GB', 'AU', 'DE', 'FR', 'NZ']
+                        },
+                        deliveryTime: {
+                            '@type': 'ShippingDeliveryTime',
+                            handlingTime: {
+                                '@type': 'QuantitativeValue',
+                                minValue: 1,
+                                maxValue: 2,
+                                unitCode: 'd'
+                            },
+                            transitTime: {
+                                '@type': 'QuantitativeValue',
+                                minValue: 5,
+                                maxValue: 10,
+                                unitCode: 'd'
+                            }
                         }
                     }
-                },
+                ],
                 hasMerchantReturnPolicy: {
                     '@type': 'MerchantReturnPolicy',
                     applicableCountry: 'US',
@@ -229,8 +258,8 @@ export default async function ProductPage({ params }) {
                     "acceptedAnswer": {
                         "@type": "Answer",
                         "text": Number(price) >= 50
-                            ? `${product.name} qualifies for FREE tracked USPS / UPS US shipping (arrives in 3–7 business days). Priority express shipping is available for $9.99.`
-                            : `We offer tracked USPS / UPS US standard shipping for $4.99 (3–7 business days), priority express shipping for $9.99, and FREE US shipping on orders over $50.`
+                            ? `${product.name} qualifies for FREE tracked US (3–7 business days via USPS/UPS) and worldwide shipping (5–10 business days). Priority express shipping is available for $9.99.`
+                            : `We offer tracked US (3–7 business days) and worldwide (5–10 business days) standard shipping for $4.99, priority express shipping for $9.99, and FREE shipping on orders over $50.`
                     }
                 },
                 {
