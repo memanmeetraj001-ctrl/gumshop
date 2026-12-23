@@ -1,5 +1,5 @@
 import { safeJsonLd } from '@/lib/sanitize';
-import { getAllProductsWithStores } from '@/lib/db/products';
+import { getAllProductsWithStores, toCatalogCardProduct } from '@/lib/db/products';
 import { getAllStores } from '@/lib/db/stores';
 import ShopCatalogClient from './ShopCatalogClient';
 
@@ -141,7 +141,7 @@ export default async function ShopCatalogPage({ searchParams }) {
                 dangerouslySetInnerHTML={{ __html: safeJsonLd(collectionSchema) }}
             />
             <ShopCatalogClient
-                initialPageProducts={pagedProducts}
+                initialPageProducts={pagedProducts.map(toCatalogCardProduct)}
                 initialCategories={categories}
                 initialStores={activeStores}
                 totalMatchedCount={matched.length}

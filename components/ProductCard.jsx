@@ -9,7 +9,7 @@ import ProductQuickView from './ProductQuickView';
 import { normalizeProductOptions, getMergedProductImages } from '@/lib/productOptions';
 import GumroadIframeModal from './GumroadIframeModal';
 import { getActiveStoreSync } from '@/lib/activeStore';
-import { getSafeImageUrl, handleImageError } from '@/lib/imageUtils';
+import { getSafeImageUrl, handleImageError, optimizeThumbnailUrl } from '@/lib/imageUtils';
 import toast from 'react-hot-toast';
 
 export default function ProductCard({ product, onOpenCart, showShopName = false, store = null, cardIndex = 0 }) {
@@ -19,10 +19,10 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
     const [checkoutModal, setCheckoutModal] = useState({ isOpen: false, gumroadUrl: '', orderSessionId: '' });
     const [imgIndex, setImgIndex] = useState(0);
 
-    const optionInfo = useMemo(() => product ? normalizeProductOptions(product) : { hasOptions: false }, [product]);
+    const optionInfo = useMemo(() => (product && typeof product.hasOptions !== 'boolean') ? normalizeProductOptions(product) : { hasOptions: Boolean(product?.hasOptions) }, [product]);
     const imageCandidates = useMemo(() => {
         if (!product) return [];
-        return getMergedProductImages(product).map(u => getSafeImageUrl(u));
+        return getMergedProductImages(product).map(u => optimizeThumbnailUrl(u, 600));
     }, [product]);
 
     if (!product) return null;
@@ -122,6 +122,8 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
                         <img 
                             src={mainImage}
                             alt={product.category ? `${product.name} — ${product.category} by ${product.storeName || store?.name || 'GumShop'}` : (product.name || 'Product')}
+                            width={400}
+                            height={400}
                             loading={cardIndex < 4 ? "eager" : "lazy"}
                             fetchPriority={cardIndex < 4 ? "high" : "auto"}
                             decoding="async"
@@ -293,25 +295,29 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
                 </div>
             </div>
 
-            {/* Quick View Modal */}
-            <ProductQuickView
-                product={product}
-                isOpen={showQuickView}
-                onClose={() => setShowQuickView(false)}
-                onOpenCart={onOpenCart}
-            />
+            {/* Quick View Modal (mounted only when opened) */}
+            {showQuickView && (
+                <ProductQuickView
+                    product={product}
+                    isOpen={showQuickView}
+                    onClose={() => setShowQuickView(false)}
+                    onOpenCart={onOpenCart}
+                />
+            )}
 
-            {/* In-Frame Checkout Modal */}
-            <GumroadIframeModal
-                isOpen={checkoutModal.isOpen}
-                onClose={() => setCheckoutModal({ isOpen: false, gumroadUrl: '', orderSessionId: '' })}
-                product={product}
-                items={[{ id: product.id, name: product.name, price: price, quantity: 1, image: mainImage }]}
-                total={checkoutModal.total || price}
-                shippingFee={checkoutModal.shippingFee || 0}
-                gumroadUrl={checkoutModal.gumroadUrl}
-                orderSessionId={checkoutModal.orderSessionId}
-            />
+            {/* In-Frame Checkout Modal (mounted only when opened) */}
+            {checkoutModal.isOpen && (
+                <GumroadIframeModal
+                    isOpen={checkoutModal.isOpen}
+                    onClose={() => setCheckoutModal({ isOpen: false, gumroadUrl: '', orderSessionId: '' })}
+                    product={product}
+                    items={[{ id: product.id, name: product.name, price: price, quantity: 1, image: mainImage }]}
+                    total={checkoutModal.total || price}
+                    shippingFee={checkoutModal.shippingFee || 0}
+                    gumroadUrl={checkoutModal.gumroadUrl}
+                    orderSessionId={checkoutModal.orderSessionId}
+                />
+            )}
         </>
     );
 }

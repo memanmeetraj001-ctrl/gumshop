@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import {
     Search,
@@ -16,7 +16,6 @@ import ProductCard from '@/components/ProductCard';
 import CartDrawer from '@/components/CartDrawer';
 import WishlistDrawer from '@/components/WishlistDrawer';
 import MobileBottomNav from '@/components/MobileBottomNav';
-import { getAllProducts } from '@/lib/firebaseDb';
 
 const CATEGORY_INTROS = {
     'Rifle Gel Blasters': 'Explore motorized automatic rifle gel blasters built with balanced ergonomics, high-capacity magazines, and biodegradable 7–8mm gel ammo.',
@@ -52,6 +51,7 @@ export default function ShopCatalogClient({
 }) {
     const [fullCatalog, setFullCatalog] = useState(null);
     const [loadingFull, setLoadingFull] = useState(false);
+    const fetchingRef = useRef(false);
     const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
     const [wishlistDrawerOpen, setWishlistDrawerOpen] = useState(false);
 
@@ -76,19 +76,20 @@ export default function ShopCatalogClient({
     );
 
     useEffect(() => {
-        if (!needsClientFullFetch || fullCatalog !== null || loadingFull) return;
-        let active = true;
+        if (!needsClientFullFetch || fullCatalog !== null || fetchingRef.current) return;
+        fetchingRef.current = true;
         setLoadingFull(true);
-        getAllProducts()
-            .then((all) => {
-                if (active && Array.isArray(all)) setFullCatalog(all);
+        fetch('/api/products?mode=all&slim=true')
+            .then(r => r.ok ? r.json() : null)
+            .then((d) => {
+                if (Array.isArray(d?.products)) setFullCatalog(d.products);
             })
             .catch(() => {})
             .finally(() => {
-                if (active) setLoadingFull(false);
+                fetchingRef.current = false;
+                setLoadingFull(false);
             });
-        return () => { active = false; };
-    }, [needsClientFullFetch, fullCatalog, loadingFull]);
+    }, [needsClientFullFetch, fullCatalog]);
 
     const categories = useMemo(() => {
         if (fullCatalog && fullCatalog.length > 0) {

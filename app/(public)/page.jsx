@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { safeJsonLd } from '@/lib/sanitize';
 import { resolveHomepageStore, PRIMARY_FALLBACK_STORE } from '@/lib/serverDb';
-import { getAllProductsWithStores } from '@/lib/db/products';
+import { getAllProductsWithStores, toCatalogCardProduct } from '@/lib/db/products';
 import HomeClient from './HomeClient';
 
 export const dynamic = 'force-dynamic';
@@ -55,21 +55,33 @@ export default async function HomePage() {
         if (rawList) selectedStores = JSON.parse(rawList);
     } catch {}
 
-    const resolved = await resolveHomepageStore(cookieSlug).catch(() => ({ 
-        homepageStore: PRIMARY_FALLBACK_STORE, 
-        homepageSlug: 'rubber-couch-toys-official-store' 
-    }));
-    const resolvedStore = resolved.homepageStore || PRIMARY_FALLBACK_STORE;
-    let products = resolvedStore?.products || [];
-    if (cookieMode === 'all') {
-        products = await getAllProductsWithStores().catch(() => products);
-    } else if (cookieMode === 'custom' && Array.isArray(selectedStores) && selectedStores.length > 0) {
+    let resolvedStore = PRIMARY_FALLBACK_STORE;
+    let products = [];
+
+    if (cookieMode === 'all' && !cookieSlug) {
+        // Fast path for default All Shops visitors: avoid serial store-resolve D1 roundtrip
+        products = await getAllProductsWithStores().catch(() => []);
+    } else if (cookieMode === 'custom' && Array.isArray(selectedStores) && selectedStores.length > 0 && !cookieSlug) {
         const allProds = await getAllProductsWithStores().catch(() => []);
         const allowed = new Set(selectedStores.map(x => String(x).toLowerCase().replace(/^store_/, '')));
-        const scoped = allProds.filter(p => allowed.has((p.storeSlug || p.storeId || '').toLowerCase().replace(/^store_/, '')));
-        if (scoped.length > 0) products = scoped;
-    } else if (products.length === 0) {
-        products = await getAllProductsWithStores().catch(() => []);
+        products = allProds.filter(p => allowed.has((p.storeSlug || p.storeId || '').toLowerCase().replace(/^store_/, '')));
+    } else {
+        const resolved = await resolveHomepageStore(cookieSlug).catch(() => ({
+            homepageStore: PRIMARY_FALLBACK_STORE,
+            homepageSlug: 'rubber-couch-toys-official-store'
+        }));
+        resolvedStore = resolved.homepageStore || PRIMARY_FALLBACK_STORE;
+        products = resolvedStore?.products || [];
+        if (cookieMode === 'all') {
+            products = await getAllProductsWithStores().catch(() => products);
+        } else if (cookieMode === 'custom' && Array.isArray(selectedStores) && selectedStores.length > 0) {
+            const allProds = await getAllProductsWithStores().catch(() => []);
+            const allowed = new Set(selectedStores.map(x => String(x).toLowerCase().replace(/^store_/, '')));
+            const scoped = allProds.filter(p => allowed.has((p.storeSlug || p.storeId || '').toLowerCase().replace(/^store_/, '')));
+            if (scoped.length > 0) products = scoped;
+        } else if (products.length === 0) {
+            products = await getAllProductsWithStores().catch(() => []);
+        }
     }
 
     const initialStore = cookieMode === 'all'
@@ -187,7 +199,7 @@ export default async function HomePage() {
             <HomeClient
                 initialStore={initialStore}
                 initialMode={(cookieMode === 'all' || cookieMode === 'custom') ? cookieMode : 'single'}
-                initialProducts={products}
+                initialProducts={(products || []).map(toCatalogCardProduct)}
             />
         </>
     );

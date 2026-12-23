@@ -10,13 +10,36 @@ import GumroadIframeModal from './GumroadIframeModal';
 import { getActiveStoreSync } from '@/lib/activeStore';
 import { getSafeImageUrl, handleImageError } from '@/lib/imageUtils';
 
-export default function ProductQuickView({ product, isOpen, onClose, onOpenCart }) {
+export default function ProductQuickView({ product: initialProduct, isOpen, onClose, onOpenCart }) {
     const dispatch = useDispatch();
     const { toggle, has } = useWishlist();
+    const [fullProduct, setFullProduct] = useState(null);
+    const product = (fullProduct && fullProduct.id === initialProduct?.id) ? fullProduct : initialProduct;
     const [quantity, setQuantity] = useState(1);
     const [activeImageIndex, setActiveImageIndex] = useState(0);
     const [isCheckingOut, setIsCheckingOut] = useState(false);
     const [checkoutModal, setCheckoutModal] = useState({ isOpen: false, gumroadUrl: '', orderSessionId: '' });
+
+    useEffect(() => {
+        if (!isOpen || !initialProduct?.id || !initialProduct?._slim) return;
+        let cancelled = false;
+        fetch(`/api/products?id=${encodeURIComponent(initialProduct.id)}`)
+            .then(r => r.ok ? r.json() : null)
+            .then(d => {
+                if (!cancelled && d?.product) setFullProduct(d.product);
+            })
+            .catch(() => {});
+        return () => { cancelled = true; };
+    }, [isOpen, initialProduct?.id, initialProduct?._slim]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') onClose();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [isOpen, onClose]);
 
     const optionInfo = useMemo(() => normalizeProductOptions(product), [product]);
     const [selectedOption, setSelectedOption] = useState('');
@@ -131,7 +154,7 @@ export default function ProductQuickView({ product, isOpen, onClose, onOpenCart 
     };
 
     return (
-        <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-4 animate-in fade-in duration-200">
             {/* Backdrop */}
             <div 
                 className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
@@ -139,7 +162,7 @@ export default function ProductQuickView({ product, isOpen, onClose, onOpenCart 
             />
 
             {/* Modal Content */}
-            <div className="relative bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl z-10 overflow-hidden border border-slate-100">
+            <div role="dialog" aria-modal="true" aria-label={product?.name || 'Quick View'} className="relative bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl z-10 border border-slate-100 my-auto">
                 <button
                     onClick={onClose}
                     className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition z-10 cursor-pointer"

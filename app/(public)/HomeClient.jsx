@@ -13,13 +13,15 @@ import {
     Store,
     ExternalLink
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
-import CartDrawer from '@/components/CartDrawer';
-import WishlistDrawer from '@/components/WishlistDrawer';
 import MobileBottomNav from '@/components/MobileBottomNav';
-import LiveSalesToaster from '@/components/LiveSalesToaster';
-import ExitIntentModal from '@/components/ExitIntentModal';
+
+const CartDrawer = dynamic(() => import('@/components/CartDrawer'), { ssr: false });
+const WishlistDrawer = dynamic(() => import('@/components/WishlistDrawer'), { ssr: false });
+const LiveSalesToaster = dynamic(() => import('@/components/LiveSalesToaster'), { ssr: false });
+const ExitIntentModal = dynamic(() => import('@/components/ExitIntentModal'), { ssr: false });
 import { getAllProducts, getProductsByStore } from '@/lib/firebaseDb';
 import { getActiveStoreSync, getHomepageStoreSync, getHomepageStoreSlug, getHomepageSelectedStores, getHomepageMode } from '@/lib/activeStore';
 import { useDispatch, useSelector } from 'react-redux';
@@ -59,6 +61,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'all', i
     const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
     const [wishlistDrawerOpen, setWishlistDrawerOpen] = useState(false);
     const [visibleCount, setVisibleCount] = useState(24);
+    const [expandedShelves, setExpandedShelves] = useState({});
 
     // Filters state
     const [selectedStore, setSelectedStore] = useState('All');
@@ -711,7 +714,11 @@ export default function HomeClient({ initialStore = null, initialMode = 'all', i
                         </div>
                     ) : isMultiStore && viewMode === 'by-store' ? (
                         <div className="space-y-12">
-                            {groupedStores.map(storeGroup => (
+                            {groupedStores.map((storeGroup, groupIdx) => {
+                                const isFiltering = Boolean(searchTerm.trim() || selectedCategory !== 'All' || selectedStore !== 'All' || inStockOnly);
+                                const isExpanded = isFiltering || Boolean(expandedShelves[storeGroup.slug]);
+                                const visibleShelfProducts = isExpanded ? storeGroup.products : storeGroup.products.slice(0, 8);
+                                return (
                                 <div key={storeGroup.slug} className="space-y-6">
                                     {/* Store Showcase Header Banner */}
                                     <div className="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-white p-5 sm:p-6 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 border border-slate-800">
@@ -720,6 +727,10 @@ export default function HomeClient({ initialStore = null, initialMode = 'all', i
                                                 <img
                                                     src={storeGroup.avatar}
                                                     alt={storeGroup.name}
+                                                    width={56}
+                                                    height={56}
+                                                    loading={groupIdx === 0 ? "eager" : "lazy"}
+                                                    decoding="async"
                                                     className="size-14 rounded-2xl object-cover bg-white border-2 border-brand-500/50 shadow-md shrink-0"
                                                     onError={(e) => {
                                                         e.currentTarget.style.display = 'none';
@@ -765,19 +776,40 @@ export default function HomeClient({ initialStore = null, initialMode = 'all', i
                                         </div>
                                     </div>
 
-                                    {/* Store Products Grid */}
+                                    {/* Store Products Grid (Windowed for instant TBT & low DOM weight) */}
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                                        {storeGroup.products.map(product => (
+                                        {visibleShelfProducts.map((product, pIdx) => (
                                             <ProductCard 
                                                 key={product.id} 
-                                                product={product} 
+                                                product={product}
+                                                cardIndex={groupIdx === 0 ? pIdx : 10 + pIdx}
                                                 onOpenCart={() => setCartDrawerOpen(true)}
                                                 showShopName={false}
                                             />
                                         ))}
                                     </div>
+
+                                    {!isExpanded && storeGroup.products.length > 8 && (
+                                        <div className="pt-2 flex items-center justify-center gap-3 flex-wrap">
+                                            <button
+                                                type="button"
+                                                onClick={() => setExpandedShelves(prev => ({ ...prev, [storeGroup.slug]: true }))}
+                                                className="px-6 py-2.5 rounded-2xl bg-white border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 text-slate-800 font-bold text-xs shadow-xs transition cursor-pointer"
+                                            >
+                                                Show All {storeGroup.products.length} {storeGroup.name} Items (+{storeGroup.products.length - 8} more) ↓
+                                            </button>
+                                            <Link
+                                                href={`/shop/${storeGroup.slug}`}
+                                                className="px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5"
+                                            >
+                                                <span>Full Store Catalog</span>
+                                                <ArrowRight size={13} />
+                                            </Link>
+                                        </div>
+                                    )}
                                 </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     ) : (
                         <>
@@ -881,19 +913,23 @@ export default function HomeClient({ initialStore = null, initialMode = 'all', i
             </section>
 
             {/* 6. Slide Drawers & Sticky Mobile Navigation */}
-            <CartDrawer
-                isOpen={cartDrawerOpen}
-                onClose={() => setCartDrawerOpen(false)}
-                products={products}
-                storeSlug={homepageMode === 'all' || homepageMode === 'custom' ? 'all' : (activeStore?.username || 'all')}
-                store={activeStore}
-            />
+            {cartDrawerOpen && (
+                <CartDrawer
+                    isOpen={cartDrawerOpen}
+                    onClose={() => setCartDrawerOpen(false)}
+                    products={products}
+                    storeSlug={homepageMode === 'all' || homepageMode === 'custom' ? 'all' : (activeStore?.username || 'all')}
+                    store={activeStore}
+                />
+            )}
 
-            <WishlistDrawer
-                isOpen={wishlistDrawerOpen}
-                onClose={() => setWishlistDrawerOpen(false)}
-                onOpenCart={() => setCartDrawerOpen(true)}
-            />
+            {wishlistDrawerOpen && (
+                <WishlistDrawer
+                    isOpen={wishlistDrawerOpen}
+                    onClose={() => setWishlistDrawerOpen(false)}
+                    onOpenCart={() => setCartDrawerOpen(true)}
+                />
+            )}
 
             <MobileBottomNav
                 onOpenCart={() => setCartDrawerOpen(true)}

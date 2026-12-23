@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { dbGetProducts, dbCreateProduct, dbUpdateProduct, dbUpsertProductsBulk, dbDeleteProduct } from '@/lib/supabase';
 import { clearDbCache, formatDbErrorResponse } from '@/lib/db/client';
-import { getAllProductsWithStores } from '@/lib/db/products';
+import { getAllProductsWithStores, toCatalogCardProduct } from '@/lib/db/products';
 import { requireAdmin } from '@/lib/serverAuth';
 import { ensureProductSeoCopy } from '@/lib/seoProductCopy';
 import { submitToIndexNow } from '@/app/api/indexnow/route';
@@ -32,6 +32,7 @@ export async function GET(req) {
     const idParam = searchParams.get('id');
     const storesParam = searchParams.get('stores');
     const isFresh = searchParams.get('fresh') === 'true';
+    const isSlim = searchParams.get('slim') === 'true';
     const responseHeaders = isFresh ? NO_CACHE_HEADERS : EDGE_CACHE_HEADERS;
 
     if (idParam) {
@@ -55,7 +56,7 @@ export async function GET(req) {
           });
         }
       }
-      return NextResponse.json({ success: true, products }, { headers: responseHeaders });
+      return NextResponse.json({ success: true, products: isSlim ? products.map(toCatalogCardProduct) : products }, { headers: responseHeaders });
     }
 
     const products = await dbGetProducts(storeId, { throwOnError: true });

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Lato } from "next/font/google";
 import Script from "next/script";
 import { Toaster } from "react-hot-toast";
 import StoreProvider from "@/app/StoreProvider";
@@ -6,6 +7,13 @@ import { AuthProvider } from "@/lib/AuthContext";
 import CartSync from "@/components/CartSync";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import "./globals.css";
+
+const lato = Lato({
+    subsets: ["latin"],
+    weight: ["300", "400", "700", "900"],
+    display: "swap",
+    variable: "--font-lato",
+});
 
 export const metadata = {
     metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online'),
@@ -157,11 +165,8 @@ const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G-70Y6ES
 
 export default function RootLayout({ children }) {
     return (
-        <html lang="en">
+        <html lang="en" className={lato.variable}>
             <head>
-                {/* Google Fonts Preconnect */}
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
                 {/* Checkout DNS & Asset Preconnects for instant dynamic iframe checkout */}
                 <link rel="preconnect" href="https://gumroad.com" crossOrigin="anonymous" />
                 <link rel="preconnect" href="https://assets.gumroad.com" crossOrigin="anonymous" />
@@ -210,9 +215,9 @@ export default function RootLayout({ children }) {
                     </>
                 )}
                 {/* Gumroad In-Page Iframe Overlay Script */}
-                <Script src="https://gumroad.com/js/gumroad.js" strategy="afterInteractive" />
+                <Script src="https://gumroad.com/js/gumroad.js" strategy="lazyOnload" />
             </head>
-            <body className="antialiased bg-slate-50 text-slate-900 selection:bg-brand-500 selection:text-white">
+            <body className={`${lato.className} antialiased bg-slate-50 text-slate-900 selection:bg-brand-500 selection:text-white`}>
                 <StoreProvider>
                     <AuthProvider>
                         <CartSync />
