@@ -6,9 +6,20 @@ Allow: /creator/
 Allow: /product/
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /.well-known/
 Allow: /api/ai/
 
+# Standard Search Crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
 # Explicit permissions for AI Search & Citation Bots
+User-agent: GPTBot
+Allow: /
+
 User-agent: OAI-SearchBot
 Allow: /
 

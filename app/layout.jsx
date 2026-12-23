@@ -167,7 +167,9 @@ export default function RootLayout({ children }) {
     return (
         <html lang="en" className={lato.variable}>
             <head>
-                {/* Checkout DNS & Asset Preconnects for instant dynamic iframe checkout */}
+                {/* Shopify CDN & Gumroad Checkout Preconnects for instant LCP images & checkout */}
+                <link rel="preconnect" href="https://cdn.shopify.com" crossOrigin="anonymous" />
+                <link rel="dns-prefetch" href="https://cdn.shopify.com" />
                 <link rel="preconnect" href="https://gumroad.com" crossOrigin="anonymous" />
                 <link rel="preconnect" href="https://assets.gumroad.com" crossOrigin="anonymous" />
                 <link rel="dns-prefetch" href="https://gumroad.com" />

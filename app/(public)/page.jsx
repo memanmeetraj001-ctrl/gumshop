@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { safeJsonLd } from '@/lib/sanitize';
 import { resolveHomepageStore, PRIMARY_FALLBACK_STORE } from '@/lib/serverDb';
-import { getAllProductsWithStores, toCatalogCardProduct } from '@/lib/db/products';
+import { getAllProductsWithStores, getFastCatalogProducts, toCatalogCardProduct } from '@/lib/db/products';
 import HomeClient from './HomeClient';
 
 export const dynamic = 'force-dynamic';
@@ -59,10 +59,10 @@ export default async function HomePage() {
     let products = [];
 
     if (cookieMode === 'all' && !cookieSlug) {
-        // Fast path for default All Shops visitors: avoid serial store-resolve D1 roundtrip
-        products = await getAllProductsWithStores().catch(() => []);
+        // Fast path for default All Shops visitors: single light D1 projection (~110KB vs 3.4MB)
+        products = await getFastCatalogProducts().catch(() => []);
     } else if (cookieMode === 'custom' && Array.isArray(selectedStores) && selectedStores.length > 0 && !cookieSlug) {
-        const allProds = await getAllProductsWithStores().catch(() => []);
+        const allProds = await getFastCatalogProducts().catch(() => []);
         const allowed = new Set(selectedStores.map(x => String(x).toLowerCase().replace(/^store_/, '')));
         products = allProds.filter(p => allowed.has((p.storeSlug || p.storeId || '').toLowerCase().replace(/^store_/, '')));
     } else {
@@ -199,7 +199,7 @@ export default async function HomePage() {
             <HomeClient
                 initialStore={initialStore}
                 initialMode={(cookieMode === 'all' || cookieMode === 'custom') ? cookieMode : 'single'}
-                initialProducts={(products || []).map(toCatalogCardProduct)}
+                initialProducts={(products || []).map(p => (p?._slim ? p : toCatalogCardProduct(p)))}
             />
         </>
     );

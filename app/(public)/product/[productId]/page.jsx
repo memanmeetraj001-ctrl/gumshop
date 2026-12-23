@@ -24,7 +24,11 @@ export async function generateMetadata({ params }) {
     }
 
     const seoCopy = getSeoCopyForProduct(product);
-    const title = `${seoCopy.safeTitle} — Buy Online ($${Number(product.price || 52.99).toFixed(2)}) | ${product.storeName || 'GumShop'}`;
+    const priceNum = Number(product.price || 52.99).toFixed(2);
+    const rawTitle = String(seoCopy.safeTitle || product.name || 'Product').trim();
+    const maxLen = Math.max(18, 56 - priceNum.length - 12);
+    const clipped = rawTitle.length > maxLen ? `${rawTitle.slice(0, maxLen - 1).trim()}…` : rawTitle;
+    const serpTitle = `${clipped} ($${priceNum}) | GumShop`;
     const cleanDesc = seoCopy.shortMetaDescription;
 
     const imageUrl = product.image || (Array.isArray(product.images) && product.images[0]) || `${baseUrl}/favicon.svg`;
@@ -33,13 +37,15 @@ export async function generateMetadata({ params }) {
     const ogImageUrl = `${baseUrl}/api/og/product?id=${encodeURIComponent(productId)}`;
 
     return {
-        title,
+        title: {
+            absolute: serpTitle
+        },
         description: cleanDesc,
         alternates: {
             canonical
         },
         openGraph: {
-            title,
+            title: serpTitle,
             description: cleanDesc,
             url: canonical,
             siteName: 'GumShop.online',
@@ -61,7 +67,7 @@ export async function generateMetadata({ params }) {
         },
         twitter: {
             card: 'summary_large_image',
-            title,
+            title: serpTitle,
             description: cleanDesc,
             images: [ogImageUrl, imageUrl]
         }

@@ -839,6 +839,26 @@ export default function HomeClient({ initialStore = null, initialMode = 'all', i
                         </>
                     )}
 
+                    {/* Princeton GEO Verified Marketplace Facts Strip */}
+                    <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                            <p className="text-xl font-black text-brand-600">{products.length}+</p>
+                            <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mt-0.5">Verified Products</p>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                            <p className="text-xl font-black text-slate-900">{Math.max(1, groupedStores.length || shopsList.length || 4)}</p>
+                            <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mt-0.5">Creator Storefronts</p>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                            <p className="text-xl font-black text-slate-900">24–48h</p>
+                            <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mt-0.5">Tracked Dispatch · Free $50+</p>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                            <p className="text-xl font-black text-slate-900">30-Day</p>
+                            <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mt-0.5">Buyer Protection</p>
+                        </div>
+                    </div>
+
                     {/* Crawlable Storefronts & Full Catalog Directory */}
                     <div className="mt-12 pt-8 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>

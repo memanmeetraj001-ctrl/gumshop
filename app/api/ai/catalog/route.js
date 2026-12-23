@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAllStores } from '@/lib/db/stores.js';
-import { getAllProductsWithStores } from '@/lib/db/products.js';
+import { getFastDiscoveryData } from '@/lib/db/products.js';
 import { getCanonicalBaseUrl, resolveAbsoluteMediaUrl } from '@/lib/feedUtils.js';
 import { getSeoCopyForProduct } from '@/lib/seoProductCopy.js';
 
@@ -10,10 +9,7 @@ export const revalidate = 3600;
 export async function GET() {
     try {
         const baseUrl = getCanonicalBaseUrl();
-        const [stores, products] = await Promise.all([
-            getAllStores({ throwOnError: true }),
-            getAllProductsWithStores({ throwOnError: true })
-        ]);
+        const { stores, products } = await getFastDiscoveryData();
 
         const catalog = {
             success: true,
@@ -39,7 +35,8 @@ export async function GET() {
             })),
             totalProducts: (products || []).length,
             products: (products || []).map(p => {
-                const seoCopy = getSeoCopyForProduct(p);
+                const hasDbCopy = typeof p.description === 'string' && p.description.trim().length >= 40;
+                const fallbackCopy = hasDbCopy ? null : getSeoCopyForProduct(p);
                 const realReviews = Array.isArray(p.reviews) && p.reviews.length > 0 ? p.reviews : [];
                 const avgRating = realReviews.length > 0
                     ? Number((realReviews.reduce((s, r) => s + (Number(r.rating) || 5), 0) / realReviews.length).toFixed(1))
@@ -48,19 +45,19 @@ export async function GET() {
                 return {
                     id: p.id,
                     sku: p.sku || p.id,
-                    name: seoCopy.safeTitle,
-                    description: seoCopy.description,
+                    name: p.name || p.title || fallbackCopy?.safeTitle || 'Product',
+                    description: hasDbCopy ? p.description : (fallbackCopy?.description || ''),
                     price: Number(p.price || 52.99),
                     compareAtPrice: p.compareAtPrice ? Number(p.compareAtPrice) : null,
                     currency: 'USD',
-                    category: seoCopy.schemaCategory,
+                    category: p.category || fallbackCopy?.schemaCategory || 'Featured Collection',
                     brand: p.storeName || p.storeSlug || 'GumShop',
                     inStock: p.inStock !== false,
                     productUrl: `${baseUrl}/product/${encodeURIComponent(p.id)}`,
                     storeName: p.storeName || p.storeSlug,
                     storeSlug: p.storeSlug,
                     image: resolveAbsoluteMediaUrl(p.image || (Array.isArray(p.images) && p.images[0]), baseUrl),
-                    features: seoCopy.bulletPoints,
+                    features: (Array.isArray(p.bulletPoints) && p.bulletPoints.length > 0) ? p.bulletPoints : (fallbackCopy?.bulletPoints || []),
                     rating: avgRating ? { ratingValue: avgRating, reviewCount: realReviews.length } : null,
                     shipping: { standardFee: 4.99, expressFee: 9.99, freeOver: 50 },
                     returnPolicy: '30-day risk-free money-back guarantee',

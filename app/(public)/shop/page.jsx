@@ -1,5 +1,5 @@
 import { safeJsonLd } from '@/lib/sanitize';
-import { getAllProductsWithStores, toCatalogCardProduct } from '@/lib/db/products';
+import { getFastCatalogProducts } from '@/lib/db/products';
 import { getAllStores } from '@/lib/db/stores';
 import ShopCatalogClient from './ShopCatalogClient';
 
@@ -81,7 +81,7 @@ export default async function ShopCatalogPage({ searchParams }) {
     const requestedPage = Math.max(1, parseInt(sp?.page || '1', 10) || 1);
 
     const [allProducts, rawStores] = await Promise.all([
-        getAllProductsWithStores().catch(() => []),
+        getFastCatalogProducts().catch(() => []),
         getAllStores().catch(() => [])
     ]);
 
@@ -141,7 +141,7 @@ export default async function ShopCatalogPage({ searchParams }) {
                 dangerouslySetInnerHTML={{ __html: safeJsonLd(collectionSchema) }}
             />
             <ShopCatalogClient
-                initialPageProducts={pagedProducts.map(toCatalogCardProduct)}
+                initialPageProducts={pagedProducts}
                 initialCategories={categories}
                 initialStores={activeStores}
                 totalMatchedCount={matched.length}

@@ -1,5 +1,4 @@
-import { getAllStores } from '@/lib/db/stores.js';
-import { getAllProductsWithStores } from '@/lib/db/products.js';
+import { getFastDiscoveryData } from '@/lib/db/products.js';
 import { getSeoCopyForProduct } from '@/lib/seoProductCopy.js';
 
 export const dynamic = 'force-dynamic';
@@ -8,10 +7,7 @@ export const revalidate = 3600;
 export async function GET() {
     try {
         const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
-        const [stores, products] = await Promise.all([
-            getAllStores({ throwOnError: true }),
-            getAllProductsWithStores({ throwOnError: true })
-        ]);
+        const { stores, products } = await getFastDiscoveryData();
 
     let md = `# GumShop.online — Curated Creator Marketplace & Viral Products\n\n`;
     md += `> Curated creator marketplace offering verified viral products, toys, accessories, and creator storefronts with direct Gumroad merchant checkout.\n\n`;
@@ -63,7 +59,9 @@ export async function GET() {
     }
 
     md += `\n## Full Catalog & Machine Discovery\n\n`;
-    md += `- [Full 175+ Product Catalog Specification](${baseUrl}/llms-full.txt): Complete product specifications, bundle tiers, and package contents.\n`;
+    md += `- [Full ${products.length} Product Catalog Specification](${baseUrl}/llms-full.txt): Complete product specifications, bundle tiers, and package contents.\n`;
+    md += `- [AI Discovery Manifest](${baseUrl}/.well-known/ai.txt): Standard discovery pointer for AI search and answer engines.\n`;
+    md += `- [Marketplace AI Summary JSON](${baseUrl}/api/ai/summary): Structured entity facts, guarantees, and category stats.\n`;
     md += `- [Machine-Readable AI Catalog Endpoint](${baseUrl}/api/ai/catalog): High-speed JSON product catalog for automated AI shopping agents.\n`;
     md += `- [XML Sitemap](${baseUrl}/sitemap.xml): Complete URL index for search engine crawlers.\n\n`;
 
