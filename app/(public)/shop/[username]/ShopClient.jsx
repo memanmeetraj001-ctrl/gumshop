@@ -1,14 +1,11 @@
 'use client'
 import { useParams } from "next/navigation";
-import { useEffect, useState, use } from "react";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Loading from "@/components/Loading";
 import ProductCard from "@/components/ProductCard";
 import StorefrontNavbar from "@/components/StorefrontNavbar";
 import StoreHeroBanner from "@/components/StoreHeroBanner";
-import ExitIntentModal from "@/components/ExitIntentModal";
-import AiShoppingAssistant from "@/components/AiShoppingAssistant";
-import LiveSalesToaster from "@/components/LiveSalesToaster";
-import CartDrawer from "@/components/CartDrawer";
 import StorefrontFooter from "@/components/StorefrontFooter";
 import { useAuth } from "@/lib/AuthContext";
 import Link from "next/link";
@@ -24,9 +21,10 @@ import {
     Clock
 } from "lucide-react";
 
-import { 
-    getStoreAndCatalogSync
-} from "@/lib/storePresets";
+const ExitIntentModal = dynamic(() => import("@/components/ExitIntentModal"), { ssr: false });
+const AiShoppingAssistant = dynamic(() => import("@/components/AiShoppingAssistant"), { ssr: false });
+const LiveSalesToaster = dynamic(() => import("@/components/LiveSalesToaster"), { ssr: false });
+const CartDrawer = dynamic(() => import("@/components/CartDrawer"), { ssr: false });
 
 export default function ShopClient({ initialStore, initialProducts, username: propUsername, currentPage = 1, initialCategory = 'All' }) {
     const clientParams = useParams();
@@ -35,10 +33,9 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
     const cleanUser = rawUsername.toLowerCase().trim();
     const { user } = useAuth();
 
-    const initialData = getStoreAndCatalogSync(rawUsername);
-    const [products, setProducts] = useState(initialProducts || initialData.products || []);
-    const [storeInfo, setStoreInfo] = useState(initialStore || initialData.store || null);
-    const [loading, setLoading] = useState(!initialStore && !initialData.store);
+    const [products, setProducts] = useState(Array.isArray(initialProducts) ? initialProducts : []);
+    const [storeInfo, setStoreInfo] = useState(initialStore || null);
+    const [loading, setLoading] = useState(!initialStore);
     const [activeCategory, setActiveCategory] = useState(initialCategory || 'All');
     const PAGE_SIZE = 48;
     const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
@@ -99,9 +96,10 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
             setLoading(false);
         }, 3000);
 
-        const fetchStoreData = async () => {
+        const fetchStoreData = async (forceFresh = false) => {
             try {
-                const res = await fetch(`/api/store/data?slug=${encodeURIComponent(rawUsername)}&fresh=true`, { cache: 'no-store' });
+                const qs = `slug=${encodeURIComponent(rawUsername)}&slim=true${forceFresh ? '&fresh=true' : ''}`;
+                const res = await fetch(`/api/store/data?${qs}`, forceFresh ? { cache: 'no-store' } : {});
                 if (res.ok) {
                     const apiData = await res.json();
                     if (apiData.success && apiData.store) {
@@ -110,6 +108,13 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
                         if (Array.isArray(apiData.products)) {
                             setProducts(apiData.products);
                         }
+                    }
+                } else if (!initialStore) {
+                    const { getStoreAndCatalogSync } = await import('@/lib/storePresets');
+                    const fallback = getStoreAndCatalogSync(rawUsername);
+                    if (fallback?.store) {
+                        setStoreInfo(fallback.store);
+                        setProducts(fallback.products || []);
                     }
                 }
             } catch (err) {
@@ -120,10 +125,12 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
             }
         };
 
-        fetchStoreData();
+        if (!initialStore) {
+            fetchStoreData(false);
+        }
 
         const handleSync = () => {
-            fetchStoreData();
+            fetchStoreData(true);
         };
 
         const handleStorage = (e) => {
@@ -317,13 +324,15 @@ export default function ShopClient({ initialStore, initialProducts, username: pr
             </main>
 
             <StorefrontFooter store={storeInfo} />
-            <CartDrawer 
-                isOpen={cartDrawerOpen} 
-                onClose={() => setCartDrawerOpen(false)} 
-                products={products}
-                storeSlug={storeInfo?.username || storeInfo?.slug || rawUsername}
-                store={storeInfo}
-            />
+            {cartDrawerOpen && (
+                <CartDrawer 
+                    isOpen={cartDrawerOpen} 
+                    onClose={() => setCartDrawerOpen(false)} 
+                    products={products}
+                    storeSlug={storeInfo?.username || storeInfo?.slug || rawUsername}
+                    store={storeInfo}
+                />
+            )}
             <ExitIntentModal storeName={storeInfo?.name} />
             <AiShoppingAssistant store={storeInfo} products={products} />
             <LiveSalesToaster storeSlug={storeInfo?.username || storeInfo?.slug || rawUsername} />

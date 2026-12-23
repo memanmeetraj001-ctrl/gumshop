@@ -1,17 +1,17 @@
 import { cache } from 'react';
 import { getStoreBySlug } from '@/lib/db/stores.js';
-import { getProductsByStore } from '@/lib/db/products.js';
+import { getFastStoreProducts, getProductById } from '@/lib/db/products.js';
 import CreatorClient from './CreatorClient';
 
 export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 300;
 
 const getCachedStore = cache(async (slug) => {
     return await getStoreBySlug(slug);
 });
 
 const getCachedProducts = cache(async (slug) => {
-    return await getProductsByStore(slug);
+    return await getFastStoreProducts(slug);
 });
 
 export async function generateMetadata({ params }) {
@@ -21,13 +21,15 @@ export async function generateMetadata({ params }) {
 
     if (!store) {
         return {
-            title: 'Creator Not Found | GumShop.online',
+            title: { absolute: 'Creator Not Found | GumShop.online' },
             description: 'The requested creator bio page could not be found.'
         };
     }
 
-    const title = `${store.name} — Creator Bio & Stan Store | GumShop`;
-    const description = store.description 
+    const rawName = String(store.name || username).trim();
+    const clippedName = rawName.length > 36 ? `${rawName.slice(0, 35).trim()}…` : rawName;
+    const serpTitle = `${clippedName} — Creator Store | GumShop`;
+    const description = store.description
         ? `${store.description.slice(0, 150)}... Browse verified links, digital downloads, and viral products with direct checkout.`
         : `Official creator bio and verified product showcase for ${store.name}.`;
 
@@ -35,13 +37,13 @@ export async function generateMetadata({ params }) {
     const canonical = `${baseUrl}/creator/${encodeURIComponent(username)}`;
 
     return {
-        title,
+        title: { absolute: serpTitle },
         description,
         alternates: {
             canonical
         },
         openGraph: {
-            title,
+            title: serpTitle,
             description,
             url: canonical,
             siteName: 'GumShop.online',
@@ -57,7 +59,7 @@ export async function generateMetadata({ params }) {
         },
         twitter: {
             card: 'summary_large_image',
-            title,
+            title: serpTitle,
             description,
             images: [imageUrl]
         }
@@ -72,8 +74,20 @@ export default async function CreatorBioPage({ params }) {
     try {
         const resolvedParams = await params;
         username = resolvedParams?.username || '';
-        store = await getCachedStore(username);
-        products = store ? await getCachedProducts(username) : [];
+        const [resolvedStore, resolvedProducts] = await Promise.all([
+            getCachedStore(username),
+            getCachedProducts(username)
+        ]);
+        store = resolvedStore;
+        products = store ? resolvedProducts : [];
+
+        // Hydrate full options/gallery only for single-product spotlight stores (1 row)
+        if (store && (store.singleProductStore || products.length === 1) && products[0]?.id) {
+            const heroFull = await getProductById(products[0].id);
+            if (heroFull) {
+                products = [heroFull, ...products.slice(1)];
+            }
+        }
     } catch (err) {
         console.error('[CreatorBioPage] Resolution notice:', err.message);
     }
@@ -83,10 +97,10 @@ export default async function CreatorBioPage({ params }) {
     const leanStore = store ? { ...store, products: [] } : null;
 
     return (
-        <CreatorClient 
-            initialStore={leanStore} 
-            initialProducts={products} 
-            username={username} 
+        <CreatorClient
+            initialStore={leanStore}
+            initialProducts={products}
+            username={username}
         />
     );
 }

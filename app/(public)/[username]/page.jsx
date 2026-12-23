@@ -1,29 +1,29 @@
 import { notFound } from 'next/navigation';
 import { getStoreBySlug } from '@/lib/db/stores.js';
-import { getProductsByStore } from '@/lib/db/products.js';
+import { getFastStoreProducts } from '@/lib/db/products.js';
 import ShopClient from '@/app/(public)/shop/[username]/ShopClient';
 
 export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 300;
 
 const RESERVED_ROUTES = new Set([
-    'admin', 
-    'api', 
-    'cart', 
-    'checkout', 
-    'contact', 
-    'create-store', 
-    'creator', 
-    'dashboard', 
-    'login', 
-    'orders', 
-    'policies', 
-    'product', 
-    'settings', 
-    'shop', 
-    'store', 
-    'thank-you', 
-    'track', 
+    'admin',
+    'api',
+    'cart',
+    'checkout',
+    'contact',
+    'create-store',
+    'creator',
+    'dashboard',
+    'login',
+    'orders',
+    'policies',
+    'product',
+    'settings',
+    'shop',
+    'store',
+    'thank-you',
+    'track',
     'favicon.ico',
     'robots.txt',
     'sitemap.xml',
@@ -40,12 +40,14 @@ export async function generateMetadata({ params }) {
     if (!store) return {};
 
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
-    const title = `${store.name} — Official Store | GumShop`;
+    const rawName = String(store.name || cleanSlug).trim();
+    const clippedName = rawName.length > 36 ? `${rawName.slice(0, 35).trim()}…` : rawName;
+    const title = `${clippedName} — Official Store | GumShop`;
     const description = store.description || `Shop official products from ${store.name}.`;
     const imageUrl = store.logo_url || store.avatar || `${baseUrl}/favicon.svg`;
 
     return {
-        title,
+        title: { absolute: title },
         description,
         alternates: { canonical: `${baseUrl}/${cleanSlug}` },
         openGraph: {
@@ -65,11 +67,14 @@ export default async function DirectStorePageRoute({ params }) {
         notFound();
     }
 
-    const store = await getStoreBySlug(cleanSlug);
+    const [store, products] = await Promise.all([
+        getStoreBySlug(cleanSlug),
+        getFastStoreProducts(cleanSlug)
+    ]);
     if (!store) {
         notFound();
     }
-    const products = await getProductsByStore(cleanSlug);
+    const leanStore = { ...store, products: [] };
 
-    return <ShopClient initialStore={store} initialProducts={products} username={cleanSlug} />;
+    return <ShopClient initialStore={leanStore} initialProducts={products} username={cleanSlug} />;
 }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { clearDbCache, normalizeStoreSlug, formatDbErrorResponse } from '@/lib/db/index';
+import { getFastStoreProducts } from '@/lib/db/products.js';
 import { invalidateHomepageCache } from '@/lib/serverDb';
 import { 
     serverGetStore, 
@@ -38,6 +39,7 @@ export async function GET(req) {
         const { searchParams } = new URL(req.url);
         const slug = searchParams.get('slug') || searchParams.get('username') || searchParams.get('id');
         const isFresh = searchParams.get('fresh') === 'true';
+        const isSlim = searchParams.get('slim') === 'true';
         const includeArchived = searchParams.get('includeArchived') === 'true';
         const isAuth = await validateAdminRequest(req);
         const responseHeaders = (isFresh || isAuth) ? NO_CACHE_HEADERS : EDGE_CACHE_HEADERS;
@@ -54,8 +56,12 @@ export async function GET(req) {
         }
 
         if (isFresh) clearDbCache();
-        const store = await serverGetStore(slug);
-        const dbProds = store && store.id ? await serverGetProducts(store.id, { bypassCache: isFresh, throwOnError: true }) : [];
+        const [store, dbProds] = await Promise.all([
+            serverGetStore(slug),
+            isSlim
+                ? getFastStoreProducts(slug, { bypassCache: isFresh })
+                : serverGetProducts(slug, { bypassCache: isFresh, throwOnError: true })
+        ]);
         let products = dbProds.length > 0
             ? dbProds
             : (Array.isArray(store?.products) ? store.products : []);

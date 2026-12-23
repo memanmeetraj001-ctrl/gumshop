@@ -1,7 +1,7 @@
 import { safeJsonLd } from '@/lib/sanitize';
 import { cache } from 'react';
 import { getStoreBySlug } from '@/lib/db/stores.js';
-import { getProductsByStore } from '@/lib/db/products.js';
+import { getFastStoreProducts } from '@/lib/db/products.js';
 import ShopClient from './ShopClient';
 
 export const dynamic = 'force-dynamic';
@@ -12,7 +12,7 @@ const getCachedStore = cache(async (slug) => {
 });
 
 const getCachedProducts = cache(async (slug) => {
-    return await getProductsByStore(slug);
+    return await getFastStoreProducts(slug);
 });
 
 export async function generateMetadata({ params, searchParams }) {
@@ -24,13 +24,15 @@ export async function generateMetadata({ params, searchParams }) {
 
     if (!store) {
         return {
-            title: `Store Not Found | GumShop.online`,
+            title: { absolute: `Store Not Found | GumShop.online` },
             description: `The requested creator or merchant store could not be found.`
         };
     }
 
     const pageSuffix = page > 1 ? ` — Page ${page}` : '';
-    const title = `${store.name}${pageSuffix} — Official Storefront | GumShop`;
+    const rawName = String(store.name || username).trim();
+    const clippedName = rawName.length > 34 ? `${rawName.slice(0, 33).trim()}…` : rawName;
+    const title = `${clippedName}${pageSuffix} — Store | GumShop`;
     const description = store.description 
         ? `${store.description.slice(0, 150)}... Browse verified products with fast delivery, buyer protection, and direct Gumroad checkout.`
         : `Shop official products from ${store.name}. Verified authentic quality and secure checkout.`;
@@ -41,7 +43,7 @@ export async function generateMetadata({ params, searchParams }) {
         : `${baseUrl}/shop/${encodeURIComponent(username)}`;
 
     return {
-        title,
+        title: { absolute: title },
         description,
         alternates: {
             canonical

@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState, useEffect, useMemo, use } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { 
     CheckCircle2, 
@@ -37,25 +38,20 @@ import {
     List,
     LayoutGrid
 } from 'lucide-react';
-import GumroadIframeModal from '@/components/GumroadIframeModal';
-import CartDrawer from '@/components/CartDrawer';
-import ExitIntentModal from '@/components/ExitIntentModal';
-import AiShoppingAssistant from '@/components/AiShoppingAssistant';
 import Loading from '@/components/Loading';
 import { decodeHtmlEntities } from '@/lib/textUtils';
-import { getCoupon } from '@/lib/firebaseDb';
-import { 
-    DEFAULT_DEMO_CREATOR, 
-    getStoreAndCatalog,
-    getStoreAndCatalogSync 
-} from '@/lib/storePresets';
-import { getSafeImageUrl, handleImageError } from '@/lib/imageUtils';
+import { getSafeImageUrl, handleImageError, optimizeThumbnailUrl } from '@/lib/imageUtils';
 import { normalizeProductOptions, getProductVariantPricing, resolveVariantImage, getMergedProductImages } from '@/lib/productOptions';
-import { safeJsonLd, getSafeHttpUrl, isValidMetaPixelId, isValidTiktokPixelId } from '@/lib/sanitize';
-import LiveSalesToaster from '@/components/LiveSalesToaster';
+import { isValidMetaPixelId, isValidTiktokPixelId } from '@/lib/sanitize';
 import toast from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
 import { addToCart } from '@/lib/features/cart/cartSlice';
+
+const GumroadIframeModal = dynamic(() => import('@/components/GumroadIframeModal'), { ssr: false });
+const CartDrawer = dynamic(() => import('@/components/CartDrawer'), { ssr: false });
+const ExitIntentModal = dynamic(() => import('@/components/ExitIntentModal'), { ssr: false });
+const AiShoppingAssistant = dynamic(() => import('@/components/AiShoppingAssistant'), { ssr: false });
+const LiveSalesToaster = dynamic(() => import('@/components/LiveSalesToaster'), { ssr: false });
 
 const PRESET_STYLES = {
     warm_studio: {
@@ -155,7 +151,7 @@ function formatCreatorProfile(store, rawUsername) {
         const displayName = decodeHtmlEntities(String(rawDisplayName || 'Store'));
         
         // Fall back to demo socials ONLY for explicit demo store
-        const defaultSocials = storeClean === 'demo' ? DEFAULT_DEMO_CREATOR.socials : {};
+        const defaultSocials = storeClean === 'demo' ? { website: 'https://gumshop.online' } : {};
         const mergedSocials = { ...defaultSocials, ...(store.socials || {}), ...(bioProfile.socials || {}) };
 
         const rawBio = bioProfile.tagline || store.description || store.bio || store.tagline || `Official storefront for ${displayName}. Browse our curated collection.`;
@@ -294,9 +290,31 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
     const [sortBy, setSortBy] = useState('featured'); // 'featured' | 'price_asc' | 'price_desc' | 'best_sellers' | 'name_asc' | 'newest'
     const [layoutView, setLayoutView] = useState('list'); // 'list' | 'grid'
     const [quickViewProduct, setQuickViewProduct] = useState(null);
+    const [quickViewLoading, setQuickViewLoading] = useState(false);
     const [quickViewActivePhoto, setQuickViewActivePhoto] = useState(0);
     const [quickViewSelectedBundle, setQuickViewSelectedBundle] = useState(0);
     const [quickViewSelectedVariant, setQuickViewSelectedVariant] = useState('');
+
+    useEffect(() => {
+        if (!quickViewProduct?.id || !quickViewProduct?._slim || quickViewProduct?._hydrated) {
+            setQuickViewLoading(false);
+            return;
+        }
+        let cancelled = false;
+        setQuickViewLoading(true);
+        fetch(`/api/products?id=${encodeURIComponent(quickViewProduct.id)}`)
+            .then(r => (r.ok ? r.json() : null))
+            .then(d => {
+                if (!cancelled && d?.product) {
+                    setQuickViewProduct(prev => (prev && prev.id === d.product.id) ? { ...d.product, _hydrated: true } : prev);
+                }
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (!cancelled) setQuickViewLoading(false);
+            });
+        return () => { cancelled = true; };
+    }, [quickViewProduct?.id, quickViewProduct?._slim, quickViewProduct?._hydrated]);
 
     // High-Conversion Urgency & Scarcity States
     const [flashCountdown, setFlashCountdown] = useState({
@@ -601,6 +619,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
             const storeKey = creator?.id || rawUsername;
             let couponData = null;
             try {
+                const { getCoupon } = await import('@/lib/firebaseDb');
                 couponData = await getCoupon(code, storeKey);
             } catch {}
 
@@ -664,18 +683,19 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
             if (isMounted) setLoading(false);
         }, 5000);
 
-        const loadCreatorStore = async (isRetry = false) => {
-            // SWR: If initialStore is present and this is initial mount, ensure loading is dismissed but continue background sync
+        const loadCreatorStore = async (isRetry = false, forceFresh = false) => {
+            // SWR: If initialStore is present and this is initial mount, ensure loading is dismissed
             if ((initialStore || (Array.isArray(initialProducts) && initialProducts.length > 0)) && !isRetry) {
                 if (isMounted) setLoading(false);
             }
 
             try {
-                // 1. Authoritative Supabase / serverDb fetch
+                // 1. Authoritative slim store catalog fetch
                 let store = null;
                 let resolvedProducts = [];
                 try {
-                    const res = await fetch(`/api/store/data?slug=${encodeURIComponent(rawUsername)}&fresh=true`, { cache: 'no-store' });
+                    const qs = `slug=${encodeURIComponent(rawUsername)}&slim=true${forceFresh ? '&fresh=true' : ''}`;
+                    const res = await fetch(`/api/store/data?${qs}`, forceFresh ? { cache: 'no-store' } : {});
                     if (res.ok) {
                         const apiData = await res.json();
                         if (apiData.success && apiData.store) {
@@ -704,7 +724,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                 // 3. Auto-retry once after 1s before giving up (guards against cold start / mobile latency)
                 if (!store && !isRetry && cleanUser !== 'demo') {
                     setTimeout(() => {
-                        if (isMounted) loadCreatorStore(true);
+                        if (isMounted) loadCreatorStore(true, forceFresh);
                     }, 1000);
                     return;
                 }
@@ -715,18 +735,13 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                         const prof = formatCreatorProfile(store, rawUsername);
                         setCreator(prof);
                         setProducts(resolvedProducts || []);
-                        if (typeof document !== 'undefined') {
-                            document.title = `${prof?.name || rawUsername} (@${cleanUser}) — Stan Store & Bio Catalog | GumShop`;
-                        }
                     } else if (cleanUser === 'demo') {
+                        const { getStoreAndCatalogSync } = await import('@/lib/storePresets');
                         const demoData = getStoreAndCatalogSync('demo');
                         setStoreInfo(demoData.store);
                         const prof = formatCreatorProfile(demoData.store, 'demo');
                         setCreator(prof);
                         setProducts(demoData.products || []);
-                        if (typeof document !== 'undefined') {
-                            document.title = `${prof?.name || 'Store'} — Stan Store & Bio Catalog | GumShop`;
-                        }
                     } else {
                         // Only clear if store was never loaded, preventing transient flash
                         setStoreInfo(prev => prev || null);
@@ -737,6 +752,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
             } catch (err) {
                 console.error("Error loading creator bio:", err);
                 if (isMounted && cleanUser === 'demo') {
+                    const { getStoreAndCatalogSync } = await import('@/lib/storePresets');
                     const demoData = getStoreAndCatalogSync('demo');
                     setStoreInfo(demoData.store);
                     setCreator(formatCreatorProfile(demoData.store, 'demo'));
@@ -748,10 +764,12 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
             }
         };
 
-        loadCreatorStore();
+        if (!initialStore) {
+            loadCreatorStore(false, false);
+        }
 
         const handleSync = () => {
-            loadCreatorStore(true);
+            loadCreatorStore(true, true);
         };
 
         const handleStorageChange = (e) => {
@@ -1140,11 +1158,11 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
         return list;
     }, [displayedProducts, selectedCategory, searchQuery, sortBy]);
 
-    // Progressive Windowing for High-Performance Rendering & Sub-10ms SSR (<115KB payload)
-    const [visibleCount, setVisibleCount] = useState(24);
+    // Progressive Windowing for High-Performance Rendering & Fast Initial Paint
+    const [visibleCount, setVisibleCount] = useState(8);
 
     useEffect(() => {
-        setVisibleCount(24);
+        setVisibleCount(8);
     }, [selectedCategory, searchQuery, sortBy]);
 
     const visibleProducts = useMemo(() => {
@@ -1157,9 +1175,9 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
         if (!target) return;
         const observer = new IntersectionObserver((entries) => {
             if (entries[0] && entries[0].isIntersecting) {
-                setVisibleCount(prev => Math.min(prev + 24, processedProducts.length));
+                setVisibleCount(prev => Math.min(prev + 16, processedProducts.length));
             }
-        }, { rootMargin: '300px' });
+        }, { rootMargin: '250px' });
         observer.observe(target);
         return () => observer.disconnect();
     }, [visibleCount, processedProducts.length]);
@@ -1211,25 +1229,6 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
 
     return (
         <div className={`min-h-screen text-slate-900 selection:bg-rose-500 selection:text-white flex flex-col font-sans antialiased ${activePreset.bg}`}>
-            {/* SEO Rich Snippets JSON-LD */}
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: safeJsonLd({
-                        "@context": "https://schema.org",
-                        "@type": "ProfilePage",
-                        "mainEntity": {
-                            "@type": "Person",
-                            "name": creator.name,
-                            "description": creator.bio,
-                            "image": creator.avatar,
-                            "url": `https://gumshop.online/creator/${rawUsername}`,
-                            "sameAs": Object.values(creator.socials || {}).filter(Boolean)
-                        }
-                    })
-                }}
-            />
-
             {/* Meta Pixel Tracking Script */}
             {isValidMetaPixelId(creator?.tracking?.metaPixelId) && (
                 <script
@@ -1387,8 +1386,11 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                 <div className="relative mb-3 group">
                                     <div className="size-20 sm:size-22 rounded-full overflow-hidden p-0.5 bg-gradient-to-tr from-brand-500 via-brand-400 to-brand-yellow ring-2 ring-brand-500/80 shadow-md">
                                         <img 
-                                            src={getSafeImageUrl(creator.avatar, 'avatar')} 
+                                            src={optimizeThumbnailUrl(getSafeImageUrl(creator.avatar, 'avatar'), 240)} 
                                             alt={creator.name || 'Store'} 
+                                            width={88}
+                                            height={88}
+                                            fetchPriority="high"
                                             decoding="async"
                                             className="w-full h-full object-cover rounded-full group-hover:scale-105 transition-transform duration-300"
                                             onError={(e) => handleImageError(e, 'avatar', creator.name || 'Store')}
@@ -1659,9 +1661,12 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                 {(heroGalleryImages.length > 0 ? heroGalleryImages : [heroItem.image || '/placeholder.png']).map((imgUrl, imgIdx) => (
                                                     <img 
                                                         key={imgIdx}
-                                                        src={getSafeImageUrl(imgUrl)} 
+                                                        src={optimizeThumbnailUrl(getSafeImageUrl(imgUrl), 900)} 
                                                         alt={`${decodeHtmlEntities(heroItem.name)} - View ${imgIdx + 1}`} 
+                                                        width={600}
+                                                        height={600}
                                                         loading={imgIdx === 0 ? "eager" : "lazy"}
+                                                        fetchPriority={imgIdx === 0 ? "high" : "auto"}
                                                         decoding="async"
                                                         className={`w-full h-full object-cover absolute inset-0 transition-opacity duration-500 ease-in-out ${
                                                             imgIdx === activeHeroPhotoIndex ? 'opacity-100 z-1 scale-100' : 'opacity-0 z-0 pointer-events-none'
@@ -1934,8 +1939,12 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                                 )}
                                                                                 {szImg && (
                                                                                     <img
-                                                                                        src={getSafeImageUrl(szImg)}
+                                                                                        src={optimizeThumbnailUrl(getSafeImageUrl(szImg), 120)}
                                                                                         alt={sName}
+                                                                                        width={28}
+                                                                                        height={28}
+                                                                                        loading="lazy"
+                                                                                        decoding="async"
                                                                                         className="size-7 rounded-lg object-cover border border-white/20 shrink-0"
                                                                                     />
                                                                                 )}
@@ -2244,9 +2253,12 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                 className="aspect-square w-full rounded-xl overflow-hidden bg-slate-100 border border-slate-100 relative cursor-pointer"
                                                             >
                                                                 <img 
-                                                                    src={getSafeImageUrl(item.image || (item.images && item.images[0]))} 
+                                                                    src={optimizeThumbnailUrl(getSafeImageUrl(item.image || (item.images && item.images[0])), 600)} 
                                                                     alt={item.category ? `${item.name} — ${item.category} by ${creator.displayName || 'Creator'}` : (item.name || 'Product')} 
-                                                                    loading="lazy"
+                                                                    width={400}
+                                                                    height={400}
+                                                                    loading={index < 2 ? "eager" : "lazy"}
+                                                                    fetchPriority={index === 0 ? "high" : "auto"}
                                                                     decoding="async"
                                                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                                                     onError={(e) => handleImageError(e, 'product')}
@@ -2308,7 +2320,9 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                     <span>Free Sample</span>
                                                                 </button>
                                                             ) : (() => {
-                                                                const hasMultipleOptions = normalizeProductOptions(item).hasOptions;
+                                                                const hasMultipleOptions = typeof item.hasOptions === 'boolean'
+                                                                    ? item.hasOptions
+                                                                    : normalizeProductOptions(item).hasOptions;
                                                                 return (
                                                                     <div className="grid grid-cols-2 gap-1.5">
                                                                         <button
@@ -2379,9 +2393,12 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                             className="size-16 sm:w-16 sm:h-16 object-cover rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-100 relative cursor-pointer"
                                                         >
                                                             <img 
-                                                                src={getSafeImageUrl(item.image || (item.images && item.images[0]))} 
+                                                                src={optimizeThumbnailUrl(getSafeImageUrl(item.image || (item.images && item.images[0])), 400)} 
                                                                 alt={item.category ? `${item.name} — ${item.category} by ${creator.displayName || 'Creator'}` : (item.name || 'Product')} 
-                                                                loading="lazy"
+                                                                width={64}
+                                                                height={64}
+                                                                loading={index < 2 ? "eager" : "lazy"}
+                                                                fetchPriority={index === 0 ? "high" : "auto"}
                                                                 decoding="async"
                                                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                                                 onError={(e) => handleImageError(e, 'product')}
@@ -2439,7 +2456,9 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                                         <span>Claim Free Sample</span>
                                                                     </button>
                                                                 ) : (() => {
-                                                                    const hasMultipleOptions = normalizeProductOptions(item).hasOptions;
+                                                                    const hasMultipleOptions = typeof item.hasOptions === 'boolean'
+                                                                        ? item.hasOptions
+                                                                        : normalizeProductOptions(item).hasOptions;
                                                                     return (
                                                                         <div className="flex items-center gap-1.5">
                                                                             <button
@@ -2497,7 +2516,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                         <div className="pt-3 pb-1 text-center" id="stan-store-load-more">
                                             <button
                                                 type="button"
-                                                onClick={() => setVisibleCount(prev => Math.min(prev + 24, processedProducts.length))}
+                                                onClick={() => setVisibleCount(prev => Math.min(prev + 16, processedProducts.length))}
                                                 className="w-full py-3.5 px-6 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 font-extrabold text-xs shadow-xs hover:border-slate-300 transition cursor-pointer flex items-center justify-center gap-2 group"
                                             >
                                                 <span>Show More Products ({processedProducts.length - visibleCount} remaining)</span>
@@ -2786,34 +2805,38 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
             )}
 
             {/* ⚡ In-Page Gumroad Checkout Modal (Zero-Redirect) */}
-            <GumroadIframeModal
-                isOpen={checkoutModal.isOpen}
-                onClose={() => setCheckoutModal({ isOpen: false, product: null, total: 0, gumroadUrl: '', orderSessionId: '', storeId: '', storeSlug: '' })}
-                product={checkoutModal.product}
-                items={checkoutModal.product ? [{
-                    id: checkoutModal.product.id,
-                    name: checkoutModal.product.name,
-                    price: checkoutModal.selectedBundle 
-                        ? (checkoutModal.selectedBundle.pricePerUnit ? parseFloat(checkoutModal.selectedBundle.pricePerUnit) : Number((checkoutModal.total / (checkoutModal.selectedBundle.qty || 1)).toFixed(2)))
-                        : checkoutModal.total,
-                    quantity: checkoutModal.selectedBundle?.qty || 1,
-                    image: checkoutModal.product.image || checkoutModal.product.images?.[0]
-                }] : []}
-                total={checkoutModal.total}
-                gumroadUrl={checkoutModal.gumroadUrl}
-                orderSessionId={checkoutModal.orderSessionId}
-                storeId={checkoutModal.storeId || creator?.id || `store_${cleanUser}`}
-                storeSlug={checkoutModal.storeSlug || cleanUser}
-            />
+            {checkoutModal.isOpen && (
+                <GumroadIframeModal
+                    isOpen={checkoutModal.isOpen}
+                    onClose={() => setCheckoutModal({ isOpen: false, product: null, total: 0, gumroadUrl: '', orderSessionId: '', storeId: '', storeSlug: '' })}
+                    product={checkoutModal.product}
+                    items={checkoutModal.product ? [{
+                        id: checkoutModal.product.id,
+                        name: checkoutModal.product.name,
+                        price: checkoutModal.selectedBundle 
+                            ? (checkoutModal.selectedBundle.pricePerUnit ? parseFloat(checkoutModal.selectedBundle.pricePerUnit) : Number((checkoutModal.total / (checkoutModal.selectedBundle.qty || 1)).toFixed(2)))
+                            : checkoutModal.total,
+                        quantity: checkoutModal.selectedBundle?.qty || 1,
+                        image: checkoutModal.product.image || checkoutModal.product.images?.[0]
+                    }] : []}
+                    total={checkoutModal.total}
+                    gumroadUrl={checkoutModal.gumroadUrl}
+                    orderSessionId={checkoutModal.orderSessionId}
+                    storeId={checkoutModal.storeId || creator?.id || `store_${cleanUser}`}
+                    storeSlug={checkoutModal.storeSlug || cleanUser}
+                />
+            )}
 
             {/* 🛒 Stan Store Full Multi-Item Cart Drawer */}
-            <CartDrawer
-                isOpen={isCartOpen}
-                onClose={() => setIsCartOpen(false)}
-                products={Array.isArray(displayedProducts) ? displayedProducts : []}
-                storeSlug={cleanUser}
-                store={creator}
-            />
+            {isCartOpen && (
+                <CartDrawer
+                    isOpen={isCartOpen}
+                    onClose={() => setIsCartOpen(false)}
+                    products={Array.isArray(displayedProducts) ? displayedProducts : []}
+                    storeSlug={cleanUser}
+                    store={creator}
+                />
+            )}
 
             {/* 🔥 Live Sales Pop-up (Social Proof Toaster) */}
             <LiveSalesToaster products={displayedProducts} storeName={creator?.name} />
@@ -3227,7 +3250,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                     {/* Main Photo */}
                                     <div className="aspect-square sm:aspect-4/3 w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-100 relative">
                                         <img 
-                                            src={getSafeImageUrl(activePhoto)} 
+                                            src={optimizeThumbnailUrl(getSafeImageUrl(activePhoto), 900)} 
                                             alt={quickViewProduct.name || 'Product View'} 
                                             className="w-full h-full object-cover"
                                             onError={(e) => handleImageError(e, 'product')}
@@ -3248,7 +3271,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                     onClick={() => setQuickViewActivePhoto(idx)}
                                                     className={`size-12 rounded-xl overflow-hidden border-2 shrink-0 cursor-pointer transition ${quickViewActivePhoto === idx ? 'border-slate-900 ring-2 ring-slate-900/10' : 'border-slate-200 opacity-60 hover:opacity-100'}`}
                                                 >
-                                                    <img src={getSafeImageUrl(img)} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+                                                    <img src={optimizeThumbnailUrl(getSafeImageUrl(img), 120)} alt={`Thumbnail ${idx + 1}`} loading="lazy" className="w-full h-full object-cover" />
                                                 </button>
                                             ))}
                                         </div>
@@ -3280,8 +3303,12 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                         </span>
                                     </div>
 
-                                    {/* Variant / Option Selector (if variants exist) */}
-                                    {optionsList.length > 0 && (
+                                    {/* Variant / Option Selector (if variants exist or hydrating) */}
+                                    {quickViewLoading && optionsList.length === 0 ? (
+                                        <div className="py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-500 animate-pulse">
+                                            Loading available models & options…
+                                        </div>
+                                    ) : optionsList.length > 0 && (
                                         <div>
                                             <div className="flex items-center justify-between mb-1.5">
                                                 <label className="block text-xs font-black uppercase tracking-wider text-slate-700">
@@ -3311,7 +3338,7 @@ export default function CreatorClient({ initialStore = null, initialProducts = [
                                                             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer border flex items-center gap-1.5 ${isSelected ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}`}
                                                         >
                                                             {optImg && (
-                                                                <img src={getSafeImageUrl(optImg)} alt={opt} className="size-5 rounded-md object-cover shrink-0" />
+                                                                <img src={optimizeThumbnailUrl(getSafeImageUrl(optImg), 80)} alt={opt} loading="lazy" className="size-5 rounded-md object-cover shrink-0" />
                                                             )}
                                                             <span>{opt}</span>
                                                             {optDelta > 0 && (
