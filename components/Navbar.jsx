@@ -85,12 +85,14 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                 .catch(() => {});
         }
 
-        const loadStores = async () => {
+        const loadStores = async (forceFresh = false) => {
             try {
-                const res = await fetch('/api/store/data', { cache: 'no-store' }).catch(() => null);
+                const url = forceFresh ? `/api/stores?fresh=true&t=${Date.now()}` : '/api/stores';
+                const fetchOpts = forceFresh ? { cache: 'no-store' } : {};
+                const res = await fetch(url, fetchOpts).catch(() => null);
                 if (res && res.ok) {
                     const data = await res.json().catch(() => ({}));
-                    if (Array.isArray(data.stores)) {
+                    if (data.success && Array.isArray(data.stores)) {
                         const serverStores = syncLocalStoresCache(data.stores);
                         setAvailableStores(serverStores);
                         return;
@@ -98,22 +100,23 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                 }
             } catch {}
 
-            // Fallback to local cache only if the live server request failed
+            // Fallback to local cache only if the live server request failed or DB is temporarily restricted
             setAvailableStores(getAllLocalStores());
         };
 
-        loadStores();
+        loadStores(false);
 
         const handleClickOutside = (e) => {
             if (storesMenuRef.current && !storesMenuRef.current.contains(e.target)) {
                 setStoresMenuOpen(false);
             }
         };
+        const handleStoreChanged = () => loadStores(true);
         document.addEventListener('mousedown', handleClickOutside);
-        window.addEventListener('active_store_changed', loadStores);
+        window.addEventListener('active_store_changed', handleStoreChanged);
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
-            window.removeEventListener('active_store_changed', loadStores);
+            window.removeEventListener('active_store_changed', handleStoreChanged);
         };
     }, []);
 

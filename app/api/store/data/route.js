@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { clearDbCache, normalizeStoreSlug } from '@/lib/db/index';
+import { clearDbCache, normalizeStoreSlug, formatDbErrorResponse } from '@/lib/db/index';
 import { invalidateHomepageCache } from '@/lib/serverDb';
 import { 
     serverGetStore, 
@@ -27,10 +27,10 @@ const NO_CACHE_HEADERS = {
 };
 
 const EDGE_CACHE_HEADERS = {
-    'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
-    'CDN-Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
-    'Cloudflare-CDN-Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
-    'Vercel-CDN-Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300'
+    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+    'CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+    'Cloudflare-CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+    'Vercel-CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900'
 };
 
 export async function GET(req) {
@@ -44,7 +44,7 @@ export async function GET(req) {
 
         if (!slug) {
             if (isFresh) clearDbCache();
-            const allStores = await serverGetAllStores({ bypassCache: isFresh, includeArchived: isAuth ? includeArchived : false });
+            const allStores = await serverGetAllStores({ bypassCache: isFresh, includeArchived: isAuth ? includeArchived : false, throwOnError: true });
             const safeStores = isAuth ? allStores : allStores.map(stripSensitiveStoreFields);
             return NextResponse.json({
                 success: true,
@@ -55,7 +55,7 @@ export async function GET(req) {
 
         if (isFresh) clearDbCache();
         const store = await serverGetStore(slug);
-        const dbProds = store && store.id ? await serverGetProducts(store.id, { bypassCache: isFresh }) : [];
+        const dbProds = store && store.id ? await serverGetProducts(store.id, { bypassCache: isFresh, throwOnError: true }) : [];
         let products = dbProds.length > 0
             ? dbProds
             : (Array.isArray(store?.products) ? store.products : []);
@@ -71,7 +71,8 @@ export async function GET(req) {
             products
         }, { headers: responseHeaders });
     } catch (e) {
-        return NextResponse.json({ success: false, error: e.message }, { status: 500, headers: NO_CACHE_HEADERS });
+        const { status, body } = formatDbErrorResponse(e, { isSupabase: isSupabaseConfigured(), stores: [] });
+        return NextResponse.json(body, { status, headers: NO_CACHE_HEADERS });
     }
 }
 

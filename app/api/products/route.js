@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { dbGetProducts, dbCreateProduct, dbUpdateProduct, dbUpsertProductsBulk, dbDeleteProduct } from '@/lib/supabase';
-import { clearDbCache } from '@/lib/db/client';
+import { clearDbCache, formatDbErrorResponse } from '@/lib/db/client';
 import { getAllProductsWithStores } from '@/lib/db/products';
 import { requireAdmin } from '@/lib/serverAuth';
 import { ensureProductSeoCopy } from '@/lib/seoProductCopy';
@@ -18,10 +18,10 @@ const NO_CACHE_HEADERS = {
 };
 
 const EDGE_CACHE_HEADERS = {
-    'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
-    'CDN-Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
-    'Cloudflare-CDN-Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
-    'Vercel-CDN-Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300'
+    'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+    'CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+    'Cloudflare-CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+    'Vercel-CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900'
 };
 
 export async function GET(req) {
@@ -43,7 +43,7 @@ export async function GET(req) {
     }
 
     if (mode === 'all' || mode === 'custom' || storesParam) {
-      let products = await getAllProductsWithStores();
+      let products = await getAllProductsWithStores({ throwOnError: true });
       if (storesParam) {
         const allowedSlugs = new Set(
           storesParam.split(',').map(s => s.toLowerCase().trim().replace(/^store_/, '')).filter(Boolean)
@@ -58,10 +58,11 @@ export async function GET(req) {
       return NextResponse.json({ success: true, products }, { headers: responseHeaders });
     }
 
-    const products = await dbGetProducts(storeId);
+    const products = await dbGetProducts(storeId, { throwOnError: true });
     return NextResponse.json({ success: true, products }, { headers: responseHeaders });
   } catch (err) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500, headers: NO_CACHE_HEADERS });
+    const { status, body } = formatDbErrorResponse(err, { products: [] });
+    return NextResponse.json(body, { status, headers: NO_CACHE_HEADERS });
   }
 }
 

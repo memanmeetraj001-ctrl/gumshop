@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { dbGetAllStores, dbCreateStore, dbDeleteStore } from '@/lib/supabase';
-import { clearDbCache } from '@/lib/db/client';
+import { clearDbCache, formatDbErrorResponse } from '@/lib/db/client';
 import { invalidateHomepageCache } from '@/lib/serverDb';
 import { validateAdminRequest, requireAdmin, stripSensitiveStoreFields } from '@/lib/serverAuth';
 
@@ -16,10 +16,10 @@ const NO_CACHE_HEADERS = {
 };
 
 const EDGE_CACHE_HEADERS = {
-  'Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
-  'CDN-Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
-  'Cloudflare-CDN-Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300',
-  'Vercel-CDN-Cache-Control': 'public, s-maxage=120, stale-while-revalidate=300'
+  'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+  'CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+  'Cloudflare-CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900',
+  'Vercel-CDN-Cache-Control': 'public, s-maxage=300, stale-while-revalidate=900'
 };
 
 export async function GET(req) {
@@ -31,11 +31,12 @@ export async function GET(req) {
 
     if (isFresh) clearDbCache();
     const isAuth = await validateAdminRequest(req);
-    const stores = await dbGetAllStores({ bypassCache: isFresh, includeArchived: isAuth ? includeArchived : false });
-    const safeStores = isAuth ? stores : stores.map(stripSensitiveStoreFields);
-    return NextResponse.json({ success: true, stores: safeStores }, { headers: isAuth ? NO_CACHE_HEADERS : responseHeaders });
+    const stores = await dbGetAllStores({ bypassCache: isFresh, includeArchived: isAuth ? includeArchived : false, throwOnError: true });
+    const leanStores = (isAuth ? stores : stores.map(stripSensitiveStoreFields)).map(({ products: _p, ...rest }) => rest);
+    return NextResponse.json({ success: true, stores: leanStores }, { headers: isAuth ? NO_CACHE_HEADERS : responseHeaders });
   } catch (err) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500, headers: NO_CACHE_HEADERS });
+    const { status, body } = formatDbErrorResponse(err, { stores: [] });
+    return NextResponse.json(body, { status, headers: NO_CACHE_HEADERS });
   }
 }
 

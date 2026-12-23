@@ -255,15 +255,18 @@ export default function MasterDashboardPage() {
             const fetchOpts = { cache: 'no-store', headers: { 'Pragma': 'no-cache' } };
             let rawStores = [];
             let serverAnswered = false;
+            let dbOutageError = '';
 
             // 1. Fetch fresh, uncached store list directly from Supabase via /api/store/data
             try {
                 const apiRes = await fetch(`/api/store/data?includeArchived=true&fresh=true&t=${Date.now()}`, fetchOpts).catch(() => null);
-                if (apiRes && apiRes.ok) {
+                if (apiRes) {
                     const apiData = await apiRes.json().catch(() => ({}));
-                    if (apiData.success && Array.isArray(apiData.stores)) {
+                    if (apiRes.ok && apiData.success && Array.isArray(apiData.stores)) {
                         rawStores = apiData.stores;
                         serverAnswered = true;
+                    } else if (apiData?.error) {
+                        dbOutageError = apiData.error;
                     }
                 }
             } catch (err) {
@@ -274,11 +277,13 @@ export default function MasterDashboardPage() {
             if (!serverAnswered) {
                 try {
                     const storesRes = await fetch(`/api/stores?includeArchived=true&fresh=true&t=${Date.now()}`, fetchOpts).catch(() => null);
-                    if (storesRes && storesRes.ok) {
+                    if (storesRes) {
                         const storesData = await storesRes.json().catch(() => ({}));
-                        if (storesData.success && Array.isArray(storesData.stores)) {
+                        if (storesRes.ok && storesData.success && Array.isArray(storesData.stores)) {
                             rawStores = storesData.stores;
                             serverAnswered = true;
+                        } else if (!dbOutageError && storesData?.error) {
+                            dbOutageError = storesData.error;
                         }
                     }
                 } catch (err) {
@@ -286,9 +291,12 @@ export default function MasterDashboardPage() {
                 }
             }
 
-            // 3. Only fall back to local edge stores if both server APIs were unreachable
+            // 3. Only fall back to local edge stores if both server APIs were unreachable or restricted
             if (!serverAnswered && typeof window !== 'undefined') {
                 rawStores = getAllLocalStores();
+                if (dbOutageError) {
+                    toast.error(dbOutageError, { id: 'db-outage', duration: 9000 });
+                }
             }
 
             // Standardize and normalize stores
@@ -353,7 +361,7 @@ export default function MasterDashboardPage() {
             }
 
             setShops(found);
-            if (typeof window !== 'undefined') {
+            if (typeof window !== 'undefined' && serverAnswered) {
                 try {
                     localStorage.setItem('gumshop_cached_dashboard_stores', JSON.stringify(found));
                     if (found.length > 0) {
