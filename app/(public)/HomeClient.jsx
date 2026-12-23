@@ -46,11 +46,11 @@ const PRIMARY_FALLBACK_STORE = {
     productsCount: 174
 };
 
-export default function HomeClient({ initialStore = null, initialMode = 'single', initialProducts = [] }) {
+export default function HomeClient({ initialStore = null, initialMode = 'all', initialProducts = [] }) {
     const dispatch = useDispatch();
     const reduxProducts = useSelector(state => state.product.list);
 
-    const [homepageMode, setHomepageModeState] = useState(initialMode || 'single');
+    const [homepageMode, setHomepageModeState] = useState(initialMode || 'all');
     const [activeStore, setActiveStore] = useState(initialStore || PRIMARY_FALLBACK_STORE);
     const [products, setProducts] = useState(Array.isArray(initialProducts) ? initialProducts : []);
 
@@ -75,9 +75,9 @@ export default function HomeClient({ initialStore = null, initialMode = 'single'
             try {
                 let mode = getHomepageMode();
 
-                // Fast path for 99.9% of visits: If SSR already provided store & catalog and no custom admin mode is active, skip network fetch!
-                if (initialStore && Array.isArray(initialProducts) && initialProducts.length > 0 && mode === 'single') {
-                    setHomepageModeState('single');
+                // Fast path for 99.9% of visits: If SSR already provided store & catalog matching current mode, skip network fetch!
+                if (initialStore && Array.isArray(initialProducts) && initialProducts.length > 0 && mode === (initialMode || 'all')) {
+                    setHomepageModeState(mode);
                     setActiveStore(initialStore);
                     setProducts(initialProducts);
                     setLoading(false);

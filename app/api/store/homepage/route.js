@@ -20,12 +20,12 @@ const NO_CACHE_HEADERS = {
 export async function GET(req) {
     try {
         let cookieSlug = '';
-        let cookieMode = 'single';
+        let cookieMode = 'all';
         let selectedStores = [];
         try {
             const cookieStore = await cookies();
             cookieSlug = cookieStore.get(HOMEPAGE_COOKIE_NAME)?.value || '';
-            cookieMode = cookieStore.get(HOMEPAGE_MODE_COOKIE_NAME)?.value || 'single';
+            cookieMode = cookieStore.get(HOMEPAGE_MODE_COOKIE_NAME)?.value || 'all';
             const rawStores = cookieStore.get(HOMEPAGE_STORES_COOKIE_NAME)?.value || '';
             if (rawStores) {
                 try {
@@ -56,7 +56,7 @@ export async function GET(req) {
 
         return NextResponse.json({
             ...result,
-            homepageMode: (cookieMode === 'all' || cookieMode === 'custom') ? cookieMode : 'single',
+            homepageMode: (cookieMode === 'single' || cookieMode === 'custom') ? cookieMode : 'all',
             selectedStores: Array.isArray(selectedStores) && selectedStores.length > 0 ? selectedStores : (result.homepageSlug ? [result.homepageSlug] : []),
             products
         }, { status: result.status || 200, headers: NO_CACHE_HEADERS });

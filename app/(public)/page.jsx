@@ -45,12 +45,12 @@ export default async function HomePage() {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
     
     let cookieSlug = '';
-    let cookieMode = 'single';
+    let cookieMode = 'all';
     let selectedStores = [];
     try {
         const cookieStore = await cookies();
         cookieSlug = cookieStore.get('gumshop_homepage_store')?.value || '';
-        cookieMode = cookieStore.get('gumshop_homepage_mode')?.value || 'single';
+        cookieMode = cookieStore.get('gumshop_homepage_mode')?.value || 'all';
         const rawList = cookieStore.get('gumshop_homepage_stores')?.value || '';
         if (rawList) selectedStores = JSON.parse(rawList);
     } catch {}
