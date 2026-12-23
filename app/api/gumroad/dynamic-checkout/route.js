@@ -4,6 +4,7 @@ import { getProduct } from '@/lib/firebaseDb';
 import { saveServerOrder } from '@/lib/db/orders';
 import { getCouponByCode } from '@/lib/db/coupons';
 import { PaymentStatus, OrderStatus, FulfillmentStatus, ShipmentStatus } from '@/lib/paymentStatus';
+import { getProductVariantPricing } from '@/lib/productOptions';
 
 /**
  * ⚡ GumShop.online Dynamic Gumroad Checkout API
@@ -42,44 +43,16 @@ export async function POST(req) {
                     if (dbProduct && parseFloat(dbProduct.price) > 0) {
                         const baseRetail = parseFloat(dbProduct.price);
                         
-                        // Check if item has a matched size/edition variant delta
+                        // Check if item has a matched size/edition variant delta via shared pricing helper
                         let sizeDelta = 0;
-                        const variantStr = String(item.selectedSize || item.variant || (item.productId || item.id || '').split('__')[1] || '').toLowerCase();
-
-                        if (Array.isArray(dbProduct.variants) && dbProduct.variants.length > 0 && variantStr) {
-                            const matchedVariant = dbProduct.variants.find(v => 
-                                (item.selectedVariantId && String(v.id) === String(item.selectedVariantId)) ||
-                                (item.sku && v.sku && String(v.sku).toLowerCase() === String(item.sku).toLowerCase()) ||
-                                (v.name && variantStr.includes(v.name.toLowerCase())) ||
-                                (v.name && v.name.toLowerCase().includes(variantStr))
-                            );
-                            if (matchedVariant) {
-                                const baseV0Price = parseFloat(dbProduct.variants[0]?.price || 0);
-                                const discountRatio = (baseV0Price > 0 && baseRetail > 0) ? (baseRetail / baseV0Price) : 1;
-                                const rawVPrice = parseFloat(matchedVariant.price || 0);
-                                if (matchedVariant.priceDelta !== undefined && matchedVariant.priceDelta !== null && !isNaN(parseFloat(matchedVariant.priceDelta))) {
-                                    sizeDelta = Math.max(0, parseFloat(matchedVariant.priceDelta));
-                                } else if (matchedVariant.effectivePrice && parseFloat(matchedVariant.effectivePrice) >= baseRetail) {
-                                    sizeDelta = Math.max(0, Math.round((parseFloat(matchedVariant.effectivePrice) - baseRetail) * 100) / 100);
-                                } else if (rawVPrice > baseV0Price && baseV0Price > 0) {
-                                    const rawDiff = rawVPrice - baseV0Price;
-                                    sizeDelta = (discountRatio < 0.999 && discountRatio > 0)
-                                        ? Math.round(rawDiff * discountRatio * 100) / 100
-                                        : Math.round(rawDiff * 100) / 100;
-                                } else if (rawVPrice > 0 && (!baseV0Price || baseV0Price === 0)) {
-                                    const vEffPrice = (discountRatio < 0.999 && discountRatio > 0)
-                                        ? Math.round(rawVPrice * discountRatio * 100) / 100
-                                        : rawVPrice;
-                                    sizeDelta = Math.max(0, Math.round((vEffPrice - baseRetail) * 100) / 100);
-                                }
-                            }
-                        } else if (Array.isArray(dbProduct.sizes) && variantStr) {
-                            const matchedSize = dbProduct.sizes.find(s => 
-                                s.name && (variantStr.includes(s.name.toLowerCase()) || s.name.toLowerCase().includes(variantStr))
-                            );
-                            if (matchedSize && matchedSize.priceDelta) {
-                                sizeDelta = parseFloat(matchedSize.priceDelta) || 0;
-                            }
+                        const variantLabel = String(item.selectedSize || item.variant || (item.productId || item.id || '').split('__')[1] || '').trim();
+                        if (item.selectedVariantId || item.sku || variantLabel) {
+                            const vp = getProductVariantPricing(dbProduct, {
+                                id: item.selectedVariantId || '',
+                                sku: item.sku || '',
+                                name: variantLabel
+                            });
+                            sizeDelta = vp.priceDelta || 0;
                         }
 
                         const variantBasePrice = baseRetail + sizeDelta;

@@ -6,7 +6,7 @@ import { useDispatch } from 'react-redux';
 import { addToCart } from '@/lib/features/cart/cartSlice';
 import { useWishlist } from '@/lib/wishlist';
 import ProductQuickView from './ProductQuickView';
-import { normalizeProductOptions } from '@/lib/productOptions';
+import { normalizeProductOptions, getMergedProductImages } from '@/lib/productOptions';
 import GumroadIframeModal from './GumroadIframeModal';
 import { getActiveStoreSync } from '@/lib/activeStore';
 import { getSafeImageUrl, handleImageError } from '@/lib/imageUtils';
@@ -22,12 +22,8 @@ export default function ProductCard({ product, onOpenCart, showShopName = false,
     const optionInfo = useMemo(() => product ? normalizeProductOptions(product) : { hasOptions: false }, [product]);
     const imageCandidates = useMemo(() => {
         if (!product) return [];
-        const raw = [
-            ...(Array.isArray(product.images) ? product.images : []),
-            product.image
-        ].filter(Boolean);
-        return [...new Set(raw)].map(u => getSafeImageUrl(u));
-    }, [product?.image, product?.images]);
+        return getMergedProductImages(product).map(u => getSafeImageUrl(u));
+    }, [product]);
 
     if (!product) return null;
 

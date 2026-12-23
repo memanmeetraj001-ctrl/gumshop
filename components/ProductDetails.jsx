@@ -21,7 +21,7 @@ import GumroadIframeModal from "./GumroadIframeModal";
 import LiveSalesToaster from "./LiveSalesToaster";
 import ProductShare from "./ProductShare";
 import { getSafeImageUrl, handleImageError } from "@/lib/imageUtils";
-import { resolveVariantImage, getMergedProductImages } from "@/lib/productOptions";
+import { resolveVariantImage, getMergedProductImages, getProductVariantPricing } from "@/lib/productOptions";
 import { trackEvent } from "./AnalyticsTracker";
 
 const ProductDetails = ({ product, storeInfo }) => {
@@ -66,38 +66,8 @@ const ProductDetails = ({ product, storeInfo }) => {
 
     const baseVariantPrice = hasVariantsArray ? parseFloat(product.variants[0]?.price || 0) : 0;
     const unitPrice = parseFloat(product.price !== undefined && product.price !== null && product.price !== '' ? product.price : (baseVariantPrice || 52.99));
-    const discountRatio = (baseVariantPrice > 0 && unitPrice > 0) ? (unitPrice / baseVariantPrice) : 1;
 
-    const getVariantPricing = (v) => {
-        if (!v) return { effectivePrice: unitPrice, priceDelta: 0 };
-        const rawPrice = parseFloat(v.price || 0);
-        let effectivePrice = unitPrice;
-        let priceDelta = 0;
-
-        // 1. Explicit priceDelta takes precedence (including 0 for base variant)
-        if (v.priceDelta !== undefined && v.priceDelta !== null && !isNaN(parseFloat(v.priceDelta))) {
-            priceDelta = Math.max(0, parseFloat(v.priceDelta));
-        } 
-        // 2. Explicit effectivePrice if stored on variant
-        else if (v.effectivePrice !== undefined && v.effectivePrice !== null && !isNaN(parseFloat(v.effectivePrice))) {
-            const eff = parseFloat(v.effectivePrice);
-            priceDelta = Math.max(0, Math.round((eff - unitPrice) * 100) / 100);
-        } 
-        // 3. Proportional difference if variant price is higher than the base variant
-        else if (rawPrice > baseVariantPrice && baseVariantPrice > 0) {
-            const rawDiff = rawPrice - baseVariantPrice;
-            priceDelta = (discountRatio < 0.999 && discountRatio > 0)
-                ? Math.round(rawDiff * discountRatio * 100) / 100
-                : Math.round(rawDiff * 100) / 100;
-        } 
-        // 4. Fallback only if baseVariantPrice is missing/zero and rawPrice exceeds unitPrice
-        else if (rawPrice > 0 && rawPrice > unitPrice && (!baseVariantPrice || baseVariantPrice === 0)) {
-            priceDelta = Math.round((rawPrice - unitPrice) * 100) / 100;
-        }
-
-        effectivePrice = Math.round((unitPrice + priceDelta) * 100) / 100;
-        return { effectivePrice, priceDelta };
-    };
+    const getVariantPricing = (v) => getProductVariantPricing(product, v);
 
     // Multi-option state for products with options array (e.g. Style, Gel Balls, Battery, Bullets, Magazines)
     const [selectedOptions, setSelectedOptions] = useState(() => {
@@ -160,7 +130,7 @@ const ProductDetails = ({ product, storeInfo }) => {
             ];
         }
         return [];
-    }, [hasExplicitSizes, product.sizes, hasVariantsArray, product.variants, unitPrice, discountRatio, product.name, product.category]);
+    }, [hasExplicitSizes, product.sizes, hasVariantsArray, product.variants, unitPrice, product.name, product.category]);
 
     const [selectedColor, setSelectedColor] = useState(availableColors[0] || null);
 
@@ -246,12 +216,13 @@ const ProductDetails = ({ product, storeInfo }) => {
     const sizeDelta = activePricing.priceDelta;
     const effectiveUnitPrice = unitPrice + sizeDelta;
     const protectionFee = hasShippingProtection ? 4.99 : 0;
-    const rawCompareAt = parseFloat(activeVariant?.compareAtPrice || selectedSize?.compareAtPrice || product.compareAtPrice || product.mrp || 0);
-    const compareAtPrice = rawCompareAt > 0
-        ? ((discountRatio < 0.999 && discountRatio > 0 && (activeVariant?.compareAtPrice || selectedSize?.compareAtPrice))
-            ? Math.round(rawCompareAt * discountRatio * 100) / 100
-            : rawCompareAt + sizeDelta)
-        : (unitPrice === 52.99 ? 69.99 : Math.round(effectiveUnitPrice * 1.35 * 100) / 100);
+    const productCompareAt = parseFloat(product.compareAtPrice || product.mrp || 0);
+    const variantCompareAt = parseFloat(activeVariant?.compareAtPrice || selectedSize?.compareAtPrice || 0);
+    const compareAtPrice = productCompareAt > effectiveUnitPrice
+        ? Math.round((productCompareAt + sizeDelta) * 100) / 100
+        : (variantCompareAt > effectiveUnitPrice
+            ? variantCompareAt
+            : (unitPrice === 52.99 ? 69.99 : Math.round(effectiveUnitPrice * 1.35 * 100) / 100));
 
     const colorCode = selectedColor?.name?.substring(0, 3).toUpperCase() || 'DEF';
     const sizeCode = (activeVariant?.name || selectedSize?.name || 'STD').substring(0, 3).toUpperCase();
@@ -497,9 +468,9 @@ const ProductDetails = ({ product, storeInfo }) => {
                             onError={(e) => handleImageError(e, 'product')}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                         />
-                        {compareAtPrice > unitPrice && (
+                        {compareAtPrice > effectiveUnitPrice && (
                             <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-rose-600 text-white font-extrabold text-xs shadow-md">
-                                SAVE {Math.round(((compareAtPrice - unitPrice) / compareAtPrice) * 100)}%
+                                SAVE {Math.round(((compareAtPrice - effectiveUnitPrice) / compareAtPrice) * 100)}%
                             </span>
                         )}
                     </div>
@@ -667,14 +638,14 @@ const ProductDetails = ({ product, storeInfo }) => {
                     <div className="space-y-3 pt-2">
                         <div className="flex items-baseline gap-3 flex-wrap">
                             <span className="text-3xl sm:text-4xl font-black text-slate-950">
-                                ${(currentTier.totalPrice + protectionFee).toFixed(2)}
+                                ${currentTier.totalPrice.toFixed(2)}
                             </span>
                             {hasShippingProtection && (
                                 <span className="text-[11px] font-bold text-amber-800 bg-amber-100/80 border border-amber-300 px-2 py-0.5 rounded-full">
                                     + $4.99 Priority Protection
                                 </span>
                             )}
-                            {compareAtPrice > unitPrice && (
+                            {compareAtPrice > currentTier.pricePerUnit && (
                                 <span className="text-lg text-slate-400 line-through font-semibold">
                                     ${(compareAtPrice * selectedQuantity).toFixed(2)}
                                 </span>
@@ -921,13 +892,8 @@ const ProductDetails = ({ product, storeInfo }) => {
                                             </span>
                                         )}
                                         <p className="text-sm font-black text-slate-900">
-                                            ${(tier.totalPrice + (selectedQuantity === tier.qty ? protectionFee : 0)).toFixed(2)}
+                                            ${tier.totalPrice.toFixed(2)}
                                         </p>
-                                        {selectedQuantity === tier.qty && hasShippingProtection && (
-                                            <span className="text-[10px] font-bold text-amber-700 block">
-                                                +$4.99 Protection
-                                            </span>
-                                        )}
                                     </div>
                                 </div>
                             ))}
@@ -1106,8 +1072,8 @@ const ProductDetails = ({ product, storeInfo }) => {
                         <div className="min-w-0 flex-1">
                             <p className="text-[11px] font-bold text-slate-900 truncate leading-tight">{product.name}</p>
                             <div className="flex items-center gap-1.5 leading-none mt-0.5">
-                                <span className="text-xs sm:text-sm font-black text-brand-500 font-mono tracking-tight">${(currentTier.totalPrice + protectionFee).toFixed(2)}</span>
-                                {(compareAtPrice * currentTier.qty) > (currentTier.totalPrice + protectionFee) && (
+                                <span className="text-xs sm:text-sm font-black text-brand-500 font-mono tracking-tight">${currentTier.totalPrice.toFixed(2)}</span>
+                                {compareAtPrice > currentTier.pricePerUnit && (
                                     <span className="text-[10px] text-slate-400 line-through">
                                         ${(compareAtPrice * currentTier.qty).toFixed(2)}
                                     </span>
@@ -1147,7 +1113,7 @@ const ProductDetails = ({ product, storeInfo }) => {
                     name: `${product.name} (${activeVariantLabel})`,
                     price: currentTier.pricePerUnit,
                     quantity: currentTier.qty,
-                    image: (product.images && product.images[0]) || product.image
+                    image: images[0] || product.image
                 }]}
                 total={checkoutModal.total ?? Math.max(1, Math.round((currentTier.totalPrice + protectionFee + (checkoutModal.shippingFee ?? (currentTier.qty >= 3 || currentTier.totalPrice >= (typeof storeInfo?.shipping?.freeShippingThreshold === 'number' ? storeInfo.shipping.freeShippingThreshold : 50) ? 0 : (typeof storeInfo?.shipping?.standardFee === 'number' ? storeInfo.shipping.standardFee : 4.99))) - (checkoutModal.discountAmount || 0)) * 100) / 100)}
                 shippingFee={checkoutModal.shippingFee ?? (currentTier.qty >= 3 || currentTier.totalPrice >= (typeof storeInfo?.shipping?.freeShippingThreshold === 'number' ? storeInfo.shipping.freeShippingThreshold : 50) ? 0 : (typeof storeInfo?.shipping?.standardFee === 'number' ? storeInfo.shipping.standardFee : 4.99))}
