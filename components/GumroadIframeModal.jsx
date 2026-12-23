@@ -205,7 +205,9 @@ export default function GumroadIframeModal({
                 urlObj.searchParams.set('store_id', storeId);
             }
             if (!urlObj.searchParams.get('items')) {
-                const itemsSummary = orderItems.map(i => `${i.quantity || 1}x ${i.name}`).join(', ');
+                const itemsSummary = orderItems
+                    .map(i => `${i.quantity || 1}x ${String(i.name || '').replace(/(\([^)]+\))\s*\1+/g, '$1').trim()}`)
+                    .join(', ');
                 urlObj.searchParams.set('items', itemsSummary);
             }
 
@@ -304,41 +306,49 @@ export default function GumroadIframeModal({
             role="dialog"
             aria-modal="true"
             aria-label="Secure Checkout Modal"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in"
+            className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs animate-in fade-in ${
+                checkoutStep === 'payment' ? 'p-0 sm:p-4' : 'p-2 sm:p-4'
+            }`}
             onClick={onClose}
         >
             <div 
-                className="bg-white rounded-3xl shadow-2xl w-full max-w-xl border-2 border-black overflow-hidden flex flex-col max-h-[92vh] animate-in zoom-in-95"
+                className={`bg-white shadow-2xl w-full border-black overflow-hidden flex flex-col animate-in zoom-in-95 ${
+                    checkoutStep === 'payment'
+                        ? 'h-[100dvh] sm:h-auto sm:max-h-[94vh] sm:max-w-2xl rounded-none sm:rounded-3xl border-0 sm:border-2'
+                        : 'max-w-xl max-h-[92vh] rounded-3xl border-2'
+                }`}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Modal Top Header */}
-                <div className="p-4 sm:px-6 bg-black text-white flex items-center justify-between shrink-0 border-b border-black">
-                    <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-1.5 font-black tracking-tight text-lg text-white">
-                            <div className="size-7 rounded-full bg-[#ff90e8] text-black flex items-center justify-center font-black text-base shadow-xs">
+                <div className="px-3 py-2.5 sm:px-6 sm:py-3.5 bg-black text-white flex items-center justify-between gap-2 shrink-0 border-b border-black">
+                    <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+                        <div className="flex items-center gap-1.5 font-black tracking-tight text-base sm:text-lg text-white shrink-0">
+                            <div className="size-6 sm:size-7 rounded-full bg-[#ff90e8] text-black flex items-center justify-center font-black text-sm sm:text-base shadow-xs">
                                 <span>g</span>
                             </div>
-                            <span className="font-extrabold text-white text-base tracking-tighter">gumroad</span>
+                            <span className="font-extrabold text-white text-sm sm:text-base tracking-tighter">gumroad</span>
                         </div>
 
-                        <div className="h-4 w-px bg-slate-700 mx-1 hidden sm:block" />
+                        <div className="h-4 w-px bg-slate-700 mx-0.5 hidden sm:block" />
 
-                        <div className="flex items-center gap-1.5 bg-[#ff90e8]/20 border border-[#ff90e8]/40 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-[#ff90e8]">
-                            <Lock size={10} />
-                            <span>{checkoutStep === 'address' ? 'Step 1: Customer Details' : 'Step 2: In-Frame Payment'}</span>
+                        <div className="flex items-center gap-1 bg-[#ff90e8]/20 border border-[#ff90e8]/40 px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] font-bold text-[#ff90e8] whitespace-nowrap shrink-0">
+                            <Lock size={10} className="shrink-0" />
+                            <span className="sm:hidden">{checkoutStep === 'address' ? 'Step 1/2' : 'Step 2: Pay'}</span>
+                            <span className="hidden sm:inline">{checkoutStep === 'address' ? 'Step 1: Customer Details' : 'Step 2: In-Frame Payment'}</span>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                         {checkoutStep === 'payment' && (
                             <button
                                 type="button"
                                 onClick={() => setCheckoutStep('address')}
-                                className="text-[11px] text-slate-300 hover:text-white flex items-center gap-1 bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg transition cursor-pointer"
+                                className="text-[11px] text-slate-300 hover:text-white flex items-center gap-1 bg-slate-800 hover:bg-slate-700 px-2 sm:px-2.5 py-1 rounded-lg transition cursor-pointer whitespace-nowrap shrink-0"
                                 title="Edit details"
                             >
-                                <ArrowLeft size={11} />
-                                <span>Edit Details</span>
+                                <ArrowLeft size={11} className="shrink-0" />
+                                <span className="sm:hidden">Edit</span>
+                                <span className="hidden sm:inline">Edit Details</span>
                             </button>
                         )}
                         {checkoutStep === 'payment' && finalCheckoutUrl && (
@@ -346,17 +356,18 @@ export default function GumroadIframeModal({
                                 href={finalCheckoutUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-[11px] text-slate-300 hover:text-white flex items-center gap-1 bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg transition cursor-pointer"
+                                className="text-[11px] text-slate-300 hover:text-white flex items-center gap-1 bg-slate-800 hover:bg-slate-700 px-2 sm:px-2.5 py-1 rounded-lg transition cursor-pointer whitespace-nowrap shrink-0"
                                 title="Open checkout in new window"
                             >
-                                <ExternalLink size={11} />
+                                <ExternalLink size={11} className="shrink-0" />
                                 <span className="hidden sm:inline">New Tab</span>
                             </a>
                         )}
                         <button
                             type="button"
                             onClick={onClose}
-                            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-full transition cursor-pointer"
+                            aria-label="Close checkout"
+                            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-full transition cursor-pointer shrink-0"
                         >
                             <X size={18} />
                         </button>
@@ -364,10 +375,11 @@ export default function GumroadIframeModal({
                 </div>
 
                 {/* Modal Body */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+                <div className={`flex-1 overflow-y-auto flex flex-col ${checkoutStep === 'payment' ? 'p-2 sm:p-5 gap-2.5' : 'p-4 sm:p-6 space-y-4'}`}>
 
-                    {/* Order Summary Ribbon */}
-                    <div className="p-3.5 rounded-2xl bg-[#ff90e8]/10 border-2 border-black flex items-center justify-between gap-3">
+                    {/* Order Summary Ribbon (Full on Step 1; collapsed on Step 2 to maximize payment frame) */}
+                    {checkoutStep === 'address' && (
+                    <div className="p-3.5 rounded-2xl bg-[#ff90e8]/10 border-2 border-black flex items-center justify-between gap-3 shrink-0">
                         <div className="flex items-center gap-3 min-w-0">
                             {orderItems[0]?.image ? (
                                 <img 
@@ -400,6 +412,7 @@ export default function GumroadIframeModal({
                             </div>
                         </div>
                     </div>
+                    )}
 
                     {/* ─── STEP 1: MIDDLE PAGE TO COLLECT ADDRESS & DATA ─── */}
                     {checkoutStep === 'address' && (
@@ -638,19 +651,19 @@ export default function GumroadIframeModal({
 
                     {/* ─── STEP 2: CLEAN DIRECT IN-FRAME GUMROAD CHECKOUT ─── */}
                     {checkoutStep === 'payment' && (
-                        <div className="space-y-3">
+                        <div className="flex-1 flex flex-col gap-2 min-h-0">
                             {/* Shipping to Summary Ribbon */}
-                            <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs text-slate-700">
+                            <div className="px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs text-slate-700 shrink-0">
                                 <div className="flex items-center gap-2 min-w-0">
                                     <Truck size={14} className="text-brand-500 shrink-0" />
                                     <span className="truncate">
-                                        Shipping to: <strong className="text-black">{formData.name}</strong> • {formData.address}, {formData.city || formData.country}
+                                        <strong className="text-black">${orderTotal.toFixed(2)}</strong> • Ship to <strong className="text-black">{formData.name}</strong> ({formData.city || formData.country})
                                     </span>
                                 </div>
                                 <button
                                     type="button"
                                     onClick={() => setCheckoutStep('address')}
-                                    className="text-[10px] font-bold text-slate-500 hover:text-black underline shrink-0 cursor-pointer"
+                                    className="text-[10px] font-bold text-slate-600 hover:text-black underline shrink-0 cursor-pointer"
                                 >
                                     Change
                                 </button>
@@ -658,7 +671,7 @@ export default function GumroadIframeModal({
 
                             {finalCheckoutUrl ? (
                                 /* Direct Inframe Window */
-                                <div className="relative rounded-2xl border-2 border-black overflow-hidden bg-white min-h-[440px] flex flex-col shadow-inner">
+                                <div className="relative rounded-xl sm:rounded-2xl border border-slate-200 sm:border-2 sm:border-black overflow-hidden bg-white flex-1 min-h-[520px] sm:min-h-[560px] flex flex-col shadow-inner">
                                     {isIframeLoading && !iframeFailed && (
                                         <div className="absolute inset-0 flex flex-col items-center justify-center bg-white z-10 p-6 text-center">
                                             <div className="size-8 border-3 border-black/20 border-t-black rounded-full animate-spin mb-3" />
@@ -696,7 +709,8 @@ export default function GumroadIframeModal({
                                     ) : (
                                         <iframe
                                             src={finalCheckoutUrl}
-                                            className="w-full h-[470px] border-0"
+                                            className="w-full h-full flex-1 min-h-[520px] sm:min-h-[560px] border-0 block bg-white"
+                                            style={{ width: '100%', maxWidth: '100%' }}
                                             onLoad={() => setIsIframeLoading(false)}
                                             onError={() => {
                                                 setIsIframeLoading(false);
@@ -730,7 +744,7 @@ export default function GumroadIframeModal({
                     )}
 
                     {/* Trust Guarantees */}
-                    <div className="p-3.5 bg-brand-50/60 rounded-2xl border border-brand-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-brand-900">
+                    <div className={`p-3 bg-brand-50/60 rounded-2xl border border-brand-200/80 flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-brand-900 shrink-0 ${checkoutStep === 'payment' ? 'hidden sm:flex' : 'flex'}`}>
                         <div className="flex items-center gap-2">
                             <ShieldCheck size={16} className="text-brand-500 shrink-0" />
                             <span className="font-bold">🔒 100% Encrypted Checkout • Verified Merchant Protection via Gumroad</span>
