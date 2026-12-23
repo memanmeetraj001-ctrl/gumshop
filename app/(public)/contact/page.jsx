@@ -87,8 +87,8 @@ export default function ContactPage() {
 
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                                 <Clock size={18} className="text-brand-500 mb-1" />
-                                <h3 className="font-bold text-slate-900 text-xs">Response Time</h3>
-                                <p className="text-[11px] text-slate-500 mt-0.5">Average ticket response under 2 hours during normal hours.</p>
+                                <h3 className="font-bold text-slate-900 text-xs">US Support Hours</h3>
+                                <p className="text-[11px] text-slate-500 mt-0.5">Mon–Sat: 9:00 AM – 6:00 PM EST (24/7 ticket inbox · avg reply under 2 hours).</p>
                             </div>
 
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">

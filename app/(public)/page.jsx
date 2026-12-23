@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata() {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
     const title = 'GumShop.online — The Best E-Commerce Store for Best Deals & Viral Products';
-    const description = 'Discover trending viral products, curated creator storefronts, and exclusive deals. Fast worldwide delivery, 30-day buyer guarantee, and instant Gumroad checkout.';
+    const description = 'Shop trending gifts, gel blasters, squishy crafts, and curated creator merch in the USA. Fast 3-7 day USPS/UPS delivery (FREE $50+), 30-day US returns, and secure Gumroad checkout.';
 
     return {
         title,
@@ -96,6 +96,7 @@ export default async function HomePage() {
         '@type': 'WebSite',
         name: 'GumShop.online',
         url: baseUrl,
+        inLanguage: 'en-US',
         potentialAction: {
             '@type': 'SearchAction',
             target: `${baseUrl}/shop?search={search_term_string}`,
@@ -110,7 +111,11 @@ export default async function HomePage() {
         name: 'GumShop.online',
         url: baseUrl,
         logo: `${baseUrl}/favicon.svg`,
-        description: 'Curated creator marketplace and viral e-commerce store with direct merchant checkout.'
+        description: 'Curated US creator marketplace and online store with fast USPS/UPS shipping and direct merchant checkout.',
+        areaServed: {
+            '@type': 'Country',
+            name: 'United States'
+        }
     };
 
     // Structured Data: ItemList of Top Active Products
@@ -159,10 +164,10 @@ export default async function HomePage() {
             },
             {
                 '@type': 'Question',
-                name: 'How long does shipping and delivery take?',
+                name: 'How long does US shipping and delivery take?',
                 acceptedAnswer: {
                     '@type': 'Answer',
-                    text: 'Orders are dispatched within 24 to 48 hours. Standard tracked worldwide delivery typically arrives within 5 to 10 business days with full tracking numbers provided.'
+                    text: 'Orders dispatch within 24 to 48 hours via USPS and UPS with live tracking numbers. Standard US delivery arrives in 3 to 7 business days ($4.99 standard, FREE over $50).'
                 }
             },
             {

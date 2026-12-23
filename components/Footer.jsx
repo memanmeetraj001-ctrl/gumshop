@@ -66,7 +66,7 @@ export default function Footer() {
                             </span>
                         </Link>
                         <p className="text-white/90 text-xs leading-relaxed max-w-xs">
-                            Curated high-converting viral gadgets, sound aesthetics, and modern lifestyle tech delivered with express worldwide shipping.
+                            Curated viral gadgets, blasters, gifts, and modern lifestyle picks delivered with fast 3–7 day tracked USPS/UPS shipping across the USA.
                         </p>
                     </div>
 
@@ -100,7 +100,7 @@ export default function Footer() {
                             <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/privacy" className="hover:text-brand-yellow transition flex items-center gap-1.5"><ShieldCheck size={13} className="text-brand-yellow" /><span>Privacy Policy</span></Link></li>
                             <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/terms" className="hover:text-brand-yellow transition flex items-center gap-1.5"><Lock size={13} className="text-brand-yellow" /><span>Terms of Service</span></Link></li>
                             <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/refund" className="hover:text-brand-yellow transition">30-Day Money Back</Link></li>
-                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/shipping" className="hover:text-brand-yellow transition flex items-center gap-1.5"><Truck size={13} className="text-brand-yellow" /><span>Worldwide Delivery</span></Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/policies/shipping" className="hover:text-brand-yellow transition flex items-center gap-1.5"><Truck size={13} className="text-brand-yellow" /><span>US Tracked Delivery</span></Link></li>
                             <li className="pt-1">
                                 <Link prefetch={false} href="/login" 
                                     className="inline-flex items-center gap-1 text-[11px] font-bold text-white/85 hover:text-brand-yellow transition"

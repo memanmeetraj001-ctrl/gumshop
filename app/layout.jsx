@@ -21,25 +21,23 @@ export const metadata = {
         default: "GumShop.online — The Best E-Commerce Store for Best Deals & Viral Products | 1-Click Clone to Gumroad",
         template: "%s | GumShop — Best Deals & Viral Products"
     },
-    description: "The Best E-Commerce Store for Best Deals and Viral Products. 1-Click clone any winning store directly to Gumroad with guaranteed best pricing, direct supplier wholesale rates, automated Gumroad checkout, and high-converting storefronts with zero monthly subscription fees.",
+    description: "Shop trending gifts, gel blasters, handmade squishies, and curated creator merch in the USA at GumShop.online. Fast 3-7 business day USPS & UPS tracked US delivery (FREE over $50), 30-day US returns, and secure Apple Pay & Gumroad checkout.",
     keywords: [
-        "best e-commerce store",
-        "best deals and viral products",
-        "viral products ecommerce",
-        "best deals online store",
-        "1 click clone to gumroad store",
-        "gumroad store cloner",
-        "gumroad online store",
-        "best pricing ecommerce",
-        "wholesale rates dropshipping",
-        "clone store to gumroad",
-        "gumroad ecommerce",
-        "free stan store alternative",
-        "high converting gumroad store",
-        "verified wholesale pricing",
-        "creator bio store",
-        "zero fee ecommerce"
+        "viral products USA",
+        "trending gifts online store",
+        "gel blasters USA",
+        "handmade squishy crafts",
+        "creator merch shop US",
+        "free US shipping over 50",
+        "US tracked online deals",
+        "GumShop Super Store"
     ],
+    alternates: {
+        languages: {
+            'en-US': 'https://gumshop.online',
+            'x-default': 'https://gumshop.online'
+        }
+    },
     authors: [{ name: "GumShop Team", url: "https://gumshop.online" }],
     creator: "GumShop",
     publisher: "GumShop",
@@ -100,7 +98,11 @@ const jsonLdOrg = {
     "legalName": "GumShop.online",
     "url": "https://gumshop.online",
     "logo": "https://gumshop.online/favicon.svg",
-    "description": "Curated creator marketplace and automated e-commerce platform with verified Gumroad checkout.",
+    "description": "Curated US creator marketplace offering verified viral gifts, gel blasters, and collectibles with fast USPS/UPS shipping and encrypted Gumroad checkout.",
+    "areaServed": {
+        "@type": "Country",
+        "name": "United States"
+    },
     "email": "support@gumshop.online",
     "contactPoint": [
         {
@@ -140,10 +142,10 @@ const jsonLdMarketplaceFaq = {
         },
         {
             "@type": "Question",
-            "name": "What are the shipping costs and delivery times?",
+            "name": "What are the US shipping costs and delivery times?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "We offer standard trackable delivery for $4.99 and express priority delivery for $9.99, with FREE shipping on all orders over $50."
+                "text": "Orders dispatch in 24-48 hours with tracked USPS and UPS delivery across the United States in 3-7 business days ($4.99 standard, $9.99 express priority, and FREE shipping on US orders over $50)."
             }
         }
     ]
@@ -154,6 +156,7 @@ const jsonLdWebsite = {
     "@type": "WebSite",
     "name": "GumShop.online",
     "url": "https://gumshop.online",
+    "inLanguage": "en-US",
     "potentialAction": {
         "@type": "SearchAction",
         "target": "https://gumshop.online/shop?q={search_term_string}",
@@ -165,7 +168,7 @@ const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || 'G-70Y6ES
 
 export default function RootLayout({ children }) {
     return (
-        <html lang="en" className={lato.variable}>
+        <html lang="en-US" className={lato.variable}>
             <head>
                 {/* Shopify CDN & Gumroad Checkout Preconnects for instant LCP images & checkout */}
                 <link rel="preconnect" href="https://cdn.shopify.com" crossOrigin="anonymous" />

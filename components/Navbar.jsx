@@ -147,7 +147,7 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                 <div className="max-w-7xl mx-auto flex items-center justify-between">
                     <div className="hidden sm:flex items-center gap-2 text-white/90">
                         <Truck size={13} className="text-brand-yellow" />
-                        <span>Tracked Worldwide Express Delivery</span>
+                        <span>🇺🇸 Tracked US Delivery (3–7 Days · Free $50+)</span>
                     </div>
 
                     <div 

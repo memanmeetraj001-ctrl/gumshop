@@ -57,7 +57,7 @@ export default function ShippingPolicyPage() {
                                 Shipping & Delivery Policy
                             </h1>
                             <p className="text-xs text-slate-400 mt-0.5">
-                                Fast, Tracked Worldwide Delivery • Processing within 24–48 Hours
+                                Fast Tracked US Delivery (3–7 Business Days · Free $50+) • Dispatch within 24–48 Hours
                             </p>
                         </div>
                     </div>
@@ -68,23 +68,23 @@ export default function ShippingPolicyPage() {
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                                 <Clock size={20} className="text-brand-500 mb-2" />
                                 <h3 className="font-bold text-slate-900 text-xs">24–48 Hour Processing</h3>
-                                <p className="text-[11px] text-slate-500 mt-1">Orders are packed and dispatched swiftly within 1–2 business days.</p>
+                                <p className="text-[11px] text-slate-500 mt-1">Orders are packed and dispatched swiftly within 1–2 business days (Mon–Sat).</p>
                             </div>
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                                 <Globe size={20} className="text-brand-500 mb-2" />
-                                <h3 className="font-bold text-slate-900 text-xs">Worldwide Coverage</h3>
-                                <p className="text-[11px] text-slate-500 mt-1">Direct air delivery to USA, Canada, UK, Europe, Australia, and 120+ countries.</p>
+                                <h3 className="font-bold text-slate-900 text-xs">🇺🇸 All 50 U.S. States</h3>
+                                <p className="text-[11px] text-slate-500 mt-1">USPS / UPS tracked delivery in 3–7 business days ($4.99 Standard · FREE over $50).</p>
                             </div>
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                                 <Package size={20} className="text-brand-500 mb-2" />
-                                <h3 className="font-bold text-slate-900 text-xs">Tracked Shipments</h3>
-                                <p className="text-[11px] text-slate-500 mt-1">Every package includes a live postal tracking number with step-by-step milestones.</p>
+                                <h3 className="font-bold text-slate-900 text-xs">Live USPS/UPS Tracking</h3>
+                                <p className="text-[11px] text-slate-500 mt-1">Every package includes an automated tracking code with doorstep delivery alerts.</p>
                             </div>
                         </section>
 
                         <section>
                             <h2 className="text-base font-bold text-slate-900 mb-2">
-                                1. Estimated Delivery Timelines
+                                1. Estimated Delivery Timelines &amp; Rates
                             </h2>
                             <div className="overflow-x-auto rounded-2xl border border-slate-200 mt-3">
                                 <table className="w-full text-left text-xs border-collapse">
@@ -92,29 +92,29 @@ export default function ShippingPolicyPage() {
                                         <tr className="bg-slate-50 text-slate-500 uppercase font-bold border-b border-slate-200">
                                             <th className="p-3">Destination Region</th>
                                             <th className="p-3">Estimated Transit Time</th>
-                                            <th className="p-3">Carrier Partners</th>
+                                            <th className="p-3">Carriers &amp; Shipping Fee</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
-                                        <tr>
-                                            <td className="p-3 font-bold text-slate-900">United States & Canada</td>
-                                            <td className="p-3 text-slate-700">3–7 Business Days</td>
-                                            <td className="p-3 text-slate-500">USPS Priority / FedEx / Canada Post</td>
+                                        <tr className="bg-brand-50/40">
+                                            <td className="p-3 font-bold text-slate-900">🇺🇸 United States (Contiguous 48, AK, HI)</td>
+                                            <td className="p-3 font-semibold text-slate-800">3–7 Business Days</td>
+                                            <td className="p-3 text-slate-700">USPS Priority / UPS Ground / FedEx · <strong>FREE $50+</strong> ($4.99 under $50; $9.99 Express)</td>
                                         </tr>
                                         <tr>
-                                            <td className="p-3 font-bold text-slate-900">United Kingdom & Europe</td>
-                                            <td className="p-3 text-slate-700">4–8 Business Days</td>
+                                            <td className="p-3 font-bold text-slate-900">Canada</td>
+                                            <td className="p-3 text-slate-700">5–8 Business Days</td>
+                                            <td className="p-3 text-slate-500">Canada Post / UPS Standard</td>
+                                        </tr>
+                                        <tr>
+                                            <td className="p-3 font-bold text-slate-900">United Kingdom &amp; Europe</td>
+                                            <td className="p-3 text-slate-700">6–10 Business Days</td>
                                             <td className="p-3 text-slate-500">Royal Mail / DHL / DPD</td>
                                         </tr>
                                         <tr>
-                                            <td className="p-3 font-bold text-slate-900">Australia & New Zealand</td>
-                                            <td className="p-3 text-slate-700">5–9 Business Days</td>
-                                            <td className="p-3 text-slate-500">Australia Post / CouriersPlease</td>
-                                        </tr>
-                                        <tr>
-                                            <td className="p-3 font-bold text-slate-900">Rest of the World</td>
-                                            <td className="p-3 text-slate-700">7–14 Business Days</td>
-                                            <td className="p-3 text-slate-500">Local Postal Services / YunExpress</td>
+                                            <td className="p-3 font-bold text-slate-900">Australia &amp; New Zealand</td>
+                                            <td className="p-3 text-slate-700">6–10 Business Days</td>
+                                            <td className="p-3 text-slate-500">Australia Post / Express Air</td>
                                         </tr>
                                     </tbody>
                                 </table>

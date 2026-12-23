@@ -37,7 +37,7 @@ export default function StorefrontFooter({ store }) {
                             </span>
                         </Link>
                         <p className="text-white/90 text-xs leading-relaxed">
-                            {store?.description || store?.bio || `Direct supplier pricing with fast tracked worldwide shipping and 30-day money-back guarantee.`}
+                            {store?.description || store?.bio || `Direct US merchant pricing with fast 3–7 day tracked USPS/UPS shipping and a 30-day money-back guarantee.`}
                         </p>
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/20 border border-white/25 text-brand-yellow text-[10px] font-bold uppercase tracking-wider">
                             <CheckCircle2 size={11} className="text-brand-yellow" />

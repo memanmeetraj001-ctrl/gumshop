@@ -101,7 +101,7 @@ export default function RefundPolicyPage() {
                             </h2>
                             <div className="flex items-center gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700">
                                 <Clock size={16} className="text-brand-500" />
-                                <span>Once approved, refunds are credited back to your original payment method within <strong>3 to 5 business days</strong>.</span>
+                                <span>Once approved, refunds are credited in USD back to your original U.S. card, Apple Pay, or PayPal method within <strong>3 to 5 business days</strong>.</span>
                             </div>
                         </section>
 

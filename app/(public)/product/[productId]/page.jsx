@@ -135,7 +135,7 @@ export default async function ProductPage({ params }) {
                     '@type': 'OfferShippingDetails',
                     shippingRate: {
                         '@type': 'MonetaryAmount',
-                        value: '4.99',
+                        value: Number(price) >= 50 ? '0.00' : '4.99',
                         currency: 'USD'
                     },
                     shippingDestination: {
@@ -225,10 +225,12 @@ export default async function ProductPage({ params }) {
             "mainEntity": [
                 {
                     "@type": "Question",
-                    "name": `How much does shipping cost for ${product.name}?`,
+                    "name": `How much does US shipping cost for ${product.name}?`,
                     "acceptedAnswer": {
                         "@type": "Answer",
-                        "text": "We offer standard shipping for $4.99, priority express shipping for $9.99, and FREE shipping on all orders over $50."
+                        "text": Number(price) >= 50
+                            ? `${product.name} qualifies for FREE tracked USPS / UPS US shipping (arrives in 3–7 business days). Priority express shipping is available for $9.99.`
+                            : `We offer tracked USPS / UPS US standard shipping for $4.99 (3–7 business days), priority express shipping for $9.99, and FREE US shipping on orders over $50.`
                     }
                 },
                 {

@@ -438,7 +438,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'all', i
 
                         {/* Subheadline */}
                         <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed font-normal max-w-2xl mx-auto">
-                            Discover curated viral gear, blasters, tech gadgets, and lifestyle essentials at direct merchant prices. Enjoy tracked worldwide shipping, 30-day buyer protection, and instant encrypted checkout powered by Gumroad.
+                            Discover curated viral gear, blasters, tech gadgets, and lifestyle essentials shipped fast across the USA (3–7 business days via USPS/UPS, free over $50) with 30-day returns and encrypted Gumroad checkout.
                         </p>
 
                         {/* Live Store Highlights Pills */}
@@ -452,7 +452,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'all', i
                                 Code SAVE20 · 20% Off
                             </span>
                             <span className="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shadow-xs">
-                                Fast Tracked Worldwide Delivery
+                                🇺🇸 Free US Shipping $50+ (3–7d)
                             </span>
                             <span className="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shadow-xs">
                                 30-Day Money-Back Guarantee

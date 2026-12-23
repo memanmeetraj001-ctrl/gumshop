@@ -22,6 +22,20 @@ import { getActiveStoreSync } from '@/lib/activeStore';
 import { getSafeImageUrl, handleImageError } from '@/lib/imageUtils';
 import toast from 'react-hot-toast';
 
+const US_STATES = [
+    ['AL', 'Alabama'], ['AK', 'Alaska'], ['AZ', 'Arizona'], ['AR', 'Arkansas'], ['CA', 'California'],
+    ['CO', 'Colorado'], ['CT', 'Connecticut'], ['DE', 'Delaware'], ['DC', 'District of Columbia'], ['FL', 'Florida'],
+    ['GA', 'Georgia'], ['HI', 'Hawaii'], ['ID', 'Idaho'], ['IL', 'Illinois'], ['IN', 'Indiana'],
+    ['IA', 'Iowa'], ['KS', 'Kansas'], ['KY', 'Kentucky'], ['LA', 'Louisiana'], ['ME', 'Maine'],
+    ['MD', 'Maryland'], ['MA', 'Massachusetts'], ['MI', 'Michigan'], ['MN', 'Minnesota'], ['MS', 'Mississippi'],
+    ['MO', 'Missouri'], ['MT', 'Montana'], ['NE', 'Nebraska'], ['NV', 'Nevada'], ['NH', 'New Hampshire'],
+    ['NJ', 'New Jersey'], ['NM', 'New Mexico'], ['NY', 'New York'], ['NC', 'North Carolina'], ['ND', 'North Dakota'],
+    ['OH', 'Ohio'], ['OK', 'Oklahoma'], ['OR', 'Oregon'], ['PA', 'Pennsylvania'], ['RI', 'Rhode Island'],
+    ['SC', 'South Carolina'], ['SD', 'South Dakota'], ['TN', 'Tennessee'], ['TX', 'Texas'], ['UT', 'Utah'],
+    ['VT', 'Vermont'], ['VA', 'Virginia'], ['WA', 'Washington'], ['WV', 'West Virginia'], ['WI', 'Wisconsin'],
+    ['WY', 'Wyoming']
+];
+
 export default function GumroadIframeModal({
     isOpen,
     onClose,
@@ -410,6 +424,7 @@ export default function GumroadIframeModal({
                                         <input
                                             type="text"
                                             required
+                                            autoComplete="name"
                                             placeholder="John Doe"
                                             value={formData.name}
                                             onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
@@ -427,6 +442,7 @@ export default function GumroadIframeModal({
                                         <input
                                             type="email"
                                             required
+                                            autoComplete="email"
                                             placeholder="john@example.com"
                                             value={formData.email}
                                             onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
@@ -436,19 +452,39 @@ export default function GumroadIframeModal({
                                 </div>
                             </div>
 
-                            <div>
-                                <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                                    Phone Number (Optional)
-                                </label>
-                                <div className="relative">
-                                    <Phone size={13} className="absolute left-3 top-3 text-slate-400" />
-                                    <input
-                                        type="tel"
-                                        placeholder="+1 (555) 000-0000"
-                                        value={formData.phone}
-                                        onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-                                        className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:border-black focus:bg-white transition"
-                                    />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                                        Phone Number (For US SMS Tracking)
+                                    </label>
+                                    <div className="relative">
+                                        <Phone size={13} className="absolute left-3 top-3 text-slate-400" />
+                                        <input
+                                            type="tel"
+                                            autoComplete="tel"
+                                            placeholder="+1 (555) 000-0000"
+                                            value={formData.phone}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                                            className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:border-black focus:bg-white transition"
+                                        />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                                        Country / Region <span className="text-rose-500">*</span>
+                                    </label>
+                                    <select
+                                        autoComplete="country-name"
+                                        value={formData.country}
+                                        onChange={(e) => setFormData(prev => ({ ...prev, country: e.target.value }))}
+                                        className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:border-black focus:bg-white transition cursor-pointer"
+                                    >
+                                        <option value="United States">🇺🇸 United States</option>
+                                        <option value="Canada">🇨🇦 Canada</option>
+                                        <option value="United Kingdom">🇬🇧 United Kingdom</option>
+                                        <option value="Australia">🇦🇺 Australia</option>
+                                        <option value="Other International">🌍 Other International</option>
+                                    </select>
                                 </div>
                             </div>
 
@@ -461,6 +497,7 @@ export default function GumroadIframeModal({
                                     <input
                                         type="text"
                                         required
+                                        autoComplete="street-address"
                                         placeholder="123 Main St, Apt 4B"
                                         value={formData.address}
                                         onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
@@ -471,9 +508,11 @@ export default function GumroadIframeModal({
 
                             <div className="grid grid-cols-3 gap-2">
                                 <div>
-                                    <label className="block text-[11px] font-bold text-slate-700 mb-1">City</label>
+                                    <label className="block text-[11px] font-bold text-slate-700 mb-1">City <span className="text-rose-500">*</span></label>
                                     <input
                                         type="text"
+                                        required
+                                        autoComplete="address-level2"
                                         placeholder="Austin"
                                         value={formData.city}
                                         onChange={(e) => setFormData(prev => ({ ...prev, city: e.target.value }))}
@@ -482,20 +521,46 @@ export default function GumroadIframeModal({
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-bold text-slate-700 mb-1">State / Prov</label>
-                                    <input
-                                        type="text"
-                                        placeholder="TX"
-                                        value={formData.state}
-                                        onChange={(e) => setFormData(prev => ({ ...prev, state: e.target.value }))}
-                                        className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:border-black focus:bg-white transition"
-                                    />
+                                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                                        {formData.country === 'United States' ? 'State' : 'State / Prov'} <span className="text-rose-500">*</span>
+                                    </label>
+                                    {formData.country === 'United States' ? (
+                                        <select
+                                            required
+                                            autoComplete="address-level1"
+                                            value={formData.state}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, state: e.target.value }))}
+                                            className="w-full px-2.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:border-black focus:bg-white transition cursor-pointer"
+                                        >
+                                            <option value="">Select State</option>
+                                            {US_STATES.map(([abbr, label]) => (
+                                                <option key={abbr} value={abbr}>{abbr} — {label}</option>
+                                            ))}
+                                        </select>
+                                    ) : (
+                                        <input
+                                            type="text"
+                                            required
+                                            autoComplete="address-level1"
+                                            placeholder="ON / State"
+                                            value={formData.state}
+                                            onChange={(e) => setFormData(prev => ({ ...prev, state: e.target.value }))}
+                                            className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:border-black focus:bg-white transition"
+                                        />
+                                    )}
                                 </div>
 
                                 <div>
-                                    <label className="block text-[11px] font-bold text-slate-700 mb-1">Postal / ZIP</label>
+                                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                                        {formData.country === 'United States' ? 'ZIP Code' : 'Postal / ZIP'} <span className="text-rose-500">*</span>
+                                    </label>
                                     <input
                                         type="text"
+                                        required
+                                        autoComplete="postal-code"
+                                        inputMode={formData.country === 'United States' ? 'numeric' : 'text'}
+                                        pattern={formData.country === 'United States' ? '[0-9]{5}(-[0-9]{4})?' : undefined}
+                                        title={formData.country === 'United States' ? 'Enter a 5-digit US ZIP code (e.g. 78701)' : undefined}
                                         placeholder="78701"
                                         value={formData.zip}
                                         onChange={(e) => setFormData(prev => ({ ...prev, zip: e.target.value }))}
@@ -556,6 +621,14 @@ export default function GumroadIframeModal({
                                 <span>Continue to Payment (${orderTotal.toFixed(2)})</span>
                                 <ArrowRight size={16} />
                             </button>
+
+                            <div className="pt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10.5px] font-semibold text-slate-500">
+                                <span>🇺🇸 Tracked USPS / UPS Delivery</span>
+                                <span>•</span>
+                                <span>30-Day US Returns</span>
+                                <span>•</span>
+                                <span>Apple Pay · Visa · Mastercard · PayPal</span>
+                            </div>
                         </form>
                     )}
 

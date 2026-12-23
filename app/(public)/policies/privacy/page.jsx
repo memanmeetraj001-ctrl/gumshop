@@ -58,7 +58,7 @@ export default function PrivacyPolicyPage() {
                                 Privacy Policy
                             </h1>
                             <p className="text-xs text-slate-400 mt-0.5">
-                                Last updated: October 2026 • Compliant with GDPR, CCPA & Global E-Commerce Standards
+                                Last updated: December 2026 • Compliant with U.S. State Privacy Laws (CCPA / CPRA, VCDPA, CPA) &amp; GDPR
                             </p>
                         </div>
                     </div>
@@ -115,11 +115,17 @@ export default function PrivacyPolicyPage() {
 
                         <section>
                             <h2 className="text-base font-bold text-slate-900 mb-2">
-                                5. Your Data Protection Rights (GDPR & CCPA)
+                                5. California (CCPA / CPRA) &amp; U.S. State Privacy Rights
                             </h2>
-                            <p>
-                                Under GDPR and CCPA, you have the right to request access to your personal information, request deletion of your stored records, or opt out of any marketing emails at any time.
+                            <p className="mb-2">
+                                Residents of California, Virginia, Colorado, Connecticut, Texas, and other U.S. states with applicable privacy statutes hold specific rights regarding their personal information:
                             </p>
+                            <ul className="list-disc list-inside space-y-1.5 pl-2">
+                                <li><strong>Right to Know &amp; Access:</strong> Request disclosure of the categories and specific pieces of personal data collected about you.</li>
+                                <li><strong>Right to Delete &amp; Correct:</strong> Request permanent deletion or correction of stored order/contact records, subject to statutory tax and fraud-prevention retention requirements.</li>
+                                <li><strong>Right to Opt-Out of Sale/Sharing:</strong> GumShop.online <strong>does not sell</strong> or rent personal information to third-party data brokers for monetary or cross-context behavioral advertising consideration.</li>
+                                <li><strong>Non-Discrimination:</strong> We never deny service, charge different prices, or reduce quality when you exercise your U.S. privacy rights.</li>
+                            </ul>
                         </section>
 
                         <section className="p-4 rounded-2xl bg-slate-50 border border-slate-200">

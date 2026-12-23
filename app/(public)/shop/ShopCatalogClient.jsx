@@ -150,7 +150,7 @@ export default function ShopCatalogClient({
 
     const introCopy = activeStoreObj?.description
         || CATEGORY_INTROS[selectedCategory]
-        || 'Explore viral gear, gel blasters, handmade clay collectibles, and creator essentials. Direct merchant pricing with tracked worldwide shipping.';
+        || 'Explore viral gear, gel blasters, handmade clay collectibles, and creator essentials. Direct pricing with fast 3–7 day tracked US shipping (free $50+).';
 
     const totalItemsDisplay = isClientFiltered ? displayedProducts.length : totalMatchedCount;
 

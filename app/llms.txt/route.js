@@ -67,8 +67,8 @@ export async function GET() {
 
     md += `## Buyer Guarantees & Checkout Protection\n\n`;
     md += `- **Direct Merchant Checkout**: Secured by Gumroad with 256-bit SSL encryption.\n`;
-    md += `- **Satisfaction Guarantee**: 30-day risk-free money-back guarantee on all eligible purchases.\n`;
-    md += `- **Fast Shipping**: Trackable express & standard delivery with free shipping on qualifying orders over $50.\n`;
+    md += `- **Satisfaction Guarantee**: 30-day risk-free US money-back guarantee on all eligible purchases.\n`;
+    md += `- **Fast US Shipping**: Tracked USPS & UPS US delivery in 3-7 business days ($4.99 standard, FREE on US orders over $50).\n`;
 
         return new Response(md, {
             headers: {
