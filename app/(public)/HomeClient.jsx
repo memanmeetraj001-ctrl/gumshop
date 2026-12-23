@@ -452,7 +452,7 @@ export default function HomeClient({ initialStore = null, initialMode = 'all', i
                                 Code SAVE20 · 20% Off
                             </span>
                             <span className="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shadow-xs">
-                                🇺🇸 Free US Shipping $50+ (3–7d)
+                                Free US Shipping $50+ (3–7d)
                             </span>
                             <span className="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 shadow-xs">
                                 30-Day Money-Back Guarantee

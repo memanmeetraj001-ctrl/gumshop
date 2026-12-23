@@ -479,11 +479,11 @@ export default function GumroadIframeModal({
                                         onChange={(e) => setFormData(prev => ({ ...prev, country: e.target.value }))}
                                         className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900 outline-none focus:border-black focus:bg-white transition cursor-pointer"
                                     >
-                                        <option value="United States">🇺🇸 United States</option>
-                                        <option value="Canada">🇨🇦 Canada</option>
-                                        <option value="United Kingdom">🇬🇧 United Kingdom</option>
-                                        <option value="Australia">🇦🇺 Australia</option>
-                                        <option value="Other International">🌍 Other International</option>
+                                        <option value="United States">United States (US)</option>
+                                        <option value="Canada">Canada (CA)</option>
+                                        <option value="United Kingdom">United Kingdom (UK)</option>
+                                        <option value="Australia">Australia (AU)</option>
+                                        <option value="Other International">Other International</option>
                                     </select>
                                 </div>
                             </div>
@@ -623,7 +623,7 @@ export default function GumroadIframeModal({
                             </button>
 
                             <div className="pt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10.5px] font-semibold text-slate-500">
-                                <span>🇺🇸 Tracked USPS / UPS Delivery</span>
+                                <span>Tracked USPS / UPS Delivery</span>
                                 <span>•</span>
                                 <span>30-Day US Returns</span>
                                 <span>•</span>

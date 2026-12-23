@@ -72,7 +72,7 @@ export default function ShippingPolicyPage() {
                             </div>
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                                 <Globe size={20} className="text-brand-500 mb-2" />
-                                <h3 className="font-bold text-slate-900 text-xs">🇺🇸 All 50 U.S. States</h3>
+                                <h3 className="font-bold text-slate-900 text-xs">All 50 U.S. States</h3>
                                 <p className="text-[11px] text-slate-500 mt-1">USPS / UPS tracked delivery in 3–7 business days ($4.99 Standard · FREE over $50).</p>
                             </div>
                             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
@@ -97,7 +97,7 @@ export default function ShippingPolicyPage() {
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
                                         <tr className="bg-brand-50/40">
-                                            <td className="p-3 font-bold text-slate-900">🇺🇸 United States (Contiguous 48, AK, HI)</td>
+                                            <td className="p-3 font-bold text-slate-900">United States (Contiguous 48, AK, HI)</td>
                                             <td className="p-3 font-semibold text-slate-800">3–7 Business Days</td>
                                             <td className="p-3 text-slate-700">USPS Priority / UPS Ground / FedEx · <strong>FREE $50+</strong> ($4.99 under $50; $9.99 Express)</td>
                                         </tr>
