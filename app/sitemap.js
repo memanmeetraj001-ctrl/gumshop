@@ -1,8 +1,8 @@
-import { getAllStores } from '@/lib/db/stores.js';
-import { getAllProductsWithStores } from '@/lib/db/products.js';
+import { getSitemapStoreEntries } from '@/lib/db/stores.js';
+import { getSitemapProductEntries } from '@/lib/db/products.js';
 
 export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export default async function sitemap() {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
@@ -51,12 +51,12 @@ export default async function sitemap() {
     // 2. Dynamic Public Stores (Stan Store / Creator Bio and Merchant Catalog)
     let storeRoutes = [];
     try {
-        const stores = await getAllStores();
+        const stores = await getSitemapStoreEntries();
         if (Array.isArray(stores)) {
             stores.forEach(s => {
-                const slug = s.username || s.slug;
+                const slug = s.slug;
                 if (!slug || slug.startsWith('_') || slug.includes('test')) return;
-                const lastMod = s.updatedAt || s.createdAt || now;
+                const lastMod = s.createdAt || now;
 
                 // Dedicated Stan Store / Creator Bio
                 storeRoutes.push({
@@ -82,11 +82,11 @@ export default async function sitemap() {
     // 3. Dynamic Public Products (All 175+ products with stores)
     let productRoutes = [];
     try {
-        const products = await getAllProductsWithStores();
+        const products = await getSitemapProductEntries();
         if (Array.isArray(products)) {
             products.forEach(p => {
                 if (!p.id || String(p.id).startsWith('_') || p.id?.includes('test')) return;
-                const lastMod = p.updatedAt || p.createdAt || now;
+                const lastMod = p.createdAt || now;
                 productRoutes.push({
                     url: `${baseUrl}/product/${encodeURIComponent(p.id)}`,
                     lastModified: lastMod,

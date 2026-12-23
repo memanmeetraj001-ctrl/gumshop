@@ -6,9 +6,12 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 3600;
 
 export async function GET() {
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
-    const stores = await getAllStores();
-    const products = await getAllProductsWithStores();
+    try {
+        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
+        const [stores, products] = await Promise.all([
+            getAllStores({ throwOnError: true }),
+            getAllProductsWithStores({ throwOnError: true })
+        ]);
 
     let md = `# GumShop.online — Curated Creator Marketplace & Viral Products\n\n`;
     md += `> Curated creator marketplace offering verified viral products, toys, accessories, and creator storefronts with direct Gumroad merchant checkout.\n\n`;
@@ -69,10 +72,18 @@ export async function GET() {
     md += `- **Satisfaction Guarantee**: 30-day risk-free money-back guarantee on all eligible purchases.\n`;
     md += `- **Fast Shipping**: Trackable express & standard delivery with free shipping on qualifying orders over $50.\n`;
 
-    return new Response(md, {
-        headers: {
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400'
-        }
-    });
+        return new Response(md, {
+            headers: {
+                'Content-Type': 'text/plain; charset=utf-8',
+                'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+                'CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+                'Cloudflare-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
+            }
+        });
+    } catch (err) {
+        return new Response(`Service temporarily unavailable: ${err.message}`, {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+        });
+    }
 }

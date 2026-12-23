@@ -8,7 +8,7 @@ export const revalidate = 3600;
 export async function GET() {
     try {
         const baseUrl = getCanonicalBaseUrl();
-        const products = await getAllProductsWithStores().catch(() => []);
+        const products = await getAllProductsWithStores({ throwOnError: true });
 
         const xmlItems = products.map(product => {
             const f = buildFeedProductFields(product, baseUrl, { getSeoCopyForProduct });
@@ -61,13 +61,15 @@ ${xmlItems}
         return new Response(xml, {
             headers: {
                 'Content-Type': 'application/xml; charset=utf-8',
-                'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400'
+                'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+                'CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+                'Cloudflare-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
             }
         });
     } catch (err) {
         return new Response(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Error</title><description>${escapeXml(err.message)}</description></channel></rss>`, {
-            status: 500,
-            headers: { 'Content-Type': 'application/xml; charset=utf-8' }
+            status: 503,
+            headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-store' }
         });
     }
 }

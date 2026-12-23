@@ -6,9 +6,12 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 3600;
 
 export async function GET() {
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
-    const stores = await getAllStores();
-    const products = await getAllProductsWithStores();
+    try {
+        const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
+        const [stores, products] = await Promise.all([
+            getAllStores({ throwOnError: true }),
+            getAllProductsWithStores({ throwOnError: true })
+        ]);
 
     let md = `# GumShop.online — Full Product Catalog & Technical Specifications (llms-full.txt)\n\n`;
     md += `> Comprehensive product inventory and technical specifications for search indexing, conversational AI engines, and AI shopping assistants.\n\n`;
@@ -62,10 +65,18 @@ export async function GET() {
         md += `\n`;
     }
 
-    return new Response(md, {
-        headers: {
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400'
-        }
-    });
+        return new Response(md, {
+            headers: {
+                'Content-Type': 'text/plain; charset=utf-8',
+                'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+                'CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+                'Cloudflare-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400'
+            }
+        });
+    } catch (err) {
+        return new Response(`Service temporarily unavailable: ${err.message}`, {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+        });
+    }
 }

@@ -5,7 +5,7 @@ import { getProductsByStore } from '@/lib/db/products.js';
 import ShopClient from './ShopClient';
 
 export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 300;
 
 const getCachedStore = cache(async (slug) => {
     return await getStoreBySlug(slug);

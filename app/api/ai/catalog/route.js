@@ -10,8 +10,10 @@ export const revalidate = 3600;
 export async function GET() {
     try {
         const baseUrl = getCanonicalBaseUrl();
-        const stores = await getAllStores().catch(() => []);
-        const products = await getAllProductsWithStores().catch(() => []);
+        const [stores, products] = await Promise.all([
+            getAllStores({ throwOnError: true }),
+            getAllProductsWithStores({ throwOnError: true })
+        ]);
 
         const catalog = {
             success: true,
@@ -76,11 +78,14 @@ export async function GET() {
         return NextResponse.json(catalog, {
             headers: {
                 'Content-Type': 'application/json',
-                'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+                'Cache-Control': 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400',
+                'CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+                'Cloudflare-CDN-Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
                 'Access-Control-Allow-Origin': '*'
             }
         });
     } catch (err) {
-        return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+        const status = err?.status === 402 || err?.status >= 500 ? 503 : 500;
+        return NextResponse.json({ success: false, error: err.message }, { status, headers: { 'Cache-Control': 'no-store' } });
     }
 }
