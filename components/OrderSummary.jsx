@@ -52,22 +52,32 @@ const OrderSummary = ({ totalPrice, items }) => {
         const cleanCode = stored.trim().toUpperCase();
         setCouponCodeInput(cleanCode);
         const activeStore = getActiveStoreSync();
-        const storeSlug = activeStore?.username || items[0]?.storeSlug || '';
+        const storeSlug = items[0]?.storeSlug || (items[0]?.storeId ? String(items[0].storeId).replace(/^store_/, '') : '') || activeStore?.username || '';
         getCoupon(cleanCode, storeSlug).then(couponData => {
             if (couponData && couponData.isActive !== false && (!couponData.expiresAt || new Date(couponData.expiresAt) > new Date())) {
                 if (!couponData.minSpend || totalPrice >= Number(couponData.minSpend)) {
                     setCoupon(couponData);
-                if (typeof window !== 'undefined') sessionStorage.setItem('active_coupon', couponData.code);
+                    if (typeof window !== 'undefined') sessionStorage.setItem('active_coupon', couponData.code);
                 }
             }
         }).catch(() => {});
-    }, [totalPrice]);
+    }, [totalPrice, coupon, items]);
+
+    const itemMatchesStoreScope = (item, couponStoreId) => {
+        if (!item?.storeId && !item?.storeSlug) return true;
+        const normTarget = String(couponStoreId || '').toLowerCase().replace(/^store_/, '');
+        const normItemId = String(item.storeId || '').toLowerCase().replace(/^store_/, '');
+        const normItemSlug = String(item.storeSlug || '').toLowerCase().replace(/^store_/, '');
+        return !normTarget || normItemId === normTarget || normItemSlug === normTarget;
+    };
+
+    const isGlobalSystemCoupon = (c) => Boolean(c?.isGlobal || String(c?.id || '').startsWith('coupon_system_'));
 
     const handleCouponCode = async (event) => {
         event.preventDefault();
         try {
             const activeStore = getActiveStoreSync();
-            const storeSlug = activeStore?.username || items[0]?.storeSlug || '';
+            const storeSlug = items[0]?.storeSlug || (items[0]?.storeId ? String(items[0].storeId).replace(/^store_/, '') : '') || activeStore?.username || '';
             const couponData = await getCoupon(couponCodeInput.trim().toUpperCase(), storeSlug);
             if (couponData && (!couponData.expiresAt || new Date(couponData.expiresAt) > new Date())) {
                 // 1. Min Spend verification
@@ -80,13 +90,13 @@ const OrderSummary = ({ totalPrice, items }) => {
                         return toast.error(`Coupon ${couponData.code} has reached its maximum usage limit`);
                     }
                 }
-                // 3. Product or Store scope
+                // 3. Product or Store scope (skip for global system flash coupons like SAVE20 / SAVE25)
                 if (couponData.productId && couponData.productId !== 'ALL') {
                     if (!items.some(item => item.id === couponData.productId)) {
                         return toast.error("This coupon is for a specific product not currently in your cart");
                     }
-                } else if (couponData.storeId) {
-                    const hasStoreProduct = items.some(item => !item.storeId || item.storeId === couponData.storeId);
+                } else if (couponData.storeId && !isGlobalSystemCoupon(couponData)) {
+                    const hasStoreProduct = items.some(item => itemMatchesStoreScope(item, couponData.storeId));
                     if (!hasStoreProduct) {
                         return toast.error("This coupon does not apply to products in your cart");
                     }
@@ -139,8 +149,8 @@ const OrderSummary = ({ totalPrice, items }) => {
             const applicableTotal = items.filter(i => i.id === coupon.productId).reduce((acc, item) => acc + item.price * item.quantity, 0);
             return (Number(coupon.discount) / 100) * applicableTotal;
         }
-        if (coupon.storeId) {
-            const applicableTotal = items.filter(i => !i.storeId || i.storeId === coupon.storeId).reduce((acc, item) => acc + item.price * item.quantity, 0);
+        if (coupon.storeId && !isGlobalSystemCoupon(coupon)) {
+            const applicableTotal = items.filter(i => itemMatchesStoreScope(i, coupon.storeId)).reduce((acc, item) => acc + item.price * item.quantity, 0);
             return (Number(coupon.discount) / 100) * applicableTotal;
         }
         return (Number(coupon.discount) / 100) * totalPrice;
@@ -286,7 +296,17 @@ const OrderSummary = ({ totalPrice, items }) => {
                             <span>{coupon.code.toUpperCase()}</span>
                             <span className="text-[10px] text-brand-500">({coupon.discount}% off)</span>
                         </div>
-                        <XIcon size={16} onClick={() => setCoupon('')} className='hover:text-red-700 transition cursor-pointer' />
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setCoupon('');
+                                if (typeof window !== 'undefined') sessionStorage.removeItem('active_coupon');
+                            }}
+                            aria-label="Remove coupon"
+                            className='p-1 -mr-1 rounded-md hover:text-red-700 hover:bg-red-50 transition cursor-pointer'
+                        >
+                            <XIcon size={16} aria-hidden="true" />
+                        </button>
                     </div>
                 )}
             </div>
