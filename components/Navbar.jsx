@@ -272,9 +272,12 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                     </form>
 
                     {/* Quick Category Navigation Links */}
-                    <nav className="hidden lg:flex items-center gap-6 text-xs font-bold text-slate-600">
+                    <nav className="hidden lg:flex items-center gap-5 text-xs font-bold text-slate-600 whitespace-nowrap">
                         <Link prefetch={false} href="/#catalog" className="hover:text-brand-500 transition">
                             All Products
+                        </Link>
+                        <Link prefetch={false} href="/collections" className="hover:text-brand-500 transition">
+                            Collections
                         </Link>
                         <Link prefetch={false} href="/#special-deals" className="hover:text-brand-600 transition flex items-center gap-1 text-brand-500 font-extrabold">
                             🔥 Special Deals
@@ -399,11 +402,17 @@ export default function Navbar({ onOpenCart, onOpenWishlist, onSearchChange, sea
                                     <span>🔥 Special Deals</span>
                                     <span className="text-[10px] bg-brand-200 text-brand-800 px-2 py-0.5 rounded-full font-bold">Limited</span>
                                 </Link>
+                                <Link prefetch={false} href="/collections" 
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="p-3 rounded-xl hover:bg-slate-50 text-slate-800 transition"
+                                >
+                                    ✨ Curated Collections
+                                </Link>
                                 <Link prefetch={false} href="/shop" 
                                     onClick={() => setMobileMenuOpen(false)}
                                     className="p-3 rounded-xl hover:bg-slate-50 text-slate-800 transition"
                                 >
-                                    Trending Collections
+                                    Full Product Catalog
                                 </Link>
                                 <Link prefetch={false} href="/track" 
                                     onClick={() => setMobileMenuOpen(false)}

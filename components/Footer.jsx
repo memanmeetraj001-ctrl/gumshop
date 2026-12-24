@@ -75,8 +75,11 @@ export default function Footer() {
                         <h4 className="text-xs font-extrabold uppercase tracking-wider text-white mb-3">Shop Collections</h4>
                         <ul className="space-y-2 text-white/90">
                             <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/#catalog" className="hover:text-brand-yellow transition">All Products</Link></li>
-                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/#special-deals" className="hover:text-brand-yellow transition font-bold">🔥 Special Deals</Link></li>
-                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/shop" className="hover:text-brand-yellow transition">Trending Collections</Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/collections" className="hover:text-brand-yellow transition font-bold">✨ Curated Collections</Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/collections/gel-blasters" className="hover:text-brand-yellow transition">Gel Blasters &amp; Tracers</Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/collections/diy-squishy-toys" className="hover:text-brand-yellow transition">DIY Squishy Toys</Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/collections/viral-tiktok-gifts" className="hover:text-brand-yellow transition">Viral TikTok Gifts</Link></li>
+                            <li className="border-b border-white/20 pb-1.5"><Link prefetch={false} href="/collections/free-shipping-deals" className="hover:text-brand-yellow transition">Free Shipping ($50+)</Link></li>
                             <li><Link prefetch={false} href="/track" className="hover:text-brand-yellow transition">Track Your Order</Link></li>
                         </ul>
                     </div>

@@ -70,6 +70,13 @@ export async function generateMetadata({ params }) {
             title: serpTitle,
             description: cleanDesc,
             images: [ogImageUrl, imageUrl]
+        },
+        other: {
+            'product:price:amount': priceNum,
+            'product:price:currency': 'USD',
+            'product:availability': product.inStock !== false ? 'in stock' : 'out of stock',
+            'og:price:amount': priceNum,
+            'og:price:currency': 'USD'
         }
     };
 }

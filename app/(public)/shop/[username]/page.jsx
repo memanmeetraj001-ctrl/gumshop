@@ -1,7 +1,9 @@
 import { safeJsonLd } from '@/lib/sanitize';
 import { cache } from 'react';
+import { permanentRedirect } from 'next/navigation';
 import { getStoreBySlug } from '@/lib/db/stores.js';
 import { getFastStoreProducts } from '@/lib/db/products.js';
+import { buildStorefrontMetadata } from '@/lib/seoProductCopy.js';
 import ShopClient from './ShopClient';
 
 export const dynamic = 'force-dynamic';
@@ -20,56 +22,8 @@ export async function generateMetadata({ params, searchParams }) {
     const sp = await searchParams;
     const page = Math.max(1, parseInt(sp?.page || '1', 10) || 1);
     const store = await getCachedStore(username);
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
-
-    if (!store) {
-        return {
-            title: { absolute: `Store Not Found | GumShop.online` },
-            description: `The requested creator or merchant store could not be found.`
-        };
-    }
-
-    const pageSuffix = page > 1 ? ` — Page ${page}` : '';
-    const rawName = String(store.name || username).trim();
-    const clippedName = rawName.length > 34 ? `${rawName.slice(0, 33).trim()}…` : rawName;
-    const title = `${clippedName}${pageSuffix} — Store | GumShop`;
-    const description = store.description 
-        ? `${store.description.slice(0, 150)}... Browse verified products with fast delivery, buyer protection, and direct Gumroad checkout.`
-        : `Shop official products from ${store.name}. Verified authentic quality and secure checkout.`;
-
-    const imageUrl = store.logo_url || store.avatar || `${baseUrl}/favicon.svg`;
-    const canonical = page > 1
-        ? `${baseUrl}/shop/${encodeURIComponent(username)}?page=${page}`
-        : `${baseUrl}/shop/${encodeURIComponent(username)}`;
-
-    return {
-        title: { absolute: title },
-        description,
-        alternates: {
-            canonical
-        },
-        openGraph: {
-            title,
-            description,
-            url: canonical,
-            siteName: 'GumShop.online',
-            images: [
-                {
-                    url: imageUrl,
-                    width: 600,
-                    height: 600,
-                    alt: store.name
-                }
-            ],
-            type: 'website'
-        },
-        twitter: {
-            card: 'summary_large_image',
-            title,
-            description,
-            images: [imageUrl]
-        }
-    };
+    const products = store ? await getCachedProducts(store.username || username) : [];
+    return buildStorefrontMetadata({ store, products, username, page, routePrefix: 'shop' });
 }
 
 export default async function StoreShopPage({ params, searchParams }) {
@@ -77,17 +31,21 @@ export default async function StoreShopPage({ params, searchParams }) {
     const sp = await searchParams;
     const currentPage = Math.max(1, parseInt(sp?.page || '1', 10) || 1);
     const initialCategory = sp?.category || 'All';
-    const [store, products] = await Promise.all([
-        getCachedStore(username),
-        getCachedProducts(username)
-    ]);
+    const store = await getCachedStore(username);
+
+    if (store?.username && username.toLowerCase() !== store.username.toLowerCase()) {
+        permanentRedirect(`/shop/${encodeURIComponent(store.username)}`);
+    }
+
+    const canonicalSlug = store?.username || username;
+    const products = store ? await getCachedProducts(canonicalSlug) : [];
     const leanStore = store ? { ...store, products: [] } : null;
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
 
     let jsonLdSchemas = [];
 
     if (store) {
-        const storeUrl = `${baseUrl}/shop/${encodeURIComponent(username)}`;
+        const storeUrl = `${baseUrl}/shop/${encodeURIComponent(canonicalSlug)}`;
         
         // 1. schema.org/OnlineStore
         const storeSchema = {

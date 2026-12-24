@@ -232,59 +232,99 @@ function ThankYouContent() {
                             </div>
 
                             {/* Viral Affiliate & Referral Rewards Box (Growth Hacker Engine) */}
-                            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-brand-500/10 to-amber-500/10 border-2 border-brand-500/30 space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <span className="flex items-center gap-1.5 text-xs font-black text-brand-900 uppercase tracking-wider">
-                                        <Sparkles size={14} className="text-amber-500 fill-amber-500" />
-                                        <span>Refer Friends & Earn 15% Cash</span>
-                                    </span>
-                                    <span className="text-[10px] font-black text-brand-700 bg-brand-100 px-2 py-0.5 rounded-full border border-brand-300">
-                                        Instant Commission
-                                    </span>
-                                </div>
-                                <p className="text-xs text-slate-700 leading-relaxed font-medium">
-                                    Share your VIP referral link with friends. Whenever they make a purchase, you automatically receive a 15% payout!
-                                </p>
-                                <div className="flex items-center gap-2">
-                                    <input 
-                                        type="text" 
-                                        readOnly 
-                                        value={`${origin || 'https://gumshop.online'}/shop/${encodeURIComponent(resolvedStoreSlug || 'store')}?ref=${encodeURIComponent(order?.id || orderIdParam || 'vip')}`} 
-                                        className="flex-1 bg-white border border-slate-300 text-slate-800 text-xs px-3 py-2 rounded-xl font-mono select-all focus:outline-none"
-                                    />
-                                    <button
-                                        onClick={() => {
-                                            const refUrl = `${origin || (typeof window !== 'undefined' ? window.location.origin : 'https://gumshop.online')}/shop/${encodeURIComponent(resolvedStoreSlug || 'store')}?ref=${encodeURIComponent(order?.id || orderIdParam || 'vip')}`;
-                                            navigator.clipboard.writeText(refUrl);
-                                            toast.success("Referral link copied!");
-                                        }}
-                                        className="px-3.5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-xs active:scale-95 shrink-0"
-                                    >
-                                        <Copy size={13} />
-                                        <span>Copy</span>
-                                    </button>
-                                </div>
-                                <div className="flex gap-2 pt-1">
-                                    <a
-                                        href={`https://wa.me/?text=${encodeURIComponent(`Check out this store I just bought from! You can get an exclusive discount here: ${origin || 'https://gumshop.online'}/shop/${encodeURIComponent(resolvedStoreSlug || 'store')}?ref=${encodeURIComponent(order?.id || orderIdParam || 'vip')}`)}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="flex-1 py-2 px-3 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-800 text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-98"
-                                    >
-                                        <Share2 size={12} className="text-brand-600" />
-                                        <span>Share on WhatsApp</span>
-                                    </a>
-                                    <a
-                                        href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`Just ordered something awesome from @${resolvedStoreSlug || 'gumshop'}! Check it out here: ${typeof window !== 'undefined' ? window.location.origin : 'https://gumshop.online'}/shop/${encodeURIComponent(resolvedStoreSlug || 'store')}?ref=${encodeURIComponent(order?.id || orderIdParam || 'vip')}`)}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-black text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-98"
-                                    >
-                                        <Share2 size={12} className="text-white" />
-                                        <span>Post to X</span>
-                                    </a>
-                                </div>
-                            </div>
+                            {(() => {
+                                const baseOrigin = origin || 'https://gumshop.online';
+                                const refStoreSlug = encodeURIComponent(resolvedStoreSlug || 'the-lkcj-gel-blaster-shop');
+                                const refId = encodeURIComponent(order?.id || orderIdParam || 'vip');
+                                const referralUrl = `${baseOrigin}/shop/${refStoreSlug}?ref=${refId}&coupon=SAVE25`;
+                                const pickedItemName = Array.isArray(order.orderItems) && order.orderItems[0]?.name
+                                    ? order.orderItems[0].name
+                                    : 'my new pick';
+                                const shareMessage = `Just ordered ${pickedItemName} on GumShop! Grab 25% OFF your order with code SAVE25 via my link: ${referralUrl}`;
+
+                                const handleSharePick = async () => {
+                                    if (typeof navigator !== 'undefined' && navigator.share) {
+                                        try {
+                                            await navigator.share({
+                                                title: `25% OFF at GumShop (Code SAVE25)`,
+                                                text: `Just ordered ${pickedItemName}! Use code SAVE25 for 25% OFF:`,
+                                                url: referralUrl
+                                            });
+                                            return;
+                                        } catch (err) {
+                                            if (err.name === 'AbortError') return;
+                                        }
+                                    }
+                                    if (navigator?.clipboard?.writeText) {
+                                        await navigator.clipboard.writeText(referralUrl);
+                                        toast.success('Referral link with SAVE25 copied!');
+                                    }
+                                };
+
+                                return (
+                                    <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-brand-500/10 to-amber-500/10 border-2 border-brand-500/30 space-y-3">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="flex items-center gap-1.5 text-xs font-black text-brand-900 uppercase tracking-wider">
+                                                <Sparkles size={14} className="text-amber-500 fill-amber-500" />
+                                                <span>Share Your Order Pick · Gift 25% OFF</span>
+                                            </span>
+                                            <span className="text-[10px] font-black text-brand-700 bg-brand-100 px-2 py-0.5 rounded-full border border-brand-300 shrink-0">
+                                                Earn 15% + Friend Gets SAVE25
+                                            </span>
+                                        </div>
+                                        <p className="text-xs text-slate-700 leading-relaxed font-medium">
+                                            Friends get <strong className="text-black">25% OFF (SAVE25)</strong> via your VIP link, and you earn 15% instant referral credit on every order!
+                                        </p>
+                                        <div className="flex items-center gap-2">
+                                            <input
+                                                type="text"
+                                                readOnly
+                                                value={referralUrl}
+                                                className="flex-1 bg-white border border-slate-300 text-slate-800 text-xs px-3 py-2 rounded-xl font-mono select-all focus:outline-none"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    navigator.clipboard.writeText(referralUrl);
+                                                    toast.success('Referral link with SAVE25 copied!');
+                                                }}
+                                                className="px-3.5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-xs active:scale-95 shrink-0"
+                                            >
+                                                <Copy size={13} />
+                                                <span>Copy</span>
+                                            </button>
+                                        </div>
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                                            <button
+                                                type="button"
+                                                onClick={handleSharePick}
+                                                className="py-2 px-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 text-[11px] font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                                            >
+                                                <Share2 size={12} className="text-brand-600" />
+                                                <span>Share Your Pick</span>
+                                            </button>
+                                            <a
+                                                href={`https://wa.me/?text=${encodeURIComponent(shareMessage)}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="py-2 px-3 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-800 text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-98"
+                                            >
+                                                <Share2 size={12} className="text-brand-600" />
+                                                <span>WhatsApp</span>
+                                            </a>
+                                            <a
+                                                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareMessage)}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="py-2 px-3 rounded-xl bg-slate-900 hover:bg-black text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition active:scale-98"
+                                            >
+                                                <Share2 size={12} className="text-white" />
+                                                <span>Post to X</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
 
                             {/* Post-Purchase Verified Review Prompt */}
                             <div className="p-4 sm:p-5 rounded-2xl bg-slate-950 text-white space-y-2.5">

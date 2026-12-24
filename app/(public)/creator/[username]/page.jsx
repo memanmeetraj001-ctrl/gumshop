@@ -1,6 +1,8 @@
 import { cache } from 'react';
+import { permanentRedirect } from 'next/navigation';
 import { getStoreBySlug } from '@/lib/db/stores.js';
 import { getFastStoreProducts, getProductById } from '@/lib/db/products.js';
+import { buildStorefrontMetadata } from '@/lib/seoProductCopy.js';
 import CreatorClient from './CreatorClient';
 
 export const dynamic = 'force-dynamic';
@@ -17,53 +19,8 @@ const getCachedProducts = cache(async (slug) => {
 export async function generateMetadata({ params }) {
     const { username } = await params;
     const store = await getCachedStore(username);
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://gumshop.online';
-
-    if (!store) {
-        return {
-            title: { absolute: 'Creator Not Found | GumShop.online' },
-            description: 'The requested creator bio page could not be found.'
-        };
-    }
-
-    const rawName = String(store.name || username).trim();
-    const clippedName = rawName.length > 36 ? `${rawName.slice(0, 35).trim()}…` : rawName;
-    const serpTitle = `${clippedName} — Creator Store | GumShop`;
-    const description = store.description
-        ? `${store.description.slice(0, 150)}... Browse verified links, digital downloads, and viral products with direct checkout.`
-        : `Official creator bio and verified product showcase for ${store.name}.`;
-
-    const imageUrl = store.logo_url || store.avatar || `${baseUrl}/favicon.svg`;
-    const canonical = `${baseUrl}/creator/${encodeURIComponent(username)}`;
-
-    return {
-        title: { absolute: serpTitle },
-        description,
-        alternates: {
-            canonical
-        },
-        openGraph: {
-            title: serpTitle,
-            description,
-            url: canonical,
-            siteName: 'GumShop.online',
-            images: [
-                {
-                    url: imageUrl,
-                    width: 600,
-                    height: 600,
-                    alt: store.name
-                }
-            ],
-            type: 'profile'
-        },
-        twitter: {
-            card: 'summary_large_image',
-            title: serpTitle,
-            description,
-            images: [imageUrl]
-        }
-    };
+    const products = store ? await getCachedProducts(store.username || username) : [];
+    return buildStorefrontMetadata({ store, products, username, page: 1, routePrefix: 'creator' });
 }
 
 export default async function CreatorBioPage({ params }) {
@@ -74,12 +31,20 @@ export default async function CreatorBioPage({ params }) {
     try {
         const resolvedParams = await params;
         username = resolvedParams?.username || '';
-        const [resolvedStore, resolvedProducts] = await Promise.all([
-            getCachedStore(username),
-            getCachedProducts(username)
-        ]);
-        store = resolvedStore;
-        products = store ? resolvedProducts : [];
+        store = await getCachedStore(username);
+    } catch (err) {
+        console.error('[CreatorBioPage] Store lookup notice:', err.message);
+    }
+
+    // Must run outside try/catch so Next.js NEXT_REDIRECT signal is not swallowed
+    if (store?.username && username.toLowerCase() !== store.username.toLowerCase()) {
+        permanentRedirect(`/creator/${encodeURIComponent(store.username)}`);
+    }
+
+    const canonicalSlug = store?.username || username;
+
+    try {
+        products = store ? await getCachedProducts(canonicalSlug) : [];
 
         // Hydrate full options/gallery only for single-product spotlight stores (1 row)
         if (store && (store.singleProductStore || products.length === 1) && products[0]?.id) {
@@ -100,7 +65,7 @@ export default async function CreatorBioPage({ params }) {
         <CreatorClient
             initialStore={leanStore}
             initialProducts={products}
-            username={username}
+            username={canonicalSlug}
         />
     );
 }

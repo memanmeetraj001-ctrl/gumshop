@@ -4,6 +4,7 @@ Allow: /
 Allow: /shop/
 Allow: /creator/
 Allow: /product/
+Allow: /collections/
 Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /.well-known/

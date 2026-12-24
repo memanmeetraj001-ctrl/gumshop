@@ -1,5 +1,6 @@
 import { getSitemapStoreEntries } from '@/lib/db/stores.js';
 import { getSitemapProductEntries } from '@/lib/db/products.js';
+import { COLLECTIONS } from '@/lib/collections.js';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 3600;
@@ -22,6 +23,18 @@ export default async function sitemap() {
             changeFrequency: 'daily',
             priority: 0.9,
         },
+        {
+            url: `${baseUrl}/collections`,
+            lastModified: now,
+            changeFrequency: 'daily',
+            priority: 0.9,
+        },
+        ...COLLECTIONS.map((col) => ({
+            url: `${baseUrl}/collections/${col.slug}`,
+            lastModified: now,
+            changeFrequency: 'daily',
+            priority: 0.85,
+        })),
         {
             url: `${baseUrl}/contact`,
             lastModified: now,

@@ -1,36 +1,71 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Share2, Check, Copy, MessageCircle, Twitter } from 'lucide-react';
+import { Share2, Check, Copy, MessageCircle, Twitter, Sparkles } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 export default function ProductShare({ product }) {
     const [copied, setCopied] = useState(false);
+    const [unlocked, setUnlocked] = useState(false);
     const [origin, setOrigin] = useState('https://gumshop.online');
 
     useEffect(() => {
-        if (typeof window !== 'undefined') setOrigin(window.location.origin);
+        if (typeof window === 'undefined') return;
+        setOrigin(window.location.origin);
+        try {
+            if (sessionStorage.getItem('active_coupon')?.toUpperCase() === 'SAVE25') {
+                setUnlocked(true);
+            }
+        } catch {}
+
+        const onCouponEvent = (e) => {
+            if (String(e?.detail?.code || '').toUpperCase() === 'SAVE25') {
+                setUnlocked(true);
+            }
+        };
+        window.addEventListener('gumshop_coupon_applied', onCouponEvent);
+        return () => window.removeEventListener('gumshop_coupon_applied', onCouponEvent);
     }, []);
 
     if (!product) return null;
 
     const productName = product.name || 'Product';
-    const price = product.price ? `${Number(product.price).toFixed(2)}` : '';
+    const price = product.price ? `$${Number(product.price).toFixed(2)}` : '';
     const rawPath = `/product/${encodeURIComponent(product.id || '')}`;
-    const shareUrl = `${origin}${rawPath}?utm_source=share&utm_medium=referral`;
-    const shareText = `Check out ${productName} ${price ? `(${price})` : ''} on GumShop!`;
+    const shareUrl = `${origin}${rawPath}?utm_source=share&utm_medium=referral&coupon=SAVE25`;
+    const shareText = `Check out ${productName}${price ? ` (${price})` : ''} on GumShop — get 25% OFF with code SAVE25!`;
     const imageUrl = product.image || (Array.isArray(product.images) && product.images[0]) || '';
+
+    const unlockShareReward = (channel) => {
+        if (typeof window !== 'undefined') {
+            try {
+                const prev = sessionStorage.getItem('active_coupon')?.toUpperCase();
+                sessionStorage.setItem('active_coupon', 'SAVE25');
+                window.dispatchEvent(
+                    new CustomEvent('gumshop_coupon_applied', {
+                        detail: { code: 'SAVE25', discount: 25, source: channel }
+                    })
+                );
+                if (prev !== 'SAVE25') {
+                    toast.success('Shared! 25% OFF code SAVE25 unlocked for your order 🎉');
+                }
+            } catch {}
+        }
+        setUnlocked(true);
+    };
 
     const handleCopy = async () => {
         try {
             if (navigator?.clipboard?.writeText) {
                 await navigator.clipboard.writeText(shareUrl);
                 setCopied(true);
+                unlockShareReward('copy');
                 setTimeout(() => setCopied(false), 2500);
+                return;
             }
-        } catch {
-            // Fallback prompt
-            window.prompt('Copy product link:', shareUrl);
-        }
+        } catch {}
+        window.prompt('Copy product link:', shareUrl);
+        unlockShareReward('copy');
     };
 
     const handleNativeShare = async () => {
@@ -41,6 +76,7 @@ export default function ProductShare({ product }) {
                     text: shareText,
                     url: shareUrl,
                 });
+                unlockShareReward('native');
                 return;
             } catch (err) {
                 // User cancelled or share failed, fallback to copy
@@ -57,14 +93,26 @@ export default function ProductShare({ product }) {
 
     return (
         <div className="mt-6 pt-5 border-t border-gray-100">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span className="text-xs font-semibold uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
-                    <Share2 className="w-3.5 h-3.5 text-gray-400" /> Share with Friends
+                    <Share2 className="w-3.5 h-3.5 text-gray-400" />
+                    {unlocked ? '25% OFF Unlocked (SAVE25)' : 'Share & Unlock 25% OFF'}
                 </span>
-                <span className="text-[11px] text-brand-500 font-medium bg-brand-50 px-2 py-0.5 rounded-full">
-                    Viral Share
+                <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
+                    unlocked
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-brand-50 text-brand-600 border border-brand-200/70'
+                }`}>
+                    <Sparkles className="w-3 h-3" />
+                    {unlocked ? 'Code SAVE25 Active at Checkout ✓' : 'Unlock SAVE25 (25% OFF)'}
                 </span>
             </div>
+
+            {unlocked && (
+                <div className="mb-3 px-3 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200 text-[11px] font-semibold text-emerald-800">
+                    🎁 Promo code <span className="font-mono font-black">SAVE25</span> is unlocked and will auto-apply in your Cart &amp; Checkout.
+                </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-2">
                 {/* Native / Mobile Share */}
@@ -83,6 +131,7 @@ export default function ProductShare({ product }) {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => unlockShareReward('whatsapp')}
                     title="Share on WhatsApp"
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-brand-600 bg-brand-50 hover:bg-brand-100 border border-brand-200/60 rounded-lg transition-colors"
                 >
@@ -95,6 +144,7 @@ export default function ProductShare({ product }) {
                     href={pinterestUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => unlockShareReward('pinterest')}
                     title="Save to Pinterest"
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100 border border-red-200/60 rounded-lg transition-colors"
                 >
@@ -109,6 +159,7 @@ export default function ProductShare({ product }) {
                     href={twitterUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => unlockShareReward('x')}
                     title="Share on X"
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-gray-800 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg transition-colors"
                 >
