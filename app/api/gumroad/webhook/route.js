@@ -4,6 +4,64 @@ import { isSaleProcessed, markSaleProcessed, saveServerOrder, getServerOrder } f
 import { getServerGumroadToken } from '@/lib/serverVault';
 import { timingSafeCompare } from '@/lib/serverAuth';
 
+const WEBHOOK_HEADERS = {
+    'Allow': 'GET, HEAD, POST, OPTIONS',
+    'Cache-Control': 'no-store'
+};
+
+async function parseWebhookPayload(req) {
+    const contentType = (req.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('application/json')) {
+        return await req.json().catch(() => ({}));
+    }
+    if (contentType.includes('multipart/form-data')) {
+        const formData = await req.formData().catch(() => new FormData());
+        const out = {};
+        for (const [key, value] of formData.entries()) {
+            out[key] = value;
+        }
+        return out;
+    }
+
+    const rawText = await req.text().catch(() => '');
+    if (!rawText) return {};
+    if (rawText.trim().startsWith('{')) {
+        try {
+            return JSON.parse(rawText);
+        } catch {}
+    }
+
+    const out = {};
+    const params = new URLSearchParams(rawText);
+    for (const [key, value] of params.entries()) {
+        out[key] = value;
+    }
+    return out;
+}
+
+export async function GET() {
+    return NextResponse.json(
+        { ok: true, endpoint: '/api/gumroad/webhook', ready: true },
+        { status: 200, headers: WEBHOOK_HEADERS }
+    );
+}
+
+export async function HEAD() {
+    return new NextResponse(null, { status: 200, headers: WEBHOOK_HEADERS });
+}
+
+export async function OPTIONS() {
+    return new NextResponse(null, {
+        status: 204,
+        headers: {
+            ...WEBHOOK_HEADERS,
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, HEAD, POST, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, x-gumroad-secret'
+        }
+    });
+}
+
 /**
  * Dispatches optional real-time sale alerts to Discord or Telegram (Zero Dependencies)
  */
@@ -63,16 +121,31 @@ async function dispatchSaleAlert(order) {
  */
 export async function POST(req) {
     try {
-        let payload = {};
-        const contentType = req.headers.get('content-type') || '';
+        const payload = await parseWebhookPayload(req);
+        const requestUrl = new URL(req.url);
 
-        if (contentType.includes('application/json')) {
-            payload = await req.json().catch(() => ({}));
-        } else {
-            const formData = await req.formData().catch(() => new FormData());
-            for (const [key, value] of formData.entries()) {
-                payload[key] = value;
+        // Verify optional configured secret first (supports header, query param ?secret=, or body field)
+        const configuredSecret = process.env.GUMROAD_WEBHOOK_SECRET;
+        let verifiedViaSecret = false;
+        if (configuredSecret) {
+            const incomingSecret = req.headers.get('x-gumroad-secret')
+                || requestUrl.searchParams.get('secret')
+                || payload.webhook_secret
+                || '';
+            if (!timingSafeCompare(String(incomingSecret), String(configuredSecret))) {
+                console.warn('[Webhook] Rejected unauthorized webhook payload missing matching secret');
+                return NextResponse.json({ error: 'Unauthorized webhook caller' }, { status: 401, headers: WEBHOOK_HEADERS });
             }
+            verifiedViaSecret = true;
+        }
+
+        // Gumroad "Send test ping to URL" sends test=true; acknowledge 200 OK without creating any order
+        const isTestPing = ['true', '1'].includes(String(payload.test || requestUrl.searchParams.get('test') || '').toLowerCase());
+        if (isTestPing) {
+            return NextResponse.json(
+                { success: true, testPing: true, message: 'Gumroad test ping received successfully.' },
+                { status: 200, headers: WEBHOOK_HEADERS }
+            );
         }
 
         const saleId = payload.sale_id || payload.id;
@@ -87,7 +160,7 @@ export async function POST(req) {
             saleId;
 
         if (!saleId && !orderId) {
-            return NextResponse.json({ error: 'Missing sale_id or order_id in webhook payload' }, { status: 400 });
+            return NextResponse.json({ error: 'Missing sale_id or order_id in webhook payload' }, { status: 400, headers: WEBHOOK_HEADERS });
         }
 
         let storeId =
@@ -112,22 +185,10 @@ export async function POST(req) {
             } catch {}
         }
 
-        // Verify caller: require either matching GUMROAD_WEBHOOK_SECRET OR live Gumroad API confirmation of sale_id
-        const configuredSecret = process.env.GUMROAD_WEBHOOK_SECRET;
-        let verifiedViaSecret = false;
-        if (configuredSecret) {
-            const incomingSecret = req.headers.get('x-gumroad-secret') || payload.webhook_secret || '';
-            if (!timingSafeCompare(String(incomingSecret), String(configuredSecret))) {
-                console.warn('[Webhook] Rejected unauthorized webhook payload missing matching secret');
-                return NextResponse.json({ error: 'Unauthorized webhook caller' }, { status: 401 });
-            }
-            verifiedViaSecret = true;
-        }
-
         if (!verifiedViaSecret) {
             const token = (await getServerGumroadToken(effectiveStoreId)) || await getServerGumroadToken();
             if (!token || !saleId) {
-                return NextResponse.json({ error: 'Unauthorized webhook caller (missing secret or Gumroad sale verification)' }, { status: 401 });
+                return NextResponse.json({ error: 'Unauthorized webhook caller (missing secret or Gumroad sale verification)' }, { status: 401, headers: WEBHOOK_HEADERS });
             }
             const verifyRes = await fetch(`https://api.gumroad.com/v2/sales/${encodeURIComponent(saleId)}?access_token=${encodeURIComponent(token)}`, {
                 headers: { 'Accept': 'application/json' },
@@ -135,7 +196,7 @@ export async function POST(req) {
             }).catch(() => null);
             const verifyJson = verifyRes && verifyRes.ok ? await verifyRes.json().catch(() => null) : null;
             if (!verifyJson?.success || !verifyJson?.sale || verifyJson.sale.refunded || verifyJson.sale.disputed) {
-                return NextResponse.json({ error: 'Unauthorized or invalid Gumroad sale reference' }, { status: 401 });
+                return NextResponse.json({ error: 'Unauthorized or invalid Gumroad sale reference' }, { status: 401, headers: WEBHOOK_HEADERS });
             }
         }
 

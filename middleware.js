@@ -29,7 +29,9 @@ export function middleware(request) {
         }
         url.protocol = 'https:';
         url.port = '';
-        return NextResponse.redirect(url, 301);
+        // Preserve HTTP method & body (POST) for webhook / API redirects using 308
+        const statusCode = (pathname.startsWith('/api') || request.method === 'POST') ? 308 : 301;
+        return NextResponse.redirect(url, statusCode);
     }
 
     // 1. Skip Next.js internal assets, public files, and core APIs

@@ -56,6 +56,8 @@ export default function StoreSettings() {
     const [gumroadProducts, setGumroadProducts] = useState([]);
     const [isFetchingProducts, setIsFetchingProducts] = useState(false);
     const [isCreatingProduct, setIsCreatingProduct] = useState(false);
+    const [isTestingWebhook, setIsTestingWebhook] = useState(false);
+    const [webhookTestResult, setWebhookTestResult] = useState(null);
 
     // Store state
     const [storeInfo, setStoreInfo] = useState({
@@ -1103,25 +1105,79 @@ export default function StoreSettings() {
                                 </span>
                             </div>
                             <p className="text-xs text-slate-600 leading-relaxed">
-                                Paste this Webhook URL into your Gumroad account so every completed payment automatically generates an order with customer details in your GumShop dashboard.
+                                Paste this exact HTTPS apex Ping URL in Gumroad (<strong>Settings → Advanced → Ping</strong>) so completed payments create orders automatically.
                             </p>
-                            <div className="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
-                                <code suppressHydrationWarning className="text-xs font-mono text-emerald-700 flex-1 px-2 select-all overflow-x-auto">
-                                    {typeof window !== 'undefined' ? `${window.location.origin}/api/gumroad/webhook` : 'https://gumshop.online/api/gumroad/webhook'}
-                                </code>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        const url = typeof window !== 'undefined' ? `${window.location.origin}/api/gumroad/webhook` : 'https://gumshop.online/api/gumroad/webhook';
-                                        navigator.clipboard.writeText(url);
-                                        toast.success("Webhook URL copied!");
-                                    }}
-                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0"
-                                >
-                                    <Copy size={13} />
-                                    <span>Copy URL</span>
-                                </button>
-                            </div>
+                            {(() => {
+                                const canonicalWebhookUrl = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
+                                    ? `${window.location.origin}/api/gumroad/webhook`
+                                    : 'https://gumshop.online/api/gumroad/webhook';
+
+                                const handleTestWebhook = async () => {
+                                    setIsTestingWebhook(true);
+                                    setWebhookTestResult(null);
+                                    try {
+                                        const [getRes, postRes] = await Promise.all([
+                                            fetch('/api/gumroad/webhook', { cache: 'no-store' }),
+                                            fetch('/api/gumroad/webhook', {
+                                                method: 'POST',
+                                                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                                                body: 'test=true&seller_id=diagnostic&email=test@gumroad.com'
+                                            })
+                                        ]);
+                                        if (getRes.ok && postRes.ok) {
+                                            setWebhookTestResult({ ok: true, msg: `Verified: GET (${getRes.status}) & POST Test Ping (${postRes.status})` });
+                                            toast.success('Webhook endpoint passed GET + POST test ping (200 OK)!');
+                                        } else {
+                                            setWebhookTestResult({ ok: false, msg: `Unexpected status: GET ${getRes.status}, POST ${postRes.status}` });
+                                            toast.error('Webhook self-test returned non-200 status');
+                                        }
+                                    } catch (err) {
+                                        setWebhookTestResult({ ok: false, msg: err.message || 'Network check failed' });
+                                        toast.error('Failed to reach webhook endpoint');
+                                    } finally {
+                                        setIsTestingWebhook(false);
+                                    }
+                                };
+
+                                return (
+                                    <>
+                                        <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
+                                            <code suppressHydrationWarning className="text-xs font-mono text-emerald-700 flex-1 px-2 select-all overflow-x-auto">
+                                                {canonicalWebhookUrl}
+                                            </code>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    navigator.clipboard.writeText(canonicalWebhookUrl);
+                                                    toast.success('Webhook URL copied!');
+                                                }}
+                                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shrink-0 cursor-pointer"
+                                            >
+                                                <Copy size={13} />
+                                                <span>Copy URL</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={isTestingWebhook}
+                                                onClick={handleTestWebhook}
+                                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-xs font-bold transition shrink-0 cursor-pointer"
+                                            >
+                                                <RefreshCw size={12} className={isTestingWebhook ? 'animate-spin' : ''} />
+                                                <span>{isTestingWebhook ? 'Testing...' : 'Test Webhook'}</span>
+                                            </button>
+                                        </div>
+                                        {webhookTestResult && (
+                                            <p className={`text-[11px] font-bold flex items-center gap-1.5 ${webhookTestResult.ok ? 'text-emerald-700' : 'text-rose-600'}`}>
+                                                <CheckCircle2 size={12} />
+                                                <span>{webhookTestResult.msg}</span>
+                                            </p>
+                                        )}
+                                        <p className="text-[11px] text-slate-500 leading-relaxed">
+                                            <strong>Cloudflare Tip:</strong> If Cloudflare <em>Bot Fight Mode</em> is toggled ON in your Cloudflare dashboard (<strong>Security → Bots</strong>), add a WAF Skip rule for URI path <code className="bg-slate-200/70 px-1 rounded">/api/gumroad/webhook</code> so Gumroad pings are never challenged.
+                                        </p>
+                                    </>
+                                );
+                            })()}
                         </div>
 
                         {/* Step-by-Step Setup Guide */}
